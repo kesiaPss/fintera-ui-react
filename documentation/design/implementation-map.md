@@ -208,8 +208,7 @@ to stop clashing with `04 Contratos`.
 `03c Contrato libro mayor` · `03d Contrato documentos` · `03e Contrato acciones`
 · `04 Contratos` · `M1 Móvil dashboard` · `M2 Móvil reserva` · `05 Proyectos` ·
 `05b Proyecto detalle` · `05c Proyecto instrucciones` · `05d Cuenta bancaria` ·
-`05e Proyecto medios` · `05f Importar CSV` · `06 Análisis` · `06b Análisis landing` ·
-`06c Notas medición` · `07 Usuarios` ·
+`05e Proyecto medios` · `05f Importar CSV` · `06 Análisis` · `07 Usuarios` ·
 `07b Usuario editar` · `07c Usuario detalle` · `07d Usuario nuevo` · `08 Pagos` ·
 `09 Configuración general` · `09b Marca` · `09c Seguridad` · `09d Perfil` ·
 `09e Términos` · `10 Lotes` · `11 Lote detalle` · `12 Pago detalle` ·
@@ -240,8 +239,6 @@ to stop clashing with `04 Contratos`.
 | 05c | `/projects/:id/payment-instructions` | AO | `features/projects/pages/paymentInstructions/index.jsx` | `ProjectTabs`, `BankAccountsCard`, `PaymentInstructionsEditor`, `ClientPreviewCard` |
 | 05d | *(sheet on 05c)* | AO | `features/projects/components/BankAccountSheet.jsx` *(new)* | bank, type, currency, number, holder, default toggle |
 | 06 | `/analytics` | A | `features/analytics/pages/index.jsx` | `StatsGrid`→`KpiCard`, `RevenueTrendChart`, `DistributionChart`, `SellerPerformance` |
-| 06b | `/analytics/landing` | A | `features/analytics/pages/landing/index.jsx` *(new)* | `LandingKpis`, `VisitsTrendChart`, `TopPages`, `ReservationsByProject`, `ConversionFunnel`, `TrafficSources`, `DevicesCard`, `InsightBanner` |
-| 06c | *(notes)* | — | — | measurement plan: events, definitions, pipeline, states |
 | 07 | `/users` | A | `features/users/pages/index.jsx` | `UserFilters`, `UserTable`, `UserRow`, `Menu` |
 | 07b | `/users/:id/edit` *(new)* | A | `features/users/pages/edit/index.jsx` *(new)* | `UserForm`, `RoleSelect`, `SecurityPanel`, `PermissionsCard`, `SaveBar` |
 | 07c | *(drawer on 07)* | A | `components/UserDetailSheet.jsx` *(new)* | profile, contacts, contracts, activity, actions |
@@ -356,32 +353,8 @@ to stop clashing with `04 Contratos`.
   (`GrowthByProject`, new) and the mora card (`MoraCard`, new). The mora card
   links to `/payments?status=overdue`.
 - Remove the stuck `Cargando…` and the duplicated section headings.
-- `06` header carries a `Segmented` switch (`General` / `Landing`) shared with
-  `06b`; the admin dashboard rail links to `06b` through a compact
-  `LandingTrafficCard` (visitas, reservas, conversión, last visit).
-
-### 06b — Análisis landing
-
-- Answers one question: **how much traffic the public landing gets and how many
-  reservations it produces**. Four KPIs first (visitas globales, visitantes
-  únicos, reservas desde landing, conversión), then daily visits, top pages,
-  reservations per project, funnel, traffic sources and devices.
-- Data: `GET /analytics/landing?from&to&project_id` (admin only) for KPIs, trend,
-  pages, sources, devices and funnel; `GET /analytics/landing/projects` for the
-  per-project table rows. Export reuses the same filters for CSV.
-- Public capture comes from `fintera-landing.pen`: `landing_view`,
-  `project_view`, `reserve_start`, `reserve_step`, `reserve_submit` posted with
-  `sendBeacon` to `POST /api/public/events`. `reservation_linked` is emitted
-  server-side when the reservation becomes a contract, so every contract keeps
-  its `reservation_id` and landing source.
-- Definitions: visitas = pageviews; visitantes únicos = distinct `visitor_id`
-  (30-day cookie); reservas desde landing = `reserve_submit` attributed to the
-  landing; conversión = reservas ÷ visitantes únicos; source = first-touch UTM or
-  referrer (90-day cookie, `Directo` when neither exists).
-- Storage: `landing_events` (append-only, 13 months) plus a `landing_daily`
-  rollup for the charts. No PII, anonymized IP, consent-aware.
-- States: no traffic (install snippet), loading skeleton, error with retry,
-  empty period, and no-permission (sellers never see `06b`).
+- Landing and product analytics are handled by **PostHog**. Do not build
+  first-party visit tracking or a landing dashboard in the app.
 
 ### 07 — Users
 
