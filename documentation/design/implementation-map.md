@@ -353,6 +353,8 @@ to stop clashing with `04 Contratos`.
   (`GrowthByProject`, new) and the mora card (`MoraCard`, new). The mora card
   links to `/payments?status=overdue`.
 - Remove the stuck `Cargando…` and the duplicated section headings.
+- Landing and product analytics are handled by **PostHog**. Do not build
+  first-party visit tracking or a landing dashboard in the app.
 
 ### 07 — Users
 

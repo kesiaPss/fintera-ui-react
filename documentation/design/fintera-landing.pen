@@ -1,5 +1,5 @@
 {
-  "version": "2.22",
+  "version": "2.25",
   "children": [
     {
       "type": "frame",
@@ -9092,6 +9092,658 @@
                                   "fontWeight": "600"
                                 }
                               ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "gXV3S",
+              "name": "Contacto",
+              "width": "fill_container",
+              "fill": "$surface-soft",
+              "stroke": "$line",
+              "strokeWidth": {
+                "top": 1
+              },
+              "layout": "vertical",
+              "padding": [
+                88,
+                32
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Cc8Cw",
+                  "name": "Container",
+                  "width": 1152,
+                  "gap": 72,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "G8HqU",
+                      "name": "Copy",
+                      "width": 500,
+                      "layout": "vertical",
+                      "gap": 22,
+                      "children": [
+                        {
+                          "id": "n7gIB4",
+                          "type": "ref",
+                          "ref": "aamed",
+                          "name": "Tag",
+                          "descendants": {
+                            "jFp1e": {
+                              "content": "CONTÁCTENOS"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "E1af0I",
+                          "name": "Title",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "¿Dudas? Hablemos de tu lote.",
+                          "lineHeight": 1.12,
+                          "fontFamily": "$font-display",
+                          "fontSize": 42,
+                          "fontWeight": "800",
+                          "letterSpacing": -0.9
+                        },
+                        {
+                          "type": "text",
+                          "id": "KdDpm",
+                          "name": "Description",
+                          "fill": "$body-text",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Déjanos tu correo y tu teléfono. Un asesor te envía la ficha del proyecto, precios actualizados y la disponibilidad real de cada lote.",
+                          "lineHeight": 1.65,
+                          "fontFamily": "$font-body",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UTJ2o",
+                          "name": "Contact Rows",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "zcNTa",
+                              "name": "WHATSAPP",
+                              "width": "fill_container",
+                              "stroke": "$line",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 14,
+                              "padding": [
+                                16,
+                                0
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "AcYOk",
+                                  "name": "Icon Box",
+                                  "width": 38,
+                                  "height": 38,
+                                  "fill": "$surface",
+                                  "cornerRadius": 10,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "MANiF",
+                                      "name": "Icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "message-circle",
+                                      "library": "lucide",
+                                      "fill": "$primary-dark"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "yoIk7",
+                                  "name": "Copy",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "gM8EV",
+                                      "name": "Label",
+                                      "fill": "$body-text",
+                                      "content": "WHATSAPP",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 10.5,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.8
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "d7TgV",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "content": "+504 9999 8888",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PACWW",
+                              "name": "CORREO",
+                              "width": "fill_container",
+                              "stroke": "$line",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 14,
+                              "padding": [
+                                16,
+                                0
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "sWQzU",
+                                  "name": "Icon Box",
+                                  "width": 38,
+                                  "height": 38,
+                                  "fill": "$surface",
+                                  "cornerRadius": 10,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "ayGIY",
+                                      "name": "Icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "mail",
+                                      "library": "lucide",
+                                      "fill": "$primary-dark"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "njmXj",
+                                  "name": "Copy",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "D3j4yp",
+                                      "name": "Label",
+                                      "fill": "$body-text",
+                                      "content": "CORREO",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 10.5,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.8
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "YKafD",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "content": "hola@fintera.com",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "FlY1X",
+                              "name": "HORARIO",
+                              "width": "fill_container",
+                              "stroke": "$line",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 14,
+                              "padding": [
+                                16,
+                                0
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "CuX6l",
+                                  "name": "Icon Box",
+                                  "width": 38,
+                                  "height": 38,
+                                  "fill": "$surface",
+                                  "cornerRadius": 10,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "A88QQ",
+                                      "name": "Icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "timer",
+                                      "library": "lucide",
+                                      "fill": "$primary-dark"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "m2dqoV",
+                                  "name": "Copy",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ixY4Q",
+                                      "name": "Label",
+                                      "fill": "$body-text",
+                                      "content": "HORARIO",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 10.5,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.8
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "WJ2rT",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "content": "Lun a vie · 8:00 a 17:00",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jnzGj",
+                          "name": "Response Note",
+                          "fill": "$primary-soft",
+                          "cornerRadius": 999,
+                          "gap": 8,
+                          "padding": [
+                            8,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "SGUwD",
+                              "name": "Dot",
+                              "fill": "$primary-dark",
+                              "width": 6,
+                              "height": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "PVMiy",
+                              "name": "Text",
+                              "fill": "$primary-dark",
+                              "content": "Respondemos en menos de 24 horas hábiles",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11.5,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JTfnz",
+                      "name": "Form Card",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#0F172A14",
+                        "offset": {
+                          "x": 0,
+                          "y": 18
+                        },
+                        "blur": 40
+                      },
+                      "layout": "vertical",
+                      "gap": 20,
+                      "padding": 32,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "nvinu",
+                          "name": "Head",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "VdPIn",
+                              "name": "Form Title",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Recibe precios y disponibilidad",
+                              "fontFamily": "$font-display",
+                              "fontSize": 22,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "XB8JR",
+                              "name": "Form Sub",
+                              "fill": "$body-text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Completa tus datos y un asesor te contacta hoy mismo.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-body",
+                              "fontSize": 13.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZGjMv",
+                          "name": "Fields",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 16,
+                          "children": [
+                            {
+                              "id": "R4AP0",
+                              "type": "ref",
+                              "ref": "LSZBo",
+                              "name": "Correo",
+                              "width": "fill_container",
+                              "descendants": {
+                                "p84gt": {
+                                  "content": "Correo electrónico *"
+                                },
+                                "T7V2T": {
+                                  "fill": "$surface-soft"
+                                },
+                                "RvwAY": {
+                                  "content": "tunombre@correo.com",
+                                  "fill": "$body-text"
+                                },
+                                "sHCZX": {
+                                  "content": "Ahí te enviamos la ficha del proyecto y la lista de precios."
+                                }
+                              }
+                            },
+                            {
+                              "id": "I8Pd33",
+                              "type": "ref",
+                              "ref": "LSZBo",
+                              "name": "Teléfono",
+                              "width": "fill_container",
+                              "descendants": {
+                                "p84gt": {
+                                  "content": "Teléfono *"
+                                },
+                                "T7V2T": {
+                                  "fill": "$surface-soft"
+                                },
+                                "RvwAY": {
+                                  "content": "+504 9999 9999",
+                                  "fill": "$body-text"
+                                },
+                                "sHCZX": {
+                                  "content": "Incluye el código de país. Solo lo usamos para contactarte."
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "bB7Nr",
+                          "name": "Channel",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "VbaHV",
+                              "name": "Channel Label",
+                              "fill": "$body-text",
+                              "content": "PREFIERO QUE ME CONTACTEN POR",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5,
+                              "fontWeight": "700",
+                              "letterSpacing": 0.7
+                            },
+                            {
+                              "type": "frame",
+                              "id": "sPjSJ",
+                              "name": "Segmented",
+                              "width": "fill_container",
+                              "fill": "$surface-soft",
+                              "cornerRadius": 10,
+                              "gap": 6,
+                              "padding": 4,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "qvhk2",
+                                  "name": "Correo",
+                                  "width": "fill_container",
+                                  "fill": "$primary",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    8,
+                                    10
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "TiX8H",
+                                      "name": "Text",
+                                      "fill": "$surface",
+                                      "content": "Correo",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "OCjMo",
+                                  "name": "Llamada",
+                                  "width": "fill_container",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    8,
+                                    10
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "OO7x4",
+                                      "name": "Text",
+                                      "fill": "$body-text",
+                                      "content": "Llamada",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "G1chC",
+                                  "name": "WhatsApp",
+                                  "width": "fill_container",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    8,
+                                    10
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "M4sEg",
+                                      "name": "Text",
+                                      "fill": "$body-text",
+                                      "content": "WhatsApp",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "X7NtG",
+                          "name": "Consent",
+                          "width": "fill_container",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "V9ZhLc",
+                              "name": "Checkbox",
+                              "width": 16,
+                              "height": 16,
+                              "fill": "$primary",
+                              "cornerRadius": 4,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "yhtQa",
+                                  "name": "Check",
+                                  "width": 10,
+                                  "height": 10,
+                                  "icon": "check",
+                                  "library": "lucide",
+                                  "fill": "$surface"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "LRMyL",
+                              "name": "Consent Text",
+                              "fill": "$body-text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Acepto que Fintera me contacte por correo o teléfono y la política de privacidad.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font-body",
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "yCHiO",
+                          "type": "ref",
+                          "ref": "Lps7p",
+                          "name": "Submit",
+                          "width": "fill_container",
+                          "descendants": {
+                            "IS6tt": {
+                              "content": "Enviar mis datos"
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "J4mAA",
+                          "name": "Safe Note",
+                          "width": "fill_container",
+                          "gap": 6,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "g1Svpy",
+                              "name": "Lock",
+                              "width": 11,
+                              "height": 11,
+                              "icon": "lock",
+                              "library": "lucide",
+                              "fill": "$body-text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "UwwP6",
+                              "name": "Text",
+                              "fill": "$body-text",
+                              "content": "Tus datos están protegidos y no se comparten con terceros.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -22425,6 +23077,658 @@
                                   "fontWeight": "600"
                                 }
                               ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "TKXYE",
+              "name": "Contacto",
+              "width": "fill_container",
+              "fill": "$surface-soft",
+              "stroke": "$line",
+              "strokeWidth": {
+                "top": 1
+              },
+              "layout": "vertical",
+              "padding": [
+                88,
+                32
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "OyQPq",
+                  "name": "Container",
+                  "width": 1152,
+                  "gap": 72,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "RIDJF",
+                      "name": "Copy",
+                      "width": 500,
+                      "layout": "vertical",
+                      "gap": 22,
+                      "children": [
+                        {
+                          "id": "HKk3W",
+                          "type": "ref",
+                          "ref": "aamed",
+                          "name": "Tag",
+                          "descendants": {
+                            "jFp1e": {
+                              "content": "CONTÁCTENOS"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "ovPLs",
+                          "name": "Title",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "¿Dudas? Hablemos de tu lote.",
+                          "lineHeight": 1.12,
+                          "fontFamily": "$font-display",
+                          "fontSize": 42,
+                          "fontWeight": "800",
+                          "letterSpacing": -0.9
+                        },
+                        {
+                          "type": "text",
+                          "id": "wmTuB",
+                          "name": "Description",
+                          "fill": "$body-text",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Déjanos tu correo y tu teléfono. Un asesor te envía la ficha del proyecto, precios actualizados y la disponibilidad real de cada lote.",
+                          "lineHeight": 1.65,
+                          "fontFamily": "$font-body",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "P1t360",
+                          "name": "Contact Rows",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "c3Gtbl",
+                              "name": "WHATSAPP",
+                              "width": "fill_container",
+                              "stroke": "$line",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 14,
+                              "padding": [
+                                16,
+                                0
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "sRElP",
+                                  "name": "Icon Box",
+                                  "width": 38,
+                                  "height": 38,
+                                  "fill": "$surface",
+                                  "cornerRadius": 10,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "GClzs",
+                                      "name": "Icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "message-circle",
+                                      "library": "lucide",
+                                      "fill": "$primary-dark"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "t1ELAz",
+                                  "name": "Copy",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ZnLjr",
+                                      "name": "Label",
+                                      "fill": "$body-text",
+                                      "content": "WHATSAPP",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 10.5,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.8
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "jkueB",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "content": "+504 9999 8888",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "So1g1",
+                              "name": "CORREO",
+                              "width": "fill_container",
+                              "stroke": "$line",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 14,
+                              "padding": [
+                                16,
+                                0
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "HgYfy",
+                                  "name": "Icon Box",
+                                  "width": 38,
+                                  "height": 38,
+                                  "fill": "$surface",
+                                  "cornerRadius": 10,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "l96zA",
+                                      "name": "Icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "mail",
+                                      "library": "lucide",
+                                      "fill": "$primary-dark"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "KWt6U",
+                                  "name": "Copy",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "AMWVA",
+                                      "name": "Label",
+                                      "fill": "$body-text",
+                                      "content": "CORREO",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 10.5,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.8
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "rVAWM",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "content": "hola@fintera.com",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "SDYyg",
+                              "name": "HORARIO",
+                              "width": "fill_container",
+                              "stroke": "$line",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 14,
+                              "padding": [
+                                16,
+                                0
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ykXcq",
+                                  "name": "Icon Box",
+                                  "width": 38,
+                                  "height": 38,
+                                  "fill": "$surface",
+                                  "cornerRadius": 10,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "RPAeq",
+                                      "name": "Icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "timer",
+                                      "library": "lucide",
+                                      "fill": "$primary-dark"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "I5Xvhv",
+                                  "name": "Copy",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "K3ABfL",
+                                      "name": "Label",
+                                      "fill": "$body-text",
+                                      "content": "HORARIO",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 10.5,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.8
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "pCLKI",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "content": "Lun a vie · 8:00 a 17:00",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Iy8f0",
+                          "name": "Response Note",
+                          "fill": "$primary-soft",
+                          "cornerRadius": 999,
+                          "gap": 8,
+                          "padding": [
+                            8,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "A7mOa",
+                              "name": "Dot",
+                              "fill": "$primary-dark",
+                              "width": 6,
+                              "height": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "lbdAt",
+                              "name": "Text",
+                              "fill": "$primary-dark",
+                              "content": "Respondemos en menos de 24 horas hábiles",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11.5,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tf3Ut",
+                      "name": "Form Card",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#0F172A14",
+                        "offset": {
+                          "x": 0,
+                          "y": 18
+                        },
+                        "blur": 40
+                      },
+                      "layout": "vertical",
+                      "gap": 20,
+                      "padding": 32,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "c1MxUB",
+                          "name": "Head",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "X6ROr",
+                              "name": "Form Title",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Recibe precios y disponibilidad",
+                              "fontFamily": "$font-display",
+                              "fontSize": 22,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "s2S6O",
+                              "name": "Form Sub",
+                              "fill": "$body-text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Completa tus datos y un asesor te contacta hoy mismo.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-body",
+                              "fontSize": 13.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "e37L4",
+                          "name": "Fields",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 16,
+                          "children": [
+                            {
+                              "id": "uznZN",
+                              "type": "ref",
+                              "ref": "LSZBo",
+                              "name": "Correo",
+                              "width": "fill_container",
+                              "descendants": {
+                                "p84gt": {
+                                  "content": "Correo electrónico *"
+                                },
+                                "T7V2T": {
+                                  "fill": "$surface-soft"
+                                },
+                                "RvwAY": {
+                                  "fill": "$body-text",
+                                  "content": "tunombre@correo.com"
+                                },
+                                "sHCZX": {
+                                  "content": "Ahí te enviamos la ficha del proyecto y la lista de precios."
+                                }
+                              }
+                            },
+                            {
+                              "id": "RDsV1",
+                              "type": "ref",
+                              "ref": "LSZBo",
+                              "name": "Teléfono",
+                              "width": "fill_container",
+                              "descendants": {
+                                "p84gt": {
+                                  "content": "Teléfono *"
+                                },
+                                "T7V2T": {
+                                  "fill": "$surface-soft"
+                                },
+                                "RvwAY": {
+                                  "fill": "$body-text",
+                                  "content": "+504 9999 9999"
+                                },
+                                "sHCZX": {
+                                  "content": "Incluye el código de país. Solo lo usamos para contactarte."
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c247r",
+                          "name": "Channel",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "w3e0X",
+                              "name": "Channel Label",
+                              "fill": "$body-text",
+                              "content": "PREFIERO QUE ME CONTACTEN POR",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5,
+                              "fontWeight": "700",
+                              "letterSpacing": 0.7
+                            },
+                            {
+                              "type": "frame",
+                              "id": "kHKzq",
+                              "name": "Segmented",
+                              "width": "fill_container",
+                              "fill": "$surface-soft",
+                              "cornerRadius": 10,
+                              "gap": 6,
+                              "padding": 4,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "PkOrE",
+                                  "name": "Correo",
+                                  "width": "fill_container",
+                                  "fill": "$primary",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    8,
+                                    10
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "cAbWS",
+                                      "name": "Text",
+                                      "fill": "$surface",
+                                      "content": "Correo",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "DSWri",
+                                  "name": "Llamada",
+                                  "width": "fill_container",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    8,
+                                    10
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "yjcJj",
+                                      "name": "Text",
+                                      "fill": "$body-text",
+                                      "content": "Llamada",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "BdDpB",
+                                  "name": "WhatsApp",
+                                  "width": "fill_container",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    8,
+                                    10
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "SDeyj",
+                                      "name": "Text",
+                                      "fill": "$body-text",
+                                      "content": "WhatsApp",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "qWsc6",
+                          "name": "Consent",
+                          "width": "fill_container",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "igpVS",
+                              "name": "Checkbox",
+                              "width": 16,
+                              "height": 16,
+                              "fill": "$primary",
+                              "cornerRadius": 4,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "qknSM",
+                                  "name": "Check",
+                                  "width": 10,
+                                  "height": 10,
+                                  "icon": "check",
+                                  "library": "lucide",
+                                  "fill": "$surface"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "nHR2S",
+                              "name": "Consent Text",
+                              "fill": "$body-text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Acepto que Fintera me contacte por correo o teléfono y la política de privacidad.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font-body",
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "v5rVJ",
+                          "type": "ref",
+                          "ref": "Lps7p",
+                          "name": "Submit",
+                          "width": "fill_container",
+                          "descendants": {
+                            "IS6tt": {
+                              "content": "Enviar mis datos"
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "R3RJQ",
+                          "name": "Safe Note",
+                          "width": "fill_container",
+                          "gap": 6,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "U6yEF",
+                              "name": "Lock",
+                              "width": 11,
+                              "height": 11,
+                              "icon": "lock",
+                              "library": "lucide",
+                              "fill": "$body-text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "h6aiDu",
+                              "name": "Text",
+                              "fill": "$body-text",
+                              "content": "Tus datos están protegidos y no se comparten con terceros.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
