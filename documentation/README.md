@@ -12,6 +12,7 @@ Technical documentation for the FinteraUI frontend.
 | Document | What it covers |
 | --- | --- |
 | [Architecture overview](architecture/overview.md) | Feature modules, routing, state, and data flow |
+| [Third-party services](architecture/third-party-services.md) | Railway and Rollbar in FinteraUI, product-wide map |
 | [API and auth](architecture/api-and-auth.md) | `apiClient`, AuthContext, roles, and route guards |
 | [Internationalization](architecture/i18n.md) | LocaleContext, translation keys, and locale files |
 | [Development guide](guides/development.md) | Setup, scripts, aliases, and workflow |
