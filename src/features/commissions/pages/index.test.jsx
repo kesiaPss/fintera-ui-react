@@ -74,6 +74,7 @@ const commissions = [
     amount: 500000,
     commission: 25000,
     commission_paid_at: null,
+    contract_status: "approved",
     date: "2026-11-01T00:00:00Z",
   },
   {
@@ -86,6 +87,7 @@ const commissions = [
     amount: 400000,
     commission: 20000,
     commission_paid_at: "2026-11-05T00:00:00Z",
+    contract_status: "closed",
     date: "2026-11-02T00:00:00Z",
   },
 ];
@@ -154,8 +156,9 @@ beforeEach(() => {
   showToast.mockReset();
 
   commissionsApi.list.mockResolvedValue(buildResponse());
+  // The API always nets credits now and no longer sends `enabled` in the
+  // payout preview. Keep the mock shaped like the real response.
   commissionsApi.previewPayout.mockResolvedValue({
-    enabled: true,
     commission: 25000,
     available_credit: 15000,
     applicable: 15000,
@@ -479,6 +482,55 @@ describe("Admin commissions list", () => {
     expect(
       screen.getAllByRole("link", { name: "#16" })[1]
     ).toHaveAttribute("href", "/contracts/commission-guid-16");
+  });
+
+  it("pays the commission when the preview omits the legacy enabled flag", async () => {
+    commissionsApi.markPaid.mockResolvedValue({});
+
+    render(<MemoryRouter><Commissions /></MemoryRouter>);
+    fireEvent.click((await screen.findAllByRole("button", { name: "Pay" }))[0]);
+
+    await waitFor(() =>
+      expect(commissionsApi.previewPayout).toHaveBeenCalledWith("contract-1")
+    );
+    expect(confirmDialog).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(commissionsApi.markPaid).toHaveBeenCalledWith("contract-1")
+    );
+    expect(showToast).not.toHaveBeenCalledWith(
+      t("commissions.payoutPreviewError"),
+      "error"
+    );
+  });
+
+  it("does not offer a payout for cancelled contracts", async () => {
+    commissionsApi.list.mockResolvedValue(
+      buildResponse({
+        commissions: [
+          {
+            contract_id: 30,
+            contract_guid: "contract-3",
+            client_name: "Cliente Cancelado",
+            project: "Altos del Valle",
+            lot: "Lote 030",
+            seller: "Ana Vendedora",
+            amount: 300000,
+            commission: 15000,
+            commission_paid_at: null,
+            contract_status: "cancelled",
+            date: "2026-11-03T00:00:00Z",
+          },
+        ],
+        pagination: { page: 1, per_page: 20, total: 1, total_pages: 1 },
+      })
+    );
+
+    render(<MemoryRouter><Commissions /></MemoryRouter>);
+
+    expect((await screen.findAllByText("#30")).length).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole("button", { name: "Pay" })
+    ).not.toBeInTheDocument();
   });
 
   it("uses a gross-only confirmation when backend netting is disabled", async () => {
