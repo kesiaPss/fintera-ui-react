@@ -64,6 +64,20 @@ const formatRate = (rate) =>
 const hasCreditAdjustment = (row) =>
   Number(row?.credit_applied || 0) > 0 && Boolean(row?.commission_paid_at);
 
+// The API only pays commissions for approved or closed contracts. The report
+// also lists cancelled contracts so their history stays visible, but those rows
+// must not offer a payout action. Rows without a status (older payloads) keep
+// the previous behavior.
+const PAYABLE_CONTRACT_STATUSES = ["approved", "closed"];
+
+const canPayCommission = (row) => {
+  if (!row || row.is_historical || !row.contract_guid || row.commission_paid_at) {
+    return false;
+  }
+  if (!row.contract_status) return true;
+  return PAYABLE_CONTRACT_STATUSES.includes(row.contract_status);
+};
+
 const formatDate = (value) => {
   if (!value) return "—";
   const date = new Date(value);
@@ -258,12 +272,17 @@ function Commissions() {
         setPreviewing(null);
       }
 
-      if (typeof preview?.enabled !== "boolean") {
+      if (!preview || typeof preview.commission !== "number") {
         showToast(t("commissions.payoutPreviewError"), "error");
         return;
       }
 
-      const description = preview.enabled ? (
+      // Credit netting is unconditional in the API, so the preview no longer
+      // sends `enabled`. Older deployments still do; honor an explicit false so
+      // the confirmation keeps the gross-only copy.
+      const nettingEnabled = preview.enabled !== false;
+
+      const description = nettingEnabled ? (
         <div className="space-y-2">
           <p>
             {t("commissions.payoutPreviewDescription", {
@@ -458,18 +477,25 @@ function Commissions() {
               key: "actions",
               header: "",
               align: "right",
-              render: (row) =>
-                row.is_historical ? (
-                  <span className="text-micro text-ink-3">—</span>
-                ) : row.commission_paid_at ? (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setViewing(row)}
-                  >
-                    {t("common.view")}
-                  </Button>
-                ) : (
+              render: (row) => {
+                if (row.is_historical) {
+                  return <span className="text-micro text-ink-3">—</span>;
+                }
+                if (row.commission_paid_at) {
+                  return (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setViewing(row)}
+                    >
+                      {t("common.view")}
+                    </Button>
+                  );
+                }
+                if (!canPayCommission(row)) {
+                  return <span className="text-micro text-ink-3">—</span>;
+                }
+                return (
                   <Button
                     size="sm"
                     variant="secondary"
@@ -482,7 +508,8 @@ function Commissions() {
                   >
                     {t("commissions.pay")}
                   </Button>
-                ),
+                );
+              },
             },
           ]
         : []),
@@ -707,6 +734,7 @@ function Commissions() {
                           )}
                         </div>
                         {isAdmin &&
+                          !row.is_historical &&
                           (row.commission_paid_at ? (
                             <Button
                               size="sm"
@@ -715,7 +743,7 @@ function Commissions() {
                             >
                               {t("common.view")}
                             </Button>
-                          ) : (
+                          ) : canPayCommission(row) ? (
                             <Button
                               size="sm"
                               variant="secondary"
@@ -728,6 +756,8 @@ function Commissions() {
                             >
                               {t("commissions.pay")}
                             </Button>
+                          ) : (
+                            <span className="text-micro text-ink-3">—</span>
                           ))}
                       </div>
                     </div>
