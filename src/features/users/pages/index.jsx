@@ -5,7 +5,7 @@ import {
   useCallback,
   useMemo,
 } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { createPortal } from "react-dom";
 import debounce from "lodash.debounce";
@@ -532,6 +532,31 @@ function Users() {
     [buildMenuItems, t]
   );
 
+  const renderClients = useCallback(
+    (user) => {
+      const role = normalizeRole(user.role);
+      const count = getClientCount(user);
+      // Only sellers own a client portfolio; other roles render a plain dash so
+      // the column never implies an admin or a client has a book of clients.
+      if (role !== "seller") {
+        return <span className="text-body text-ink-3">—</span>;
+      }
+      if (count === null) {
+        return <span className="text-body text-ink-3">—</span>;
+      }
+      return (
+        <Link
+          to={`/users/${user.id}/clients`}
+          onClick={(event) => event.stopPropagation()}
+          className="text-body font-semibold text-brand hover:underline"
+        >
+          {count} {t(count === 1 ? "users.clientSingular" : "users.clientPlural")}
+        </Link>
+      );
+    },
+    [t]
+  );
+
   const columns = useMemo(
     () => [
       {
@@ -547,14 +572,7 @@ function Users() {
       {
         key: "clients",
         header: t("users.clientCount"),
-        render: (user) => {
-          const count = getClientCount(user);
-          return (
-            <span className="text-body text-ink-2">
-              {count === null ? "—" : count}
-            </span>
-          );
-        },
+        render: renderClients,
       },
       {
         key: "status",
@@ -568,7 +586,7 @@ function Users() {
         render: renderActions,
       },
     ],
-    [renderActions, renderRole, renderStatus, renderUserCell, t]
+    [renderActions, renderClients, renderRole, renderStatus, renderUserCell, t]
   );
 
   const roleChips = useMemo(
@@ -592,11 +610,12 @@ function Users() {
 
   const countLabel = (count, singularKey, pluralKey) =>
     `${count} ${t(count === 1 ? singularKey : pluralKey)}`;
+  // Frame 06 summarizes users, sellers and clients: admins own no portfolio, so
+  // counting them adds a number nobody acts on.
   const subtitle =
     counts.total != null
       ? [
           countLabel(counts.total, "users.userSingular", "users.userPlural"),
-          countLabel(counts.admin ?? 0, "users.adminSingular", "users.adminPlural"),
           countLabel(counts.seller ?? 0, "users.sellerSingular", "users.sellerPlural"),
           countLabel(counts.user ?? 0, "users.clientSingular", "users.clientPlural"),
         ].join(" · ")
@@ -756,12 +775,7 @@ function Users() {
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       {renderRole(user)}
                       {renderStatus(user)}
-                      <span className="text-micro text-ink-3">
-                        {t("users.clientCount")}:{" "}
-                        {getClientCount(user) === null
-                          ? "—"
-                          : getClientCount(user)}
-                      </span>
+                      {renderClients(user)}
                     </div>
                   </div>
                 )}

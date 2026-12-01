@@ -55,6 +55,7 @@ const USERS = [
     email: "vic@example.com",
     role: "seller",
     status: "inactive",
+    clients_count: 12,
   },
   {
     id: 3,
@@ -107,17 +108,18 @@ describe("Users page", () => {
     expect(await screen.findByText("drawer:Ana Admin")).toBeInTheDocument();
   });
 
-  it("renders the real clients_count returned by the API", async () => {
+  it("shows the client count only for sellers, as a portfolio link", async () => {
     renderUsers();
 
     const anaRow = (await screen.findAllByText("Ana Admin"))[0].closest("tr");
-    expect(within(anaRow).getByText("3")).toBeInTheDocument();
+    expect(within(anaRow).getByText("—")).toBeInTheDocument();
 
     const carlaRow = screen.getAllByText("Carla Cliente")[0].closest("tr");
-    expect(within(carlaRow).getByText("0")).toBeInTheDocument();
+    expect(within(carlaRow).getByText("—")).toBeInTheDocument();
 
     const vicRow = screen.getAllByText("Vic Vendedor")[0].closest("tr");
-    expect(within(vicRow).getByText("—")).toBeInTheDocument();
+    const link = within(vicRow).getByText("12 users.clientPlural");
+    expect(link).toHaveAttribute("href", "/users/2/clients");
   });
 
   it("does not refetch the list when the drawer opens", async () => {
