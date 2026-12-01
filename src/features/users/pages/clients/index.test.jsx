@@ -18,7 +18,7 @@ afterEach(cleanup);
 
 vi.mock("../../api", () => ({
   usersApi: {
-    getClients: vi.fn(),
+    listClients: vi.fn(),
   },
 }));
 
@@ -27,8 +27,7 @@ vi.mock("../../components/ReassignClientsSheet", () => ({
 }));
 
 vi.mock("@/contexts/LocaleContext", () => {
-  const t = (key, params) =>
-    params ? `${key}:${JSON.stringify(params)}` : key;
+  const t = (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key);
   return { useLocale: () => ({ t, locale: "es" }) };
 });
 
@@ -94,6 +93,7 @@ const renderPage = () =>
     <MemoryRouter initialEntries={["/users/1/clients"]}>
       <Routes>
         <Route path="/users/:id/clients" element={<SellerClients />} />
+        <Route path="/users/clients" element={<div>all-clients-route</div>} />
       </Routes>
     </MemoryRouter>
   );
@@ -103,7 +103,7 @@ const rowFor = async (name) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  usersApi.getClients.mockResolvedValue(PORTFOLIO);
+  usersApi.listClients.mockResolvedValue(PORTFOLIO);
 });
 
 describe("Seller clients page", () => {
@@ -111,7 +111,11 @@ describe("Seller clients page", () => {
     renderPage();
     await screen.findAllByText("Milton Perez");
 
-    expect(usersApi.getClients).toHaveBeenCalledWith(1, { page: 1, per_page: 100 });
+    expect(usersApi.listClients).toHaveBeenCalledWith({
+      sellerId: 1,
+      page: 1,
+      per_page: 100,
+    });
   });
 
   it("stacks one contract line per contract", async () => {
@@ -161,7 +165,8 @@ describe("Seller clients page", () => {
     fireEvent.submit(search.closest("form"));
 
     await waitFor(() =>
-      expect(usersApi.getClients).toHaveBeenLastCalledWith(1, {
+      expect(usersApi.listClients).toHaveBeenLastCalledWith({
+        sellerId: 1,
         page: 1,
         per_page: 100,
         search_term: "lote 011",
@@ -170,26 +175,35 @@ describe("Seller clients page", () => {
     expect(screen.getByText("users.clients.clearFilter")).toBeInTheDocument();
   });
 
-  it("opens the reassignment sheet from the portfolio note", async () => {
+  it("opens the reassignment sheet from the positive note", async () => {
     renderPage();
     await screen.findAllByText("Milton Perez");
 
-    fireEvent.click(screen.getByText("users.clients.reassignLink"));
+    const note = screen
+      .getByText('users.clients.assignmentNote:{"name":"Cristofer Hernandez","count":12}')
+      .closest("[class*='bg-brand-faint']");
 
+    // Frame 06e: the guidance is a positive notice, not a gray card.
+    expect(note.className).toContain("bg-brand-faint");
+    expect(note.className).toContain("border-brand-faint-border");
+
+    fireEvent.click(screen.getByText("users.clients.reassignLink"));
     expect(await screen.findByTestId("reassign-sheet")).toBeInTheDocument();
   });
 
-  it("links to the seller's contracts", async () => {
+  it("links to the seller's contracts with a single arrow", async () => {
     renderPage();
     await screen.findAllByText("Milton Perez");
 
-    expect(
-      screen.getByText("users.clients.viewSellerContracts").closest("a")
-    ).toHaveAttribute("href", "/contracts?seller_id=1");
+    const link = screen.getByText("users.clients.viewSellerContracts");
+    expect(link.closest("a")).toHaveAttribute("href", "/contracts?seller_id=1");
+    // The copy already ends in "→": no extra arrow glyph may be rendered.
+    expect(link.querySelector("svg")).toBeNull();
+    expect(link.textContent).toBe("users.clients.viewSellerContracts");
   });
 
   it("shows the no-results state when a search matches nothing", async () => {
-    usersApi.getClients.mockResolvedValue({
+    usersApi.listClients.mockResolvedValue({
       clients: [],
       summary: { clients: 0, contracts: 0, in_reservation: 0, prospects: 0 },
       seller: PORTFOLIO.seller,
@@ -203,5 +217,30 @@ describe("Seller clients page", () => {
     fireEvent.submit(search.closest("form"));
 
     expect(await screen.findByText("users.clients.noResults")).toBeInTheDocument();
+  });
+
+  it("renders the seller chip with a control that leaves the book", async () => {
+    renderPage();
+    await screen.findByText('users.clients.sellerFilter:{"name":"Cristofer Hernandez"}');
+
+    fireEvent.click(screen.getByRole("button", { name: "users.clients.removeSellerFilter" }));
+
+    await waitFor(() =>
+      expect(screen.getByText("all-clients-route")).toBeInTheDocument()
+    );
+  });
+
+  it("keeps the search when leaving the seller through the chip", async () => {
+    renderPage();
+    await screen.findByText('users.clients.sellerFilter:{"name":"Cristofer Hernandez"}');
+
+    const search = screen.getByRole("textbox");
+    fireEvent.change(search, { target: { value: "milton" } });
+    fireEvent.submit(search.closest("form"));
+    await waitFor(() => expect(screen.getByText("users.clients.clearFilter")).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole("button", { name: "users.clients.removeSellerFilter" }));
+
+    expect(screen.getByText("all-clients-route")).toBeInTheDocument();
   });
 });

@@ -45,6 +45,10 @@
   --color-brand: #15803d;
   --color-brand-strong: #166534;
   --color-brand-soft: #dcfce7;
+  /* Positive notices (e.g. the portfolio deactivation note) sit one step lighter
+     than brand-soft. The dark value is provisional until the dark pass. */
+  --color-brand-faint: #f0fdf4;
+  --color-brand-faint-border: #bbf7d0;
   --color-danger: #b91c1c;
   --color-danger-soft: #fee2e2;
   --color-warning: #b45309;
@@ -126,6 +130,8 @@
     --color-brand: #15803d;
     --color-brand-strong: #16a34a;
     --color-brand-soft: #052e16;
+    --color-brand-faint: #052e16;
+    --color-brand-faint-border: #14532d;
     --color-danger: #fca5a5;
     --color-danger-soft: #450a0a;
     --color-warning: #fbbf24;

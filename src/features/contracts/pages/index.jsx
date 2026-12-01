@@ -1,7 +1,12 @@
 import { useState, useContext, useMemo, useCallback, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEllipsisVertical, faMagnifyingGlass, faSync } from "@fortawesome/free-solid-svg-icons";
+import {
+  faEllipsisVertical,
+  faMagnifyingGlass,
+  faSync,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 
 import { useLocale } from "../../../contexts/LocaleContext";
 import AuthContext from "../../../contexts/AuthContext";
@@ -9,6 +14,11 @@ import { useToast } from "../../../contexts/ToastContext";
 import useDebounce from "@/hooks/useDebounce";
 import { confirmDialog } from "@/shared/ui/ConfirmProvider";
 import { contractsApi } from "../api";
+import { sellerApi } from "@/features/seller/api";
+import {
+  normalizeSellerList,
+  sellerName,
+} from "@/features/seller/utils/assignment";
 import { formatStatus } from "../../../shared/utils/formatStatus";
 import { formatDate } from "../../../shared/utils/formatters";
 import ContractStats from "../components/ContractStats";
@@ -23,6 +33,7 @@ import {
   ErrorState,
   Menu,
   Pagination,
+  Select,
   Skeleton,
   Table,
 } from "@/shared/ui";
@@ -103,6 +114,56 @@ function Contract() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [showDateFilters, setShowDateFilters] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  // The seller filter lives in the URL so it is shareable and so the client
+  // portfolio page can deep link into one seller's contracts.
+  const [sellerFilter, setSellerFilter] = useState(
+    () => searchParams.get("seller_id") || ""
+  );
+  const [sellers, setSellers] = useState([]);
+
+  useEffect(() => {
+    if (userRole !== "admin") return undefined;
+    let active = true;
+    sellerApi
+      .listSellers()
+      .then((data) => {
+        if (active) setSellers(normalizeSellerList(data));
+      })
+      .catch(() => {
+        if (active) setSellers([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [userRole]);
+
+  const activeSeller = sellers.find(
+    (seller) => String(seller.id) === String(sellerFilter)
+  );
+
+  // Keep the filter aligned when the URL changes from outside (back/forward).
+  useEffect(() => {
+    const fromUrl = searchParams.get("seller_id") || "";
+    setSellerFilter((current) => (current === fromUrl ? current : fromUrl));
+  }, [searchParams]);
+
+  const handleSellerChange = useCallback(
+    (value) => {
+      setSellerFilter(value);
+      setPage(1);
+      setSearchParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          if (value) next.set("seller_id", value);
+          else next.delete("seller_id");
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
 
   const [stats, setStats] = useState({
     total: 0,
@@ -136,13 +197,18 @@ function Contract() {
     if (statusFilter) obj.status = statusFilter;
     if (startDate) obj.start_date = startDate;
     if (endDate) obj.end_date = endDate;
+    // Admin only: the API ignores seller_id for sellers, who already see their
+    // own scope, so sending it here never widens anyone's view.
+    if (userRole === "admin" && sellerFilter) obj.seller_id = sellerFilter;
     return obj;
-  }, [searchTerm, statusFilter, startDate, endDate]);
+  }, [searchTerm, statusFilter, startDate, endDate, sellerFilter, userRole]);
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const data = await contractsApi.getStats();
+        const data = await contractsApi.getStats(
+          userRole === "admin" && sellerFilter ? { seller_id: sellerFilter } : {}
+        );
         if (data) {
           setStats({
             total: data.total,
@@ -161,7 +227,7 @@ function Contract() {
       }
     };
     fetchStats();
-  }, [refreshTrigger]);
+  }, [refreshTrigger, sellerFilter, userRole]);
 
   const refreshContracts = useCallback(() => {
     setRefreshTrigger((prev) => prev + 1);
@@ -567,13 +633,30 @@ function Contract() {
               })}
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {userRole === "admin" && sellerFilter && (
+              <span className="inline-flex h-8 max-w-full items-center gap-1 rounded-chip bg-brand-soft pl-3 text-label font-semibold text-brand-strong">
+                <span className="truncate">
+                  {t("contracts.filters.sellerLabel")}:{" "}
+                  {activeSeller ? sellerName(activeSeller) : `#${sellerFilter}`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleSellerChange("")}
+                  aria-label={t("contracts.filters.clearSeller")}
+                  title={t("contracts.filters.clearSeller")}
+                  className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip text-brand-strong transition-colors hover:bg-brand/15"
+                >
+                  <FontAwesomeIcon icon={faXmark} className="h-3.5 w-3.5" />
+                </button>
+              </span>
+            )}
             <button
               type="button"
               aria-expanded={showDateFilters}
               onClick={() => setShowDateFilters((value) => !value)}
               className={`h-10 rounded-control border px-3 text-label font-semibold transition-colors ${
-                showDateFilters || startDate || endDate
+                showDateFilters || startDate || endDate || sellerFilter
                   ? "border-brand/30 bg-brand-soft text-brand-strong"
                   : "border-line bg-surface text-ink-2 hover:bg-surface-2"
               }`}
@@ -582,6 +665,26 @@ function Contract() {
             </button>
             {showDateFilters && (
               <>
+            {userRole === "admin" && (
+              <label className="flex h-10 items-center gap-2 rounded-control border border-line bg-surface px-3 text-label text-ink-3">
+                <span className="whitespace-nowrap">
+                  {t("contracts.filters.sellerLabel")}
+                </span>
+                <Select
+                  value={sellerFilter}
+                  onChange={(event) => handleSellerChange(event.target.value)}
+                  className="h-9 border-0 bg-transparent px-0 text-label"
+                  aria-label={t("contracts.filters.sellerLabel")}
+                >
+                  <option value="">{t("contracts.filters.allSellers")}</option>
+                  {sellers.map((seller) => (
+                    <option key={seller.id} value={seller.id}>
+                      {sellerName(seller)}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            )}
             <label className="flex h-10 items-center gap-2 rounded-control border border-line bg-surface px-3 text-label text-ink-3">
               <span className="whitespace-nowrap">{t("common.startDate")}</span>
               <input

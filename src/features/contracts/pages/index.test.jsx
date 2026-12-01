@@ -5,6 +5,7 @@ import * as matchers from "@testing-library/jest-dom/matchers";
 import AuthContext from "@/contexts/AuthContext";
 import ContractsPage from "./index";
 import { contractsApi } from "../api";
+import { sellerApi } from "@/features/seller/api";
 
 expect.extend(matchers);
 
@@ -26,6 +27,12 @@ vi.mock("@/contexts/LocaleContext", () => ({
 
 vi.mock("@/contexts/ToastContext", () => ({
   useToast: () => ({ showToast }),
+}));
+
+vi.mock("@/features/seller/api", () => ({
+  sellerApi: {
+    listSellers: vi.fn(),
+  },
 }));
 
 vi.mock("@/hooks/useDebounce", () => ({
@@ -83,6 +90,13 @@ beforeEach(() => {
     active: 0,
   });
   contractsApi.approve.mockResolvedValue({ contract: pendingContract });
+  sellerApi.listSellers.mockReset();
+  sellerApi.listSellers.mockResolvedValue({
+    sellers: [
+      { id: 2, full_name: "Cristofer Hernandez" },
+      { id: 5, full_name: "Daniela Núñez" },
+    ],
+  });
 });
 
 afterEach(cleanup);
@@ -131,5 +145,88 @@ describe("Contracts list approval", () => {
         "error"
       );
     });
+  });
+});
+
+describe("Contracts list seller filter", () => {
+  const renderAt = (entry) =>
+    render(
+      <AuthContext.Provider value={{ user: { role: "admin" } }}>
+        <MemoryRouter initialEntries={[entry]}>
+          <ContractsPage />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    );
+
+  it("applies a seller_id deep link to the list and to the stats", async () => {
+    renderAt("/contracts?seller_id=2");
+
+    await waitFor(() =>
+      expect(contractsApi.list).toHaveBeenCalledWith(
+        expect.objectContaining({ seller_id: "2" })
+      )
+    );
+    await waitFor(() =>
+      expect(contractsApi.getStats).toHaveBeenCalledWith({ seller_id: "2" })
+    );
+    expect(
+      await screen.findByRole("button", { name: "contracts.filters.clearSeller" })
+    ).toBeInTheDocument();
+  });
+
+  it("filters from the advanced panel and shows a removable chip", async () => {
+    renderAt("/contracts");
+
+    fireEvent.click(await screen.findByRole("button", { name: "common.filter" }));
+    const select = await screen.findByRole("combobox", {
+      name: "contracts.filters.sellerLabel",
+    });
+    fireEvent.change(select, { target: { value: "5" } });
+
+    await waitFor(() =>
+      expect(contractsApi.list).toHaveBeenCalledWith(
+        expect.objectContaining({ seller_id: "5" })
+      )
+    );
+    expect(
+      await screen.findByRole("button", { name: "contracts.filters.clearSeller" })
+    ).toBeInTheDocument();
+  });
+
+  it("clears the filter and drops it from the request", async () => {
+    renderAt("/contracts?seller_id=2");
+    const clear = await screen.findByRole("button", {
+      name: "contracts.filters.clearSeller",
+    });
+
+    fireEvent.click(clear);
+
+    await waitFor(() =>
+      expect(contractsApi.list).toHaveBeenCalledWith(
+        expect.not.objectContaining({ seller_id: expect.anything() })
+      )
+    );
+    await waitFor(() => expect(contractsApi.getStats).toHaveBeenCalledWith({}));
+    expect(
+      screen.queryByRole("button", { name: "contracts.filters.clearSeller" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the seller filter out of the seller role", async () => {
+    render(
+      <AuthContext.Provider value={{ user: { role: "seller" } }}>
+        <MemoryRouter initialEntries={["/contracts?seller_id=2"]}>
+          <ContractsPage />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "common.filter" }));
+    expect(
+      screen.queryByRole("combobox", { name: "contracts.filters.sellerLabel" })
+    ).not.toBeInTheDocument();
+    expect(contractsApi.list).toHaveBeenCalledWith(
+      expect.not.objectContaining({ seller_id: expect.anything() })
+    );
   });
 });

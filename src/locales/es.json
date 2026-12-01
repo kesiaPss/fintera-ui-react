@@ -936,7 +936,13 @@
       "reassignSubmit": "Reasignar {count} clientes",
       "reassignSuccess": "{count} clientes reasignados",
       "partialReassign": "Solo {count} clientes seguían en esta cartera; el resto ya cambió de vendedor.",
-      "reassignError": "No se pudieron reasignar los clientes"
+      "reassignError": "No se pudieron reasignar los clientes",
+      "allTitle": "Clientes",
+      "sellerLabel": "Vendedor",
+      "allSellers": "Todos los vendedores",
+      "removeSellerFilter": "Quitar filtro de vendedor",
+      "sellerRequired": "Selecciona el vendedor que tendrá este cliente.",
+      "sellerRequiredHint": "Solo los vendedores tienen clientes."
     }
   },
   "settings": {
@@ -1800,7 +1806,12 @@
     "accountSummary": "Resumen de cuenta",
     "receipts": "Comprobantes",
     "pendingBalance": "Saldo pendiente",
-    "total": "Total"
+    "total": "Total",
+    "filters": {
+      "sellerLabel": "Vendedor",
+      "allSellers": "Todos los vendedores",
+      "clearSeller": "Quitar filtro de vendedor"
+    }
   },
   "contractNotes": {
     "generalNotes": "Notas Generales",

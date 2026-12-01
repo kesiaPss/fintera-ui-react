@@ -3,7 +3,12 @@ import { apiClient } from "../../lib/apiClient";
 export const contractsApi = {
     list: (params) => apiClient.get('/api/v1/contracts', { params }),
     getByGuid: (guid) => apiClient.get(`/api/v1/contracts/${guid}`),
-    getStats: () => apiClient.get('/api/v1/contracts/stats'),
+    getStats: (params = {}) => {
+        const query = Object.fromEntries(
+            Object.entries(params).filter(([, value]) => value !== undefined && value !== "")
+        );
+        return apiClient.get('/api/v1/contracts/stats', { params: query });
+    },
     downloadPdf: (contractId) => apiClient.get('/api/v1/reports/user_promise_contract_pdf', { params: { contract_id: contractId }, responseType: 'blob' }),
     downloadCustomerRecord: (contractId) => apiClient.get('/api/v1/reports/customer_record_pdf', { params: { contract_id: contractId }, responseType: 'blob' }),
     downloadDocument: (documentName, params) => apiClient.get(`/api/v1/reports/${documentName}`, { params, responseType: 'blob' }),

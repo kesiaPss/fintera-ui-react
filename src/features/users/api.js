@@ -15,6 +15,16 @@ export const usersApi = {
     resendConfirmation: (id) => apiClient.post(`/api/v1/users/${id}/resend_confirmation`),
     getSummary: (id) => apiClient.get(`/api/v1/users/${id}/summary`),
     getContracts: (id) => apiClient.get(`/api/v1/users/${id}/contracts`),
+    // Portfolio listing. Without sellerId it asks for every seller's clients.
+    listClients: ({ sellerId, ...params } = {}) => {
+        const query = new URLSearchParams(
+            Object.entries(params).filter(([, value]) => value !== undefined && value !== "")
+        ).toString();
+        const path = sellerId
+            ? `/api/v1/users/${sellerId}/clients`
+            : "/api/v1/users/clients";
+        return apiClient.get(`${path}${query ? `?${query}` : ""}`);
+    },
     getClients: (id, params = {}) => {
         const query = new URLSearchParams(params).toString();
         return apiClient.get(
