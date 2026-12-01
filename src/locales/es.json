@@ -1036,11 +1036,11 @@
     "title": "Términos y Condiciones",
     "lastUpdated": "Última Actualización",
     "sections": {
-      "welcome": "Bienvenido a Fintera. Al utilizar nuestra plataforma, usted acepta los siguientes Términos y Condiciones. Por favor, léalos detenidamente antes de acceder o utilizar nuestros servicios.",
+      "welcome": "Bienvenido a {appName}. Al utilizar nuestra plataforma, usted acepta los siguientes Términos y Condiciones. Por favor, léalos detenidamente antes de acceder o utilizar nuestros servicios.",
       "acceptanceTitle": "Aceptación",
-      "acceptance": "Al registrarse para una cuenta o utilizar Fintera, usted reconoce que ha leído, comprendido y aceptado estar sujeto a estos Términos y Condiciones. Si no está de acuerdo con estos términos, no debe utilizar nuestra plataforma.",
+      "acceptance": "Al registrarse para una cuenta o utilizar {appName}, usted reconoce que ha leído, comprendido y aceptado estar sujeto a estos Términos y Condiciones. Si no está de acuerdo con estos términos, no debe utilizar nuestra plataforma.",
       "descriptionTitle": "Descripción de Servicios",
-      "description": "Fintera proporciona servicios financieros, incluyendo pero no limitado a la gestión de transacciones financieras, herramientas de inversión y gestión de propiedades. La plataforma está destinada únicamente para uso financiero personal y profesional.",
+      "description": "{appName} proporciona servicios financieros, incluyendo pero no limitado a la gestión de transacciones financieras, herramientas de inversión y gestión de propiedades. La plataforma está destinada únicamente para uso financiero personal y profesional.",
       "accountRegistrationTitle": "Registro de Cuenta",
       "accountRegistration": {
         "title": "Registro de Cuenta",
@@ -1052,11 +1052,11 @@
       "useOfPlatformTitle": "Uso de la Plataforma",
       "useOfPlatform": "Usted acepta utilizar la plataforma solo para fines legales y en cumplimiento de todas las leyes y regulaciones aplicables. Cualquier uso indebido de la plataforma, incluyendo actividades fraudulentas, está estrictamente prohibido y puede resultar en la terminación de la cuenta.",
       "feesAndPaymentsTitle": "Tarifas y Pagos",
-      "feesAndPayments": "Fintera puede cobrar tarifas por ciertos servicios. Al utilizar estos servicios, usted acepta pagar todas las tarifas aplicables según se divulgue al momento de su transacción.",
+      "feesAndPayments": "{appName} puede cobrar tarifas por ciertos servicios. Al utilizar estos servicios, usted acepta pagar todas las tarifas aplicables según se divulgue al momento de su transacción.",
       "notificationsTitle": "Notificaciones y Comunicaciones",
       "notifications": {
         "title": "Notificaciones y Comunicaciones",
-        "intro": "Al crear una cuenta en Fintera, usted consiente recibir notificaciones por correo electrónico sobre las operaciones del sistema, incluyendo pero no limitado a:",
+        "intro": "Al crear una cuenta en {appName}, usted consiente recibir notificaciones por correo electrónico sobre las operaciones del sistema, incluyendo pero no limitado a:",
         "points": [
           "Confirmación de transacciones.",
           "Actualizaciones sobre el estado de su cuenta.",
@@ -1067,9 +1067,9 @@
       "privacyPolicyTitle": "Política de Privacidad",
       "privacyPolicy": "Su uso de la plataforma está sujeto a nuestra Política de Privacidad, que explica cómo recopilamos, utilizamos y protegemos su información personal. Al utilizar la plataforma, usted consiente nuestras prácticas de datos según se describe en la Política de Privacidad.",
       "limitationOfLiabilityTitle": "Limitación de Responsabilidad",
-      "limitationOfLiability": "Fintera no es responsable por ningún daño directo, indirecto, incidental o consecuente que surja de su uso de la plataforma. Esto incluye, pero no se limita a, pérdidas financieras, pérdida de datos o fallas del sistema.",
+      "limitationOfLiability": "{appName} no es responsable por ningún daño directo, indirecto, incidental o consecuente que surja de su uso de la plataforma. Esto incluye, pero no se limita a, pérdidas financieras, pérdida de datos o fallas del sistema.",
       "accountSuspensionTitle": "Suspensión y Terminación de Cuenta",
-      "accountSuspension": "Fintera se reserva el derecho de suspender o terminar su cuenta a su sola discreción si considera que ha violado estos Términos y Condiciones o ha participado en actividades ilegales.",
+      "accountSuspension": "{appName} se reserva el derecho de suspender o terminar su cuenta a su sola discreción si considera que ha violado estos Términos y Condiciones o ha participado en actividades ilegales.",
       "amendmentsTitle": "Modificaciones",
       "amendments": "Podemos modificar estos Términos y Condiciones en cualquier momento. Cualquier cambio se publicará en la plataforma, y el uso continuo de los servicios constituye la aceptación de los términos actualizados.",
       "contactInformationTitle": "Información de Contacto",
@@ -1083,7 +1083,7 @@
         "website": "Sitio web"
       }
     },
-    "footerNote": "Estos Términos y Condiciones constituyen el acuerdo completo entre usted y Fintera con respecto al uso de nuestra plataforma y servicios."
+    "footerNote": "Estos Términos y Condiciones constituyen el acuerdo completo entre usted y {appName} con respecto al uso de nuestra plataforma y servicios."
   },
   "reservations": {
     "clientRequired": "Selecciona un cliente o completa nombre, teléfono e identidad.",
@@ -2589,9 +2589,9 @@
       "saved": "Datos legales y de contacto actualizados",
       "error": "No se pudieron actualizar los datos legales y de contacto",
       "termsContentEs": "Términos y condiciones (Español)",
-      "termsContentEsHint": "Usa la barra de herramientas para agregar títulos, negritas, listas y enlaces. Si lo dejas vacío se usa el contenido predeterminado.",
+      "termsContentEsHint": "Usa la barra de herramientas para agregar títulos, negritas, listas y enlaces. Si lo dejas vacío se usa el contenido predeterminado. El marcador {appName} se reemplaza con el nombre configurado en Identidad.",
       "termsContentEn": "Términos y condiciones (English)",
-      "termsContentEnHint": "Se muestra cuando la plataforma está en inglés. Si lo dejas vacío se usa el contenido predeterminado.",
+      "termsContentEnHint": "Se muestra cuando la plataforma está en inglés. Si lo dejas vacío se usa el contenido predeterminado. El marcador {appName} se reemplaza con el nombre configurado en Identidad.",
       "termsPlaceholder": "Escribe los términos y condiciones…",
       "useDefaultTemplate": "Usar plantilla predeterminada",
       "termsTooLong": "Los términos no pueden superar los 20000 caracteres",

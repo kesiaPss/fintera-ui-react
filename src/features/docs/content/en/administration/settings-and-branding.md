@@ -25,7 +25,7 @@ Changing the hold affects new holds; it does not change the time already elapsed
 ### Legal
 
 - **Legal name**, **tax ID**, **legal address**, **website**, and **terms effective date**.
-- **Terms and conditions (Spanish)** and **Terms and conditions (English)** — custom terms text, up to 20,000 characters per language. Leave a language empty to use the standard content for that language.
+- **Terms and conditions (Spanish)** and **Terms and conditions (English)** — custom terms text, up to 20,000 characters per language. Leave a language empty to use the standard content for that language. The `{appName}` marker is replaced with the **Application name** configured in Identity.
 
 The legal fields, effective date, and custom terms feed the Terms and conditions page and the sign-in legal modal. See [Terms and conditions](/docs/terms-and-conditions).
 

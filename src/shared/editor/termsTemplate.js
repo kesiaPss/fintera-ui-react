@@ -22,6 +22,10 @@ const buildPointList = (points) =>
  * Default terms body as editable HTML. It intentionally excludes the welcome
  * and contact blocks because the terms page and login modal render those from
  * the settings/i18n shell to avoid duplicated sections.
+ *
+ * The localized sections contain the `{appName}` marker, which is kept in the
+ * generated HTML so saved template content keeps following the application
+ * name configured in branding. Renderers replace it with the current name.
  */
 export function buildDefaultTermsHtml(locale = "es") {
   const sections =

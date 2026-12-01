@@ -9,16 +9,24 @@ expect.extend(matchers);
 afterEach(cleanup);
 
 const localeState = vi.hoisted(() => ({ locale: "es" }));
+const brandingState = vi.hoisted(() => ({ appName: "Fintera" }));
 
 vi.mock("../../../../contexts/LocaleContext", () => ({
   useLocale: () => ({
     locale: localeState.locale,
-    t: (key) => key,
+    t: (key, params = {}) =>
+      params.appName ? `${key}:${params.appName}` : key,
   }),
 }));
 
 vi.mock("../../../../contexts/generalSettings", () => ({
   useGeneralSettings: vi.fn(),
+}));
+
+vi.mock("../../../../contexts/branding", () => ({
+  useBranding: () => ({
+    branding: { app_name: brandingState.appName },
+  }),
 }));
 
 const baseSettings = {
@@ -41,6 +49,7 @@ const mockSettings = (overrides = {}) => {
 beforeEach(() => {
   vi.clearAllMocks();
   localeState.locale = "es";
+  brandingState.appName = "Fintera";
   mockSettings();
 });
 
@@ -66,11 +75,49 @@ describe("TermsAndCondition", () => {
     render(<TermsAndCondition />);
 
     expect(
-      screen.getByText("termsAndConditions.sections.acceptanceTitle")
+      screen.getByText("termsAndConditions.sections.acceptanceTitle:Fintera")
     ).toBeInTheDocument();
     expect(
       screen.getByText("termsAndConditions.sections.contactInformationTitle")
     ).toBeInTheDocument();
+  });
+
+  it("uses the configured application name in the default terms", () => {
+    brandingState.appName = "Acme";
+
+    render(<TermsAndCondition />);
+
+    expect(
+      screen.getByText("termsAndConditions.sections.welcome:Acme")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("termsAndConditions.sections.acceptanceTitle:Acme")
+    ).toBeInTheDocument();
+  });
+
+  it("replaces the application name marker in custom content", () => {
+    brandingState.appName = "Acme";
+    mockSettings({
+      terms_content_es: "Bienvenido a {appName}.\n\nSegundo párrafo.",
+    });
+
+    render(<TermsAndCondition />);
+
+    expect(screen.getByText("Bienvenido a Acme.")).toBeInTheDocument();
+    expect(screen.getByText("Segundo párrafo.")).toBeInTheDocument();
+  });
+
+  it("escapes the application name when custom content is HTML", () => {
+    brandingState.appName = "Acme & <Hijos>";
+    mockSettings({
+      terms_content_es: "<p>Bienvenido a {appName}.</p>",
+    });
+
+    render(<TermsAndCondition />);
+
+    const content = screen.getByText("Bienvenido a Acme & <Hijos>.");
+    expect(content.tagName).toBe("P");
+    expect(content.querySelector("hijos")).not.toBeInTheDocument();
   });
 
   it("renders the english content when the locale is english", () => {

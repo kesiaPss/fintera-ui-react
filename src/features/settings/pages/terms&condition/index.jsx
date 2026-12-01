@@ -1,7 +1,12 @@
 import { useLocale } from "../../../../contexts/LocaleContext";
 import { useGeneralSettings } from "../../../../contexts/generalSettings";
+import { useBranding } from "../../../../contexts/branding";
 import { formatDate } from "../../../../shared/utils/formatters";
 import { containsHtml } from "../../../../shared/utils/sanitizeHtml";
+import {
+  replaceAppName,
+  replaceAppNameInHtml,
+} from "../../../../shared/utils/brandTokens";
 import RichTextContent from "../../../../shared/editor/RichTextContent";
 import { useState, useEffect } from "react";
 import en from "../../../../locales/en.json";
@@ -10,6 +15,9 @@ import es from "../../../../locales/es.json";
 function TermsAndCondition() {
   const { t, locale } = useLocale();
   const { settings } = useGeneralSettings();
+  const { branding } = useBranding();
+  const appName = branding.app_name;
+  const tTerms = (key) => t(key, { appName });
   const [currentDate, setCurrentDate] = useState("");
   const effectiveDate = settings.terms_effective_date
     ? formatDate(settings.terms_effective_date)
@@ -29,15 +37,20 @@ function TermsAndCondition() {
     const keys = key.split(".");
     const translations = locale === "es" ? es : en;
     const value = keys.reduce((current, k) => current?.[k], translations);
-    return Array.isArray(value) ? value : [];
+    return Array.isArray(value)
+      ? value.map((point) => replaceAppName(point, appName))
+      : [];
   };
 
-  const customContent =
+  const rawCustomContent =
     locale === "en"
       ? String(settings.terms_content_en || "").trim()
       : String(settings.terms_content_es || "").trim();
-  const hasCustomContent = customContent.length > 0;
-  const hasCustomHtml = containsHtml(customContent);
+  const hasCustomContent = rawCustomContent.length > 0;
+  const hasCustomHtml = containsHtml(rawCustomContent);
+  const customContent = hasCustomHtml
+    ? replaceAppNameInHtml(rawCustomContent, appName)
+    : replaceAppName(rawCustomContent, appName);
   const customParagraphs = hasCustomContent && !hasCustomHtml
     ? customContent
         .split(/\n{2,}/)
@@ -74,14 +87,14 @@ function TermsAndCondition() {
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
         <div>
           <h2 className="text-title font-bold text-ink">
-            {t("termsAndConditions.title")}
+            {tTerms("termsAndConditions.title")}
           </h2>
           <p className="mt-1 max-w-2xl text-body text-ink-3">
-            {t("termsAndConditions.sections.welcome")}
+            {tTerms("termsAndConditions.sections.welcome")}
           </p>
         </div>
         <span className="inline-flex h-[30px] shrink-0 items-center rounded-control bg-surface-2 px-2.5 text-micro font-semibold text-ink-2">
-          {t("termsAndConditions.lastUpdated")}: {effectiveDate}
+          {tTerms("termsAndConditions.lastUpdated")}: {effectiveDate}
         </span>
       </header>
 
@@ -110,25 +123,25 @@ function TermsAndCondition() {
           <>
         <section className={sectionShell}>
           <SectionHeading number="1">
-            {t("termsAndConditions.sections.acceptanceTitle")}
+            {tTerms("termsAndConditions.sections.acceptanceTitle")}
           </SectionHeading>
           <p className="text-body leading-relaxed text-ink-2">
-            {t("termsAndConditions.sections.acceptance")}
+            {tTerms("termsAndConditions.sections.acceptance")}
           </p>
         </section>
 
         <section className={sectionShell}>
           <SectionHeading number="2">
-            {t("termsAndConditions.sections.descriptionTitle")}
+            {tTerms("termsAndConditions.sections.descriptionTitle")}
           </SectionHeading>
           <p className="text-body leading-relaxed text-ink-2">
-            {t("termsAndConditions.sections.description")}
+            {tTerms("termsAndConditions.sections.description")}
           </p>
         </section>
 
         <section className={sectionShell}>
           <SectionHeading number="3">
-            {t("termsAndConditions.sections.accountRegistrationTitle")}
+            {tTerms("termsAndConditions.sections.accountRegistrationTitle")}
           </SectionHeading>
           <ul className="space-y-2">
             {getTranslationArray("termsAndConditions.sections.accountRegistration.points").map((point, index) => (
@@ -144,28 +157,28 @@ function TermsAndCondition() {
 
         <section className={sectionShell}>
           <SectionHeading number="4">
-            {t("termsAndConditions.sections.useOfPlatformTitle")}
+            {tTerms("termsAndConditions.sections.useOfPlatformTitle")}
           </SectionHeading>
           <p className="text-body leading-relaxed text-ink-2">
-            {t("termsAndConditions.sections.useOfPlatform")}
+            {tTerms("termsAndConditions.sections.useOfPlatform")}
           </p>
         </section>
 
         <section className={sectionShell}>
           <SectionHeading number="5">
-            {t("termsAndConditions.sections.feesAndPaymentsTitle")}
+            {tTerms("termsAndConditions.sections.feesAndPaymentsTitle")}
           </SectionHeading>
           <p className="text-body leading-relaxed text-ink-2">
-            {t("termsAndConditions.sections.feesAndPayments")}
+            {tTerms("termsAndConditions.sections.feesAndPayments")}
           </p>
         </section>
 
         <section className={sectionShell}>
           <SectionHeading number="6">
-            {t("termsAndConditions.sections.notificationsTitle")}
+            {tTerms("termsAndConditions.sections.notificationsTitle")}
           </SectionHeading>
           <p className="mb-2 text-body leading-relaxed text-ink-2">
-            {t("termsAndConditions.sections.notifications.intro")}
+            {tTerms("termsAndConditions.sections.notifications.intro")}
           </p>
           <ul className="space-y-1.5">
             {getTranslationArray("termsAndConditions.sections.notifications.points").map((point, index) => (
@@ -179,37 +192,37 @@ function TermsAndCondition() {
 
         <section className={sectionShell}>
           <SectionHeading number="7">
-            {t("termsAndConditions.sections.privacyPolicyTitle")}
+            {tTerms("termsAndConditions.sections.privacyPolicyTitle")}
           </SectionHeading>
           <p className="text-body leading-relaxed text-ink-2">
-            {t("termsAndConditions.sections.privacyPolicy")}
+            {tTerms("termsAndConditions.sections.privacyPolicy")}
           </p>
         </section>
 
         <section className={sectionShell}>
           <SectionHeading number="8">
-            {t("termsAndConditions.sections.limitationOfLiabilityTitle")}
+            {tTerms("termsAndConditions.sections.limitationOfLiabilityTitle")}
           </SectionHeading>
           <p className="text-body leading-relaxed text-ink-2">
-            {t("termsAndConditions.sections.limitationOfLiability")}
+            {tTerms("termsAndConditions.sections.limitationOfLiability")}
           </p>
         </section>
 
         <section className={sectionShell}>
           <SectionHeading number="9">
-            {t("termsAndConditions.sections.accountSuspensionTitle")}
+            {tTerms("termsAndConditions.sections.accountSuspensionTitle")}
           </SectionHeading>
           <p className="text-body leading-relaxed text-ink-2">
-            {t("termsAndConditions.sections.accountSuspension")}
+            {tTerms("termsAndConditions.sections.accountSuspension")}
           </p>
         </section>
 
         <section className={sectionShell}>
           <SectionHeading number="10">
-            {t("termsAndConditions.sections.amendmentsTitle")}
+            {tTerms("termsAndConditions.sections.amendmentsTitle")}
           </SectionHeading>
           <p className="text-body leading-relaxed text-ink-2">
-            {t("termsAndConditions.sections.amendments")}
+            {tTerms("termsAndConditions.sections.amendments")}
           </p>
         </section>
           </>
@@ -280,7 +293,7 @@ function TermsAndCondition() {
       </div>
 
       <p className="mt-4 rounded-control bg-surface-2 p-3.5 text-body text-ink-3">
-        {t("termsAndConditions.footerNote")}
+        {tTerms("termsAndConditions.footerNote")}
       </p>
     </div>
   );

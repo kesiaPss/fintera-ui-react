@@ -25,7 +25,7 @@ Cambiar la retención afecta a las reservas nuevas; no cambia el tiempo ya trans
 ### Legal
 
 - **Razón social**, **RTN**, **dirección legal**, **sitio web** y **fecha de vigencia de los términos**.
-- **Términos y condiciones (Español)** y **Términos y condiciones (English)** — texto personalizado de los términos, de hasta 20,000 caracteres por idioma. Deja un idioma vacío para usar el contenido estándar de ese idioma.
+- **Términos y condiciones (Español)** y **Términos y condiciones (English)** — texto personalizado de los términos, de hasta 20,000 caracteres por idioma. Deja un idioma vacío para usar el contenido estándar de ese idioma. El marcador `{appName}` se reemplaza con el **Nombre de la aplicación** configurado en Identidad.
 
 Los datos legales, la fecha de vigencia y los términos personalizados alimentan la página de Términos y condiciones y el modal legal del inicio de sesión. Ver [Términos y condiciones](/docs/terms-and-conditions).
 

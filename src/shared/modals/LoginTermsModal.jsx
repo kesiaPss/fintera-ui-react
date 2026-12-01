@@ -2,8 +2,13 @@ import { useMemo } from "react";
 import PropTypes from "prop-types";
 import { useLocale } from "../../contexts/LocaleContext";
 import { useGeneralSettings } from "../../contexts/generalSettings";
+import { useBranding } from "../../contexts/branding";
 import { formatDate } from "../utils/formatters";
 import { containsHtml } from "../utils/sanitizeHtml";
+import {
+  replaceAppName,
+  replaceAppNameInHtml,
+} from "../utils/brandTokens";
 import RichTextContent from "../editor/RichTextContent";
 import { Button, Dialog } from "../ui";
 import enTranslations from "../../locales/en.json";
@@ -12,6 +17,9 @@ import esTranslations from "../../locales/es.json";
 function LoginTermsModal({ isActive, onClose }) {
   const { t, locale } = useLocale();
   const { settings } = useGeneralSettings();
+  const { branding } = useBranding();
+  const appName = branding.app_name;
+  const tTerms = (key) => t(key, { appName });
   const currentDate = useMemo(
     () =>
       new Date().toLocaleDateString(locale === "es" ? "es" : "en-US", {
@@ -29,15 +37,20 @@ function LoginTermsModal({ isActive, onClose }) {
     const keys = key.split(".");
     const translations = locale === "es" ? esTranslations : enTranslations;
     const value = keys.reduce((current, k) => current?.[k], translations);
-    return Array.isArray(value) ? value : [];
+    return Array.isArray(value)
+      ? value.map((point) => replaceAppName(point, appName))
+      : [];
   };
 
-  const customContent =
+  const rawCustomContent =
     locale === "en"
       ? String(settings.terms_content_en || "").trim()
       : String(settings.terms_content_es || "").trim();
-  const hasCustomContent = customContent.length > 0;
-  const hasCustomHtml = containsHtml(customContent);
+  const hasCustomContent = rawCustomContent.length > 0;
+  const hasCustomHtml = containsHtml(rawCustomContent);
+  const customContent = hasCustomHtml
+    ? replaceAppNameInHtml(rawCustomContent, appName)
+    : replaceAppName(rawCustomContent, appName);
   const customParagraphs = hasCustomContent && !hasCustomHtml
     ? customContent
         .split(/\n{2,}/)
@@ -47,47 +60,47 @@ function LoginTermsModal({ isActive, onClose }) {
 
   const sections = [
     {
-      title: t("termsAndConditions.sections.acceptanceTitle"),
-      body: t("termsAndConditions.sections.acceptance"),
+      title: tTerms("termsAndConditions.sections.acceptanceTitle"),
+      body: tTerms("termsAndConditions.sections.acceptance"),
     },
     {
-      title: t("termsAndConditions.sections.descriptionTitle"),
-      body: t("termsAndConditions.sections.description"),
+      title: tTerms("termsAndConditions.sections.descriptionTitle"),
+      body: tTerms("termsAndConditions.sections.description"),
     },
     {
-      title: t("termsAndConditions.sections.accountRegistrationTitle"),
+      title: tTerms("termsAndConditions.sections.accountRegistrationTitle"),
       points: getTranslationArray(
         "termsAndConditions.sections.accountRegistration.points"
       ),
     },
     {
-      title: t("termsAndConditions.sections.useOfPlatformTitle"),
-      body: t("termsAndConditions.sections.useOfPlatform"),
+      title: tTerms("termsAndConditions.sections.useOfPlatformTitle"),
+      body: tTerms("termsAndConditions.sections.useOfPlatform"),
     },
     {
-      title: t("termsAndConditions.sections.feesAndPaymentsTitle"),
-      body: t("termsAndConditions.sections.feesAndPayments"),
+      title: tTerms("termsAndConditions.sections.feesAndPaymentsTitle"),
+      body: tTerms("termsAndConditions.sections.feesAndPayments"),
     },
     {
-      title: t("termsAndConditions.sections.notificationsTitle"),
-      body: t("termsAndConditions.sections.notifications.intro"),
+      title: tTerms("termsAndConditions.sections.notificationsTitle"),
+      body: tTerms("termsAndConditions.sections.notifications.intro"),
       points: getTranslationArray("termsAndConditions.sections.notifications.points"),
     },
     {
-      title: t("termsAndConditions.sections.privacyPolicyTitle"),
-      body: t("termsAndConditions.sections.privacyPolicy"),
+      title: tTerms("termsAndConditions.sections.privacyPolicyTitle"),
+      body: tTerms("termsAndConditions.sections.privacyPolicy"),
     },
     {
-      title: t("termsAndConditions.sections.limitationOfLiabilityTitle"),
-      body: t("termsAndConditions.sections.limitationOfLiability"),
+      title: tTerms("termsAndConditions.sections.limitationOfLiabilityTitle"),
+      body: tTerms("termsAndConditions.sections.limitationOfLiability"),
     },
     {
-      title: t("termsAndConditions.sections.accountSuspensionTitle"),
-      body: t("termsAndConditions.sections.accountSuspension"),
+      title: tTerms("termsAndConditions.sections.accountSuspensionTitle"),
+      body: tTerms("termsAndConditions.sections.accountSuspension"),
     },
     {
-      title: t("termsAndConditions.sections.amendmentsTitle"),
-      body: t("termsAndConditions.sections.amendments"),
+      title: tTerms("termsAndConditions.sections.amendmentsTitle"),
+      body: tTerms("termsAndConditions.sections.amendments"),
     },
   ];
 
@@ -102,8 +115,8 @@ function LoginTermsModal({ isActive, onClose }) {
     <Dialog
       open={Boolean(isActive)}
       onClose={onClose}
-      title={t("termsAndConditions.title")}
-      description={`${t("termsAndConditions.lastUpdated")}: ${effectiveDate}`}
+      title={tTerms("termsAndConditions.title")}
+      description={`${tTerms("termsAndConditions.lastUpdated")}: ${effectiveDate}`}
       size="lg"
       footer={
         <Button variant="secondary" onClick={onClose}>
@@ -116,7 +129,7 @@ function LoginTermsModal({ isActive, onClose }) {
         className="max-h-[60vh] space-y-4 overflow-y-auto pr-1 text-body text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         tabIndex={0}
       >
-        <p>{t("termsAndConditions.sections.welcome")}</p>
+        <p>{tTerms("termsAndConditions.sections.welcome")}</p>
 
         {hasCustomContent ? (
           hasCustomHtml ? (
@@ -190,7 +203,7 @@ function LoginTermsModal({ isActive, onClose }) {
         </section>
 
         <p className="border-t border-line pt-3 text-micro text-ink-3">
-          {t("termsAndConditions.footerNote")}
+          {tTerms("termsAndConditions.footerNote")}
         </p>
       </div>
     </Dialog>
