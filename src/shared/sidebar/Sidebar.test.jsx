@@ -195,6 +195,19 @@ describe("shell chrome", () => {
     expect(screen.getAllByText("header.administrator").length).toBeGreaterThan(0);
   });
 
+  it("shows the developer credit below the user role", () => {
+    renderSidebar(Sidebar, "admin");
+
+    const credit = screen.getByText(/sidebar\.createdBy/);
+    expect(credit).toHaveClass("text-micro", "text-ink-3");
+
+    const link = screen.getByRole("link", { name: "omegatech.dev" });
+    expect(link.parentElement).toBe(credit);
+    expect(link).toHaveAttribute("href", "https://omegatech.dev/");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
   it("renders the configured logo instead of the monogram", () => {
     brandingState.current = {
       app_name: "Acme",

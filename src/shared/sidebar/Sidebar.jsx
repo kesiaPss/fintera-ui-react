@@ -185,39 +185,52 @@ function Sidebar({ handleActive, user, handleLogout, open = true }) {
       </nav>
 
       {/* User footer */}
-      <div className="flex shrink-0 items-center gap-2.5 border-t border-line px-4 pb-[18px] pt-3.5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-soft text-label font-bold text-brand-strong">
-          {avatarSrc ? (
-            <img
-              src={getFullImageUrl(avatarSrc)}
-              alt={displayName}
-              className="h-full w-full object-cover"
+      <div className="shrink-0 border-t border-line px-4 pb-[18px] pt-3.5">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-soft text-label font-bold text-brand-strong">
+            {avatarSrc ? (
+              <img
+                src={getFullImageUrl(avatarSrc)}
+                alt={displayName}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              getInitials(displayName)
+            )}
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-px">
+            <span className="truncate text-label font-semibold text-ink">
+              {displayName}
+            </span>
+            <span className="truncate text-micro font-medium text-ink-3">
+              {roleLabel(user.role, t)}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            aria-label={t("dashboard.logout")}
+            title={t("dashboard.logout")}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger"
+          >
+            <FontAwesomeIcon
+              icon={faArrowRightFromBracket}
+              className="h-4 w-4"
+              aria-hidden="true"
             />
-          ) : (
-            getInitials(displayName)
-          )}
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-px">
-          <span className="truncate text-label font-semibold text-ink">
-            {displayName}
-          </span>
-          <span className="truncate text-micro font-medium text-ink-3">
-            {roleLabel(user.role, t)}
-          </span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          aria-label={t("dashboard.logout")}
-          title={t("dashboard.logout")}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger"
-        >
-          <FontAwesomeIcon
-            icon={faArrowRightFromBracket}
-            className="h-4 w-4"
-            aria-hidden="true"
-          />
-        </button>
+        <p className="mt-2 text-micro font-medium text-ink-3">
+          {t("sidebar.createdBy")}{" "}
+          <a
+            href="https://omegatech.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 transition-colors hover:text-brand"
+          >
+            omegatech.dev
+          </a>
+        </p>
       </div>
     </aside>
   );
