@@ -367,7 +367,7 @@ describe("Admin commissions list", () => {
 
   it("clears the seller filter when that seller leaves the period", async () => {
     commissionsApi.list.mockImplementation(async (start, _end, _options = {}) => {
-      if (start === "2026-12-01") {
+      if (start === "2020-01-01") {
         return buildResponse({
           commissions: [],
           sellers: [],
@@ -394,8 +394,8 @@ describe("Admin commissions list", () => {
     );
 
     const [startDate, endDate] = document.querySelectorAll('input[type="date"]');
-    fireEvent.change(startDate, { target: { value: "2026-12-01" } });
-    fireEvent.change(endDate, { target: { value: "2026-12-31" } });
+    fireEvent.change(startDate, { target: { value: "2020-01-01" } });
+    fireEvent.change(endDate, { target: { value: "2020-01-31" } });
 
     await waitFor(() => {
       const lastOptions = commissionsApi.list.mock.calls.at(-1)[2];

@@ -321,7 +321,9 @@
     "loadErrorTitle": "We couldn't load your summary",
     "loadErrorDescription": "Check your connection and try again."
   },
-  "sidebar": {},
+  "sidebar": {
+    "createdBy": "Created by"
+  },
   "projectsPage": {
     "title": "Projects",
     "subtitle": "Manage and visualize your real estate projects",

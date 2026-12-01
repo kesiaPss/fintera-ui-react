@@ -304,7 +304,9 @@
     "loadErrorTitle": "No pudimos cargar el resumen",
     "loadErrorDescription": "Revisa tu conexión e intenta de nuevo."
   },
-  "sidebar": {},
+  "sidebar": {
+    "createdBy": "Creado por"
+  },
   "security": {
     "passwordChangedSuccessfully": "Contraseña cambiada exitosamente.",
     "passwordResetEmailSent": "Correo de restablecimiento de contraseña enviado. Por favor revisa tu bandeja de entrada.",
