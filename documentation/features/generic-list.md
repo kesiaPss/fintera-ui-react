@@ -21,6 +21,11 @@ omits both.
 - Commissions (table and credits card) follow this rule; totals and the seller
   list come from the server for the whole filtered period. See
   `openspec/changes/paginate-commissions/proposal.md`.
+- The admin client portfolio (`/users/clients`, `/users/:id/clients`) follows
+  this rule at 20 rows per page. Its reassignment sheet is the exception to
+  "request only the page you show": it walks the API pages (200 per request) to
+  load the seller's whole book, because "select all" must not mean "the visible
+  page". See `openspec/changes/paginate-client-portfolio/proposal.md`.
 - Project selectors are not tables: they use the `ProjectSelect` component
   (`src/shared/ui/ProjectSelect.jsx`), which loads 20 projects at a time, searches
   on the server after a 400 ms pause, offers "load more", and keeps the name of a
