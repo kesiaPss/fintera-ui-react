@@ -58,6 +58,17 @@ const normalizeRole = (role) => {
 
 const ROLE_TONES = { admin: "violet", seller: "info", user: "neutral" };
 
+const CONTRACT_TONES = {
+  approved: "success",
+  signed: "success",
+  pending: "warning",
+  submitted: "warning",
+  rejected: "danger",
+  cancelled: "danger",
+  canceled: "danger",
+  closed: "neutral",
+};
+
 const isActiveUser = (user) => {
   const raw = user?.status ?? user?.is_active;
   if (typeof raw === "boolean") return raw;
@@ -94,6 +105,7 @@ function RightSidebar({
   const { showToast } = useToast();
   const [summary, setSummary] = useState(null);
   const [summaryError, setSummaryError] = useState("");
+  const [contracts, setContracts] = useState([]);
   const { user: loggedUser } = useContext(AuthContext);
 
   useEffect(() => {
@@ -114,6 +126,26 @@ function RightSidebar({
     fetchSummary();
   }, [user, user?.id, user?.role, t]);
 
+  // The drawer's contract count must agree with the list it shows below, so both
+  // come from the same request.
+  useEffect(() => {
+    if (!user || user.role !== "user") return;
+    let active = true;
+    usersApi
+      .getContracts(user.id)
+      .then((data) => {
+        if (!active) return;
+        const list = Array.isArray(data?.contracts) ? data.contracts : [];
+        setContracts(list);
+      })
+      .catch(() => {
+        if (active) setContracts([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, user?.id, user?.role]);
+
   if (!user) return null;
 
   const role = normalizeRole(user.role);
@@ -121,20 +153,35 @@ function RightSidebar({
   const active = isActiveUser(user);
   const lastAccess = getLastAccess(user);
   const created = user.created_at ? formatDate(user.created_at) : null;
-  const meta = created
-    ? lastAccess
-      ? t("users.profileSummary", {
-          role: roleLabel,
-          date: created,
-          lastAccess: formatDate(lastAccess),
-        })
-      : t("users.profileSummaryNoAccess", { role: roleLabel, date: created })
-    : roleLabel;
+  const contractCount = contracts.length;
+  const contractCountLabel = t(
+    contractCount === 1 ? "users.contractSingular" : "users.contractPlural"
+  );
+  const meta =
+    role === "user"
+      ? created
+        ? contractCount
+          ? t("users.clientProfileSummary", {
+              role: roleLabel,
+              date: created,
+              count: contractCount,
+              contracts: contractCountLabel,
+            })
+          : t("users.clientProfileSummaryNoContracts", {
+              role: roleLabel,
+              date: created,
+            })
+        : roleLabel
+      : created
+        ? lastAccess
+          ? t("users.profileSummary", {
+              role: roleLabel,
+              date: created,
+              lastAccess: formatDate(lastAccess),
+            })
+          : t("users.profileSummaryNoAccess", { role: roleLabel, date: created })
+        : roleLabel;
 
-  const clientsCount =
-    user.clients_count === null || user.clients_count === undefined
-      ? "—"
-      : String(user.clients_count);
   const credit = creditScoreInfo(user.credit_score, t);
   const hasCreditScore =
     loggedUser?.role === "admin" &&
@@ -142,6 +189,10 @@ function RightSidebar({
     user.credit_score !== null &&
     user.credit_score !== undefined;
   const hasPhoto = Boolean(user.profile_picture || user.profile_picture_thumb);
+  // Only sellers own a portfolio, so the "Ver sus clientes" link appears when a
+  // seller registered this client.
+  const creatorIsSeller =
+    role === "user" && user.creator_role === "seller" && user.creator_id;
 
   const downloadUserBalancePDF = async () => {
     if (!user?.id) return;
@@ -239,7 +290,6 @@ function RightSidebar({
               label={t("personalInfo.address")}
               value={user.address}
             />
-            <ContactRow label={t("users.clientCount")} value={clientsCount} />
             {hasCreditScore && (
               <ContactRow
                 label={t("users.creditScore")}
@@ -248,6 +298,66 @@ function RightSidebar({
             )}
           </dl>
         </section>
+
+        {role === "user" && contractCount > 0 && (
+          <section>
+            <h4 className="mb-2 text-micro font-bold uppercase tracking-wide text-ink-3">
+              {t("users.contractsTitle")}
+            </h4>
+            <ul className="space-y-2">
+              {contracts.map((contract) => (
+                <li key={contract.guid || contract.id}>
+                  <Link
+                    to={`/contracts/${contract.guid || contract.id}`}
+                    className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-3 transition-colors hover:bg-surface-2"
+                  >
+                    <span className="min-w-0 truncate text-label font-semibold text-ink">
+                      #{contract.id}
+                      {contract.lot_name ? ` · ${contract.lot_name}` : ""}
+                    </span>
+                    <Chip tone={CONTRACT_TONES[contract.status] || "neutral"}>
+                      {t(`contracts.status.${contract.status}`)}
+                    </Chip>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {creatorIsSeller && (
+          <section>
+            <h4 className="mb-2 text-micro font-bold uppercase tracking-wide text-ink-3">
+              {t("users.createdBy")}
+            </h4>
+            <div className="rounded-card border border-line bg-surface-2 p-3">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-micro font-bold text-white ${getAvatarColor(
+                    user.creator_name
+                  )}`}
+                >
+                  {getInitials(user.creator_name)}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-label font-semibold text-ink">
+                    {user.creator_name}
+                  </p>
+                  <p className="truncate text-micro text-ink-3">
+                    {t("userFilter.seller")}
+                    {created ? ` · ${created}` : ""}
+                  </p>
+                </div>
+              </div>
+              <Link
+                to={`/users/${user.creator_id}/clients`}
+                className="mt-2 inline-block text-label font-semibold text-brand hover:underline"
+              >
+                {t("users.viewTheirClients")}
+              </Link>
+            </div>
+          </section>
+        )}
 
         {role === "seller" && <SellerScoreSummary user={user} />}
 
@@ -386,7 +496,7 @@ function RightSidebar({
             to={`/users/${user.id}/edit`}
             className="flex h-10 w-full items-center justify-center rounded-control bg-brand text-label font-bold text-white transition-colors hover:bg-brand-strong"
           >
-            {t("users.editUser")}
+            {t(role === "user" ? "users.editClient" : "users.editUser")}
           </Link>
           <Link
             to={`/settings/user/${user.id}/security`}
@@ -400,7 +510,9 @@ function RightSidebar({
               onClick={() => onToggleStatus?.(user)}
               className="text-label font-semibold text-ink-2 hover:underline"
             >
-              {t(active ? "users.deactivate" : "users.activate")}
+              {active
+                ? t(role === "user" ? "users.deactivateClient" : "users.deactivate")
+                : t(role === "user" ? "users.activateClient" : "users.activate")}
             </button>
             <span aria-hidden="true" className="text-ink-3">·</span>
             <button

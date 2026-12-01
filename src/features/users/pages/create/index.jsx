@@ -1,16 +1,20 @@
 import { useState, useContext } from "react";
 import { usersApi } from "../../api";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import AuthContext from "../../../../contexts/AuthContext";
 import { useLocale } from "../../../../contexts/LocaleContext";
 import UserForm from "../../components/UserForm";
 
 function CreateUser() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user: creator } = useContext(AuthContext);
   const { t } = useLocale();
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  // The seller clients page sends its seller so the new client joins that
+  // portfolio instead of the admin's.
+  const sellerId = location.state?.sellerId;
 
   const handleSubmit = async (formData, imageFile) => {
     setError(null);
@@ -28,6 +32,9 @@ function CreateUser() {
         Role: safeRole,
         CreatedBy: creator?.id,
       };
+      if (sellerId && safeRole === "user") {
+        payload.seller_id = Number(sellerId);
+      }
       if (formData.password !== "") {
         payload.Password = formData.password;
       }
@@ -47,7 +54,9 @@ function CreateUser() {
         }
       }
 
-      if (newUserId) {
+      if (sellerId && safeRole === "user") {
+        navigate(`/users/${sellerId}/clients`);
+      } else if (newUserId) {
         navigate(`/settings/user/${newUserId}`);
       } else {
         navigate("/users");

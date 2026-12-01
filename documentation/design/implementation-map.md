@@ -201,15 +201,18 @@ Guards: **A** = `AdminRoute`, **AO** = `AdminOrOwnerRoute`, **S** = `SellerRoute
 ### Frame inventory
 
 Canonical numbering (`.pen` frames). Mobile frames were renumbered `M1`/`M2`
-to stop clashing with `04 Contratos`.
+to stop clashing with `04 Contratos`. The Users family moved from `07*` to
+`06*` and Análisis from `06` to `07`; the remaining ids still follow the
+previous numbering.
 
 `00 Componentes` · `01 Dashboard` · `01b Dashboard estados` · `02 Reserva (paso 2)`
 · `02b Reserva recorrido` · `03 Contrato` · `03b Contrato pestañas` ·
 `03c Contrato libro mayor` · `03d Contrato documentos` · `03e Contrato acciones`
 · `04 Contratos` · `M1 Móvil dashboard` · `M2 Móvil reserva` · `05 Proyectos` ·
 `05b Proyecto detalle` · `05c Proyecto instrucciones` · `05d Cuenta bancaria` ·
-`05e Proyecto medios` · `05f Importar CSV` · `06 Análisis` · `07 Usuarios` ·
-`07b Usuario editar` · `07c Usuario detalle` · `07d Usuario nuevo` · `08 Pagos` ·
+`05e Proyecto medios` · `05f Importar CSV` · `07 Análisis` · `06 Usuarios` ·
+`06b Usuario formulario` · `06c Usuario detalle` · `06d Nuevo usuario` · `06e Clientes del vendedor` · `06f Reasignar clientes` ·
+`08 Pagos` ·
 `09 Configuración general` · `09b Marca` · `09c Seguridad` · `09d Perfil` ·
 `09e Términos` · `10 Lotes` · `11 Lote detalle` · `12 Pago detalle` ·
 `13 Contrato pagos y documentos` · `14 Acceso` · `14b Signup` ·
@@ -238,11 +241,13 @@ to stop clashing with `04 Contratos`.
 | 05b | `/projects/:id` *(new)* | AO | `features/projects/pages/detail/index.jsx` *(new)* | `ProjectHeader`, `ProjectFacts`, `ProjectTabs`, `AvailabilityCard`, `ProjectMetaCard` |
 | 05c | `/projects/:id/payment-instructions` | AO | `features/projects/pages/paymentInstructions/index.jsx` | `ProjectTabs`, `BankAccountsCard`, `PaymentInstructionsEditor`, `ClientPreviewCard` |
 | 05d | *(sheet on 05c)* | AO | `features/projects/components/BankAccountSheet.jsx` *(new)* | bank, type, currency, number, holder, default toggle |
-| 06 | `/analytics` | A | `features/analytics/pages/index.jsx` | `StatsGrid`→`KpiCard`, `RevenueTrendChart`, `DistributionChart`, `SellerPerformance` |
-| 07 | `/users` | A | `features/users/pages/index.jsx` | `UserFilters`, `UserTable`, `UserRow`, `Menu` |
-| 07b | `/users/:id/edit` *(new)* | A | `features/users/pages/edit/index.jsx` *(new)* | `UserForm`, `RoleSelect`, `SecurityPanel`, `PermissionsCard`, `SaveBar` |
-| 07c | *(drawer on 07)* | A | `components/UserDetailSheet.jsx` *(new)* | profile, contacts, contracts, activity, actions |
-| 07d | `/users/create` | A | `features/users/pages/create/index.jsx` | same `UserForm` in create mode |
+| 07 | `/analytics` | A | `features/analytics/pages/index.jsx` | `StatsGrid`→`KpiCard`, `RevenueTrendChart`, `DistributionChart`, `SellerPerformance` |
+| 06 | `/users` | A | `features/users/pages/index.jsx` | `UserFilters`, `UserTable`, `UserRow`, `Menu` |
+| 06b | `/users/:id/edit` | A | `features/users/pages/edit/index.jsx` | `UserForm`, `RoleSelect`, `SecurityPanel`, `PermissionsCard`, `SaveBar` |
+| 06c | *(drawer on 06)* | A | `features/users/components/RightSidebar.jsx` | profile, contacts, contracts, created by, activity, actions |
+| 06d | `/users/create` | A | `features/users/pages/create/index.jsx` | same `UserForm` in create mode |
+| 06e | `/users/:id/clients` | A | `features/users/pages/clients/index.jsx` | `portfolioFormat`, `Table`, `ReassignClientsSheet` |
+| 06f | *(sheet on 06e)* | A | `features/users/components/ReassignClientsSheet.jsx` | origin seller, seller select, client checklist, notice, reason, submit |
 | 08 | `/payments` | A | `features/payments/pages/index.jsx` | `PaymentKpis`, `PaymentTabs`, `PaymentTable`, `PaymentRow`, `PaymentDetailSheet` |
 | 10 | `/projects/:id/lots` | AO | `features/projects/pages/lots/index.jsx` | `LotFilters`, `LotCard`, `LotStatusChip`, `EmptyState` |
 | 11 | *(drawer on 10)* | AO | `features/projects/components/lots/LotDetailsSheet.jsx` *(new)* | stats grid, owner block, actions, documents |
@@ -341,7 +346,7 @@ to stop clashing with `04 Contratos`.
 - Filters: `Select` + `SearchInput`, not `GenericFilter`'s `<li>` list.
 - Keep `window.confirm` only until `ConfirmDialog` lands (PR2), then delete.
 
-### 06 — Analytics
+### 07 — Analytics
 
 - Keep Chart.js; wrap every chart in a `ChartCard` with `aria-label` and a
   visually hidden data table. Fix the delta calculation (`previous = 0` →
@@ -356,12 +361,12 @@ to stop clashing with `04 Contratos`.
 - Landing and product analytics are handled by **PostHog**. Do not build
   first-party visit tracking or a landing dashboard in the app.
 
-### 07 — Users
+### 06 — Users
 
 - `UserTable` uses `Table` (semantic `<th>`), role chips in Spanish, last-access
   column via `formatDate`, row `Menu`.
 - Detail stays a `Drawer` on desktop, full-screen sheet on mobile.
-- **07b / 07d** are one `UserForm` in two modes: edit (prefilled, security
+- **06b / 06d** are one `UserForm` in two modes: edit (prefilled, security
   panel) and create (placeholders, temporary password or email invitation).
   Sections: datos personales, acceso y rol, seguridad, notas internas and
   notificaciones. Layout is a single fill form column plus one 340px rail
@@ -370,6 +375,38 @@ to stop clashing with `04 Contratos`.
   in `UserData`/`RightSidebar` collapse into this form.
 - Deleting a user moves from `window.confirm` to `ConfirmDialog` naming the
   user, and deactivation is the default action (delete is admin-only).
+- **Clients belong to sellers only.** The `Clientes` column renders a count as a
+  link to `06e` for `seller` rows and `—` for `admin` and `client` rows. Client
+  details never show seller-only data (assignment score): the drawer replaces the
+  old `Clientes:` row with a `Contratos` section and a `Creado por` block naming
+  the user that registered the client plus `Ver sus clientes →`, and its profile
+  summary reports the contract count shown in that list.
+- **06e** lists the clients a seller registered: header with the seller name and
+  the subtotal `12 clientes · 9 contratos · 3 en reserva · 1 prospecto`, a
+  `Vendedor: …` chip, and the table `CLIENTE | CONTRATOS | ESTADO | CREADO POR`.
+  A client can hold **more than one contract**, so the cell stacks one line per
+  contract (`#16 · Lote 011 · Mar de Plata`, `#12 · Lote 012 · Mar de Plata`) and
+  collapses the rest into `+N contratos`; clients without a contract show
+  `Sin contrato` plus their reserved lot, or `Sin lote` when they are a prospect.
+  `ESTADO` is derived by the API (`Activo`, `Mora`, `Reserva`, `Prospecto`). Rows
+  keep the creator and creation date so admins can audit who registered each
+  client. Deactivating a seller requires reassigning their clients first (the
+  note at the bottom of 06e).
+- **06f** is the reassignment sheet opened from 06e: shows the current seller and
+  its clients, a `Nuevo vendedor` select that names how many clients the target
+  already has, a checklist so only some clients move (all selected by default), an
+  optional `Motivo` for the audit trail, and a primary button naming the count
+  (`Reasignar 11 clientes`). Contracts, payments and commissions stay with the
+  original seller; only the client portfolio moves, including clients with several
+  contracts — the checklist shows them as `#16, #12 · 2 contratos`. Submit stays
+  disabled until a target seller is chosen, and a partial move (a client that
+  changed owner meanwhile) is reported instead of silently ignored.
+- Data: `GET /users/:id/clients` (rows + `summary`),
+  `POST /users/:id/clients/reassign` (`target_seller_id`, `client_ids`, `reason`;
+  one `REASSIGN` audit entry per client), `GET /contracts?seller_id=` for the
+  footer link, `seller_id` on `POST /users` so "Nuevo cliente" lands in the right
+  portfolio, and `clients_count` on `GET /sellers` for the target hint. The admin
+  users list exposes `clients_count` only for sellers.
 
 ### 08 / 12 — Payments
 
@@ -481,7 +518,7 @@ to stop clashing with `04 Contratos`.
 ### 14b / 14c — Signup and reset
 
 - **14b** is admin-only (decision 8): public account creation lives in the
-  customer portal; back-office accounts are created via `/users/create` (07d).
+  customer portal; back-office accounts are created via `/users/create` (06d).
   Keep the frame only if an admin self-registration flow is wanted — otherwise
   drop `/signup`.
 - **14c** (reset sheet) is a single-email form with a send-link action. Both use
@@ -535,7 +572,7 @@ modals.
 
 **PR 4 — lists**
 Projects, Lots, **Contracts**, Users, Payments, Audits consume `Table`/`Card` +
-`Pagination` + `EmptyState`. Ships the user form (07b/07d) and the users list.
+`Pagination` + `EmptyState`. Ships the user form (06b/06d) and the users list.
 Delete `PaginationV2`, `GenericFilter`, `SearchFilterBar`.
 
 **PR 5 — dashboard**
@@ -646,7 +683,7 @@ Copy rules:
 7. **OpenSpec required** for reserve validation, contract lifecycle copy, payment
    approval, commission rules and seller "Cobrar".
 8. **Signup = admin-only**; the customer portal owns public account creation.
-   Back-office accounts are created via `/users/create` (07d), so `/signup` is
+   Back-office accounts are created via `/users/create` (06d), so `/signup` is
    guarded `AdminRoute` or removed.
 9. **Customer portal = out of scope** for this app.
 10. **Dark mode = in scope** for v1 (PR 11).
@@ -671,7 +708,7 @@ were added to the API in the `redesign/api-commission-payout` branch.
 | Notifications | Existing | `/notifications`, `mark_all_as_read`, `:id/mark_as_read`; the 401 was a frontend hydration race, fixed |
 | Media | Existing | project photos/drawings endpoints |
 | CSV import | Existing | `POST /projects/import` |
-| Users | Existing | CRUD + invitation/resend; seller clients are composed from their own contracts |
+| Users | **Extended** | CRUD + invitation/resend; `clients_count` only for sellers; `GET /users/:id/clients` (portfolio rows + `summary`), `POST /users/:id/clients/reassign` (per-client `REASSIGN` audit), creator fields on the user detail, `seller_id` on create and on `GET /contracts` |
 | Seller collections | **Added (UI)** | receipt upload via the existing payment endpoint, status `submitted` ("En revisión"), `UPLOAD_RECEIPT` audit added |
 | Commission payout history | **Added** | paid date is returned by the report and shown in the table |
 
