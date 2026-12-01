@@ -45,6 +45,7 @@ const Reserve = lazy(() => import("./features/projects/pages/reserve"));
 const CreateUser = lazy(() => import("./features/users/pages/create"));
 const EditUser = lazy(() => import("./features/users/pages/edit"));
 const SellerClients = lazy(() => import("./features/users/pages/clients"));
+const AllClients = lazy(() => import("./features/users/pages/clients/all"));
 const Upload = lazy(() => import("./features/financing/pages/upload"));
 const Summary = lazy(() => import("./features/financing/pages/summary"));
 const Documentation = lazy(() => import("./features/docs/pages"));
@@ -311,6 +312,14 @@ export const appRoutes = [
           element: (
             <AdminRoute>
               <EditUser />
+            </AdminRoute>
+          ),
+        },
+        {
+          path: "/users/clients",
+          element: (
+            <AdminRoute>
+              <AllClients />
             </AdminRoute>
           ),
         },

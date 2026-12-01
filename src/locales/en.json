@@ -934,7 +934,13 @@
       "reassignSubmit": "Reassign {count} clients",
       "reassignSuccess": "{count} clients reassigned",
       "partialReassign": "Only {count} clients were still in this portfolio; the rest already changed seller.",
-      "reassignError": "Clients could not be reassigned"
+      "reassignError": "Clients could not be reassigned",
+      "allTitle": "Clients",
+      "sellerLabel": "Seller",
+      "allSellers": "All sellers",
+      "removeSellerFilter": "Remove seller filter",
+      "sellerRequired": "Choose the seller that will own this client.",
+      "sellerRequiredHint": "Only sellers have clients."
     }
   },
   "settings": {
@@ -1798,7 +1804,12 @@
     "receipts": "Receipts",
     "pendingBalance": "Pending balance",
     "totalBalance": "Total balance",
-    "downloadCustomerRecord": "Download customer record"
+    "downloadCustomerRecord": "Download customer record",
+    "filters": {
+      "sellerLabel": "Seller",
+      "allSellers": "All sellers",
+      "clearSeller": "Remove seller filter"
+    }
   },
   "contractNotes": {
     "generalNotes": "General Notes",

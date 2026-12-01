@@ -1,8 +1,14 @@
-import { useState, useContext } from "react";
+import { useEffect, useState, useContext } from "react";
 import { usersApi } from "../../api";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthContext from "../../../../contexts/AuthContext";
 import { useLocale } from "../../../../contexts/LocaleContext";
+import { sellerApi } from "@/features/seller/api";
+import {
+  normalizeSellerList,
+  sellerName,
+} from "@/features/seller/utils/assignment";
+import { Field, Select } from "@/shared/ui";
 import UserForm from "../../components/UserForm";
 
 function CreateUser() {
@@ -14,13 +20,45 @@ function CreateUser() {
   const [submitting, setSubmitting] = useState(false);
   // The seller clients page sends its seller so the new client joins that
   // portfolio instead of the admin's.
-  const sellerId = location.state?.sellerId;
+  const contextSellerId = location.state?.sellerId;
+  const fromClients = location.state?.from === "clients";
+  const [sellers, setSellers] = useState([]);
+  const [sellerChoice, setSellerChoice] = useState(
+    contextSellerId ? String(contextSellerId) : ""
+  );
+
+  // Only sellers own a client book, so an admin creating a client from the
+  // unfiltered client list must say which seller will own it.
+  const needsSeller =
+    fromClients && !contextSellerId && creator?.role === "admin";
+
+  useEffect(() => {
+    if (!needsSeller) return undefined;
+    let active = true;
+    sellerApi
+      .listSellers()
+      .then((data) => {
+        if (active) setSellers(normalizeSellerList(data));
+      })
+      .catch(() => {
+        if (active) setSellers([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [needsSeller]);
+
+  const effectiveSellerId = contextSellerId || (needsSeller ? sellerChoice : "");
 
   const handleSubmit = async (formData, imageFile) => {
     setError(null);
+    const safeRole = creator?.role === "admin" ? formData.role : "user";
+    if (needsSeller && safeRole === "user" && !sellerChoice) {
+      setError(t("users.clients.sellerRequired"));
+      return;
+    }
     setSubmitting(true);
     try {
-      const safeRole = creator?.role === "admin" ? formData.role : "user";
       // Map to PascalCase for the backend validator (omit Password if empty - backend generates)
       const payload = {
         FullName: formData.full_name,
@@ -32,8 +70,8 @@ function CreateUser() {
         Role: safeRole,
         CreatedBy: creator?.id,
       };
-      if (sellerId && safeRole === "user") {
-        payload.seller_id = Number(sellerId);
+      if (effectiveSellerId && safeRole === "user") {
+        payload.seller_id = Number(effectiveSellerId);
       }
       if (formData.password !== "") {
         payload.Password = formData.password;
@@ -54,8 +92,8 @@ function CreateUser() {
         }
       }
 
-      if (sellerId && safeRole === "user") {
-        navigate(`/users/${sellerId}/clients`);
+      if (effectiveSellerId && safeRole === "user") {
+        navigate(`/users/${effectiveSellerId}/clients`);
       } else if (newUserId) {
         navigate(`/settings/user/${newUserId}`);
       } else {
@@ -83,6 +121,28 @@ function CreateUser() {
             {t("users.subtitle") || "Fill in the details to create a new user"}
           </p>
         </header>
+
+        {needsSeller && (
+          <div className="rounded-card border border-line bg-surface p-4">
+            <Field
+              label={t("users.clients.newSeller")}
+              hint={t("users.clients.sellerRequiredHint")}
+              required
+            >
+              <Select
+                value={sellerChoice}
+                onChange={(event) => setSellerChoice(event.target.value)}
+              >
+                <option value="">{t("users.clients.chooseSeller")}</option>
+                {sellers.map((seller) => (
+                  <option key={seller.id} value={seller.id}>
+                    {sellerName(seller)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+        )}
 
         <UserForm
           onSubmit={handleSubmit}

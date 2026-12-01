@@ -246,7 +246,8 @@ previous numbering.
 | 06b | `/users/:id/edit` | A | `features/users/pages/edit/index.jsx` | `UserForm`, `RoleSelect`, `SecurityPanel`, `PermissionsCard`, `SaveBar` |
 | 06c | *(drawer on 06)* | A | `features/users/components/RightSidebar.jsx` | profile, contacts, contracts, created by, activity, actions |
 | 06d | `/users/create` | A | `features/users/pages/create/index.jsx` | same `UserForm` in create mode |
-| 06e | `/users/:id/clients` | A | `features/users/pages/clients/index.jsx` | `portfolioFormat`, `Table`, `ReassignClientsSheet` |
+| 06e | `/users/:id/clients` | A | `features/users/pages/clients/index.jsx` | `ClientsPortfolioView`, `SellerFilterChip`, `portfolioFormat`, `ReassignClientsSheet` |
+| 06e-all | `/users/clients` | A | `features/users/pages/clients/all.jsx` | same `ClientsPortfolioView` without a seller + `Vendedor` select |
 | 06f | *(sheet on 06e)* | A | `features/users/components/ReassignClientsSheet.jsx` | origin seller, seller select, client checklist, notice, reason, submit |
 | 08 | `/payments` | A | `features/payments/pages/index.jsx` | `PaymentKpis`, `PaymentTabs`, `PaymentTable`, `PaymentRow`, `PaymentDetailSheet` |
 | 10 | `/projects/:id/lots` | AO | `features/projects/pages/lots/index.jsx` | `LotFilters`, `LotCard`, `LotStatusChip`, `EmptyState` |
@@ -326,6 +327,12 @@ previous numbering.
   label, the US date inputs and the per-card eye/schedule icons.
 - Rows link to `/contracts/:guid`; the row menu holds cancel/reopen, and paying
   stays in the detail screen.
+- **Advanced filters** add a `Vendedor` select for admins (`GET /sellers`). The
+  selected seller lives in the URL (`/contracts?seller_id=`), so the client
+  portfolio page can deep link into it, and an active filter renders a chip with
+  an `x` outside the panel. `GET /contracts/stats` honors the same filter so the
+  KPI strip reconciles with the filtered table (reservations-without-contract
+  stays global: a lot that never produced a contract has no seller).
 
 ### 05 / 10 — Projects and lots
 
@@ -390,8 +397,16 @@ previous numbering.
   `Sin contrato` plus their reserved lot, or `Sin lote` when they are a prospect.
   `ESTADO` is derived by the API (`Activo`, `Mora`, `Reserva`, `Prospecto`). Rows
   keep the creator and creation date so admins can audit who registered each
-  client. Deactivating a seller requires reassigning their clients first (the
-  note at the bottom of 06e).
+  client. Deactivating a seller requires reassigning their clients first — that
+  guidance is a **positive notice** (`bg-brand-faint` /
+  `border-brand-faint-border`, brand icon and link), not a gray card, and every
+  label carries exactly one arrow.
+- **The seller chip is a filter with an `x`.** Removing it leaves that book and
+  opens `/users/clients`: the same view without a seller, listing every client of
+  every seller with a `Vendedor` select (and `?seller_id=` deep-link support) to
+  narrow again. The per-seller affordances — reassignment, the contracts deep link,
+  the notice — appear only when a seller is in context. One implementation
+  (`ClientsPortfolioView`) serves both routes.
 - **06f** is the reassignment sheet opened from 06e: shows the current seller and
   its clients, a `Nuevo vendedor` select that names how many clients the target
   already has, a checklist so only some clients move (all selected by default), an
@@ -401,7 +416,8 @@ previous numbering.
   contracts — the checklist shows them as `#16, #12 · 2 contratos`. Submit stays
   disabled until a target seller is chosen, and a partial move (a client that
   changed owner meanwhile) is reported instead of silently ignored.
-- Data: `GET /users/:id/clients` (rows + `summary`),
+- Data: `GET /users/:id/clients` and `GET /users/clients` (rows + `summary`; the
+  second accepts `seller_id` and omits the `seller` block when unfiltered),
   `POST /users/:id/clients/reassign` (`target_seller_id`, `client_ids`, `reason`;
   one `REASSIGN` audit entry per client), `GET /contracts?seller_id=` for the
   footer link, `seller_id` on `POST /users` so "Nuevo cliente" lands in the right
