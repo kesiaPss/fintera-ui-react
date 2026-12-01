@@ -981,11 +981,11 @@
     "title": "Terms and Conditions",
     "lastUpdated": "Last Updated",
     "sections": {
-      "welcome": "Welcome to Fintera. By using our platform, you agree to the following Terms and Conditions. Please read them carefully before accessing or using our services.",
+      "welcome": "Welcome to {appName}. By using our platform, you agree to the following Terms and Conditions. Please read them carefully before accessing or using our services.",
       "acceptanceTitle": "Acceptance",
-      "acceptance": "By registering for an account or using Fintera, you acknowledge that you have read, understood, and agreed to be bound by these Terms and Conditions. If you do not agree to these terms, you must not use our platform.",
+      "acceptance": "By registering for an account or using {appName}, you acknowledge that you have read, understood, and agreed to be bound by these Terms and Conditions. If you do not agree to these terms, you must not use our platform.",
       "descriptionTitle": "Description of Services",
-      "description": "Fintera provides financial services, including but not limited to the management of financial transactions, investment tools, and property management. The platform is intended for personal and professional financial use only.",
+      "description": "{appName} provides financial services, including but not limited to the management of financial transactions, investment tools, and property management. The platform is intended for personal and professional financial use only.",
       "accountRegistrationTitle": "Account Registration",
       "accountRegistration": {
         "title": "Account Registration",
@@ -997,11 +997,11 @@
       "useOfPlatformTitle": "Use of the Platform",
       "useOfPlatform": "You agree to use the platform only for lawful purposes and in compliance with all applicable laws and regulations. Any misuse of the platform, including fraudulent activities, is strictly prohibited and may result in account termination.",
       "feesAndPaymentsTitle": "Fees and Payments",
-      "feesAndPayments": "Fintera may charge fees for certain services. By using these services, you agree to pay all applicable fees as disclosed at the time of your transaction.",
+      "feesAndPayments": "{appName} may charge fees for certain services. By using these services, you agree to pay all applicable fees as disclosed at the time of your transaction.",
       "notificationsTitle": "Notifications and Communications",
       "notifications": {
         "title": "Notifications and Communications",
-        "intro": "By creating an account on Fintera, you consent to receive email notifications regarding system operations, including but not limited to:",
+        "intro": "By creating an account on {appName}, you consent to receive email notifications regarding system operations, including but not limited to:",
         "points": [
           "Confirmation of transactions.",
           "Updates on your account status.",
@@ -1012,9 +1012,9 @@
       "privacyPolicyTitle": "Privacy Policy",
       "privacyPolicy": "Your use of the platform is subject to our Privacy Policy, which explains how we collect, use, and protect your personal information. By using the platform, you consent to our data practices as outlined in the Privacy Policy.",
       "limitationOfLiabilityTitle": "Limitation of Liability",
-      "limitationOfLiability": "Fintera is not liable for any direct, indirect, incidental, or consequential damages arising from your use of the platform. This includes, but is not limited to, financial losses, loss of data, or system failures.",
+      "limitationOfLiability": "{appName} is not liable for any direct, indirect, incidental, or consequential damages arising from your use of the platform. This includes, but is not limited to, financial losses, loss of data, or system failures.",
       "accountSuspensionTitle": "Account Suspension and Termination",
-      "accountSuspension": "Fintera reserves the right to suspend or terminate your account at its sole discretion if it believes you have violated these Terms and Conditions or engaged in unlawful activities.",
+      "accountSuspension": "{appName} reserves the right to suspend or terminate your account at its sole discretion if it believes you have violated these Terms and Conditions or engaged in unlawful activities.",
       "amendmentsTitle": "Amendments",
       "amendments": "We may modify these Terms and Conditions at any time. Any changes will be posted on the platform, and continued use of the services constitutes acceptance of the updated terms.",
       "contactInformationTitle": "Contact Information",
@@ -1028,7 +1028,7 @@
         "website": "Website"
       }
     },
-    "footerNote": "These Terms and Conditions constitute the entire agreement between you and Fintera regarding your use of our platform and services."
+    "footerNote": "These Terms and Conditions constitute the entire agreement between you and {appName} regarding your use of our platform and services."
   },
   "reservations": {
     "clientRequired": "Select a client or complete the name, phone and identity.",
@@ -2534,9 +2534,9 @@
       "saved": "Legal and contact details updated",
       "error": "Could not update the legal and contact details",
       "termsContentEs": "Terms and conditions (Spanish)",
-      "termsContentEsHint": "Use the toolbar to add headings, bold text, lists and links. Leave empty to use the default content.",
+      "termsContentEsHint": "Use the toolbar to add headings, bold text, lists and links. Leave empty to use the default content. The {appName} marker is replaced with the application name configured in Identity.",
       "termsContentEn": "Terms and conditions (English)",
-      "termsContentEnHint": "Shown when the platform language is English. Leave empty to use the default content.",
+      "termsContentEnHint": "Shown when the platform language is English. Leave empty to use the default content. The {appName} marker is replaced with the application name configured in Identity.",
       "termsPlaceholder": "Write the terms and conditions…",
       "useDefaultTemplate": "Use default template",
       "termsTooLong": "The terms cannot exceed 20000 characters",

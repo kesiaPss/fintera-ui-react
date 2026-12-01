@@ -7,6 +7,7 @@ La página de **Términos y condiciones** está disponible en **Configuración �
 - Una insignia de **Última actualización**. Usa la **fecha de vigencia de los términos** configurada cuando existe; si no, muestra la fecha de hoy.
 - Si el administrador escribió términos para el idioma activo, la página muestra ese texto personalizado en lugar de las secciones estándar. Las líneas en blanco separan párrafos y los saltos de línea dentro de un párrafo se conservan.
 - Si el texto personalizado del idioma activo está vacío, la página usa los términos estándar localizados: aceptación, descripción de servicios, registro de cuenta, uso de la plataforma, tarifas y pagos, notificaciones, privacidad, limitación de responsabilidad, suspensión de cuenta, modificaciones e información de contacto.
+- Los términos estándar y el contenido personalizado que incluye el marcador `{appName}` muestran el **Nombre de la aplicación** configurado en **Identidad**. Si cambias ese nombre, el texto se actualiza solo sin volver a guardar los términos.
 - En ambos casos la página agrega una sección de información de contacto desde la configuración de la organización: razón social, correo de soporte, WhatsApp o teléfono de soporte, dirección legal y sitio web. Los valores opcionales vacíos se omiten en lugar de mostrar un valor roto.
 
 El modal legal del inicio de sesión sigue la misma regla: términos personalizados del idioma activo cuando existen; si no, el texto estándar localizado.

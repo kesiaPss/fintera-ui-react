@@ -9,16 +9,24 @@ expect.extend(matchers);
 afterEach(cleanup);
 
 const localeState = vi.hoisted(() => ({ locale: "en" }));
+const brandingState = vi.hoisted(() => ({ appName: "Fintera" }));
 
 vi.mock("../../contexts/LocaleContext", () => ({
   useLocale: () => ({
     locale: localeState.locale,
-    t: (key) => key,
+    t: (key, params = {}) =>
+      params.appName ? `${key}:${params.appName}` : key,
   }),
 }));
 
 vi.mock("../../contexts/generalSettings", () => ({
   useGeneralSettings: vi.fn(),
+}));
+
+vi.mock("../../contexts/branding", () => ({
+  useBranding: () => ({
+    branding: { app_name: brandingState.appName },
+  }),
 }));
 
 const mockSettings = (settings = {}) => {
@@ -40,6 +48,7 @@ const mockSettings = (settings = {}) => {
 beforeEach(() => {
   vi.clearAllMocks();
   localeState.locale = "en";
+  brandingState.appName = "Fintera";
   mockSettings();
 });
 
@@ -112,11 +121,36 @@ describe("LoginTermsModal", () => {
     render(<LoginTermsModal isActive onClose={() => {}} />);
 
     expect(
-      screen.getByText(/termsAndConditions\.sections\.acceptanceTitle/)
+      screen.getByText(/termsAndConditions\.sections\.acceptanceTitle:Fintera/)
     ).toBeInTheDocument();
     expect(
       screen.getByText(/termsAndConditions\.sections\.contactInformationTitle/)
     ).toBeInTheDocument();
+  });
+
+  it("uses the configured application name in the default sections", () => {
+    brandingState.appName = "Acme";
+
+    render(<LoginTermsModal isActive onClose={() => {}} />);
+
+    expect(
+      screen.getByText(/termsAndConditions\.sections\.welcome:Acme/)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/termsAndConditions\.sections\.acceptanceTitle:Acme/)
+    ).toBeInTheDocument();
+  });
+
+  it("replaces the application name marker in custom content", () => {
+    brandingState.appName = "Acme";
+    mockSettings({
+      terms_content_en: "Welcome to {appName}.\n\nSecond paragraph.",
+    });
+
+    render(<LoginTermsModal isActive onClose={() => {}} />);
+
+    expect(screen.getByText("Welcome to Acme.")).toBeInTheDocument();
+    expect(screen.getByText("Second paragraph.")).toBeInTheDocument();
   });
 
   it("renders formatted HTML terms inside the modal and sanitizes scripts", () => {

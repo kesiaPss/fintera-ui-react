@@ -38,12 +38,17 @@ The terms content uses a reusable Quill editor
 (`src/shared/editor/RichTextEditor.jsx`) with bold, italic, underline, H2/H3,
 bullet/numbered lists, links, and clear-format. Each locale has a **Use default
 template** action that loads the current i18n sections as editable HTML, so they
-can be adjusted without retyping the legal text. The character counter counts
-visible text and enforces 20,000 characters, matching the API. Saved content is
-HTML; the API sanitizes it with an allow-list before persisting, and the Terms
-page and login modal sanitize again before rendering. Legacy plain-text values
-still render as paragraphs, and the contact block is rendered by the page/modal
-shell so it is never duplicated by the editor content.
+can be adjusted without retyping the legal text. The default sections contain
+the `{appName}` marker instead of a bundled brand name. The Terms page and the
+login terms modal replace that marker with the application name configured in
+**Identity** at render time, so renaming the application updates the template
+without saving it again. Custom content may use the same marker; content without
+it renders unchanged. The character counter counts visible text and enforces
+20,000 characters, matching the API. Saved content is HTML; the API sanitizes it
+with an allow-list before persisting, and the Terms page and login modal
+sanitize again before rendering. Legacy plain-text values still render as
+paragraphs, and the contact block is rendered by the page/modal shell so it is
+never duplicated by the editor content.
 
 Each section uses `SettingsSection` and its own save/discard bar. Saving a section
 updates only that section's values. How the request is built depends on what the
@@ -161,6 +166,7 @@ New strings use `settings.admin.*`, `branding.general.*`,
 - `src/features/settings/components/GeneralSettingsForm.test.jsx`
 - `src/shared/editor/RichTextEditor.test.jsx`
 - `src/shared/editor/termsTemplate.test.js`
+- `src/shared/utils/brandTokens.test.js`
 - `src/shared/utils/sanitizeHtml.test.js`
 - `src/features/settings/pages/terms&condition/index.test.jsx`
 - `src/contexts/GeneralSettingsContext.test.jsx`

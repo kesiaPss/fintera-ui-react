@@ -201,6 +201,9 @@ describe("General settings sections", () => {
           legal_name: "Fintera S.A.",
         })
       );
+      const saved = update.mock.calls.at(-1)[0];
+      expect(saved.terms_content_es).toContain("{appName}");
+      expect(saved.terms_content_en).toContain("{appName}");
     });
   });
 
