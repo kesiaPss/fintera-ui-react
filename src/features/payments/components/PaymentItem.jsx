@@ -372,7 +372,7 @@ function PaymentItem({
                 </Button>
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant="danger"
                   onClick={(event) => {
                     event.stopPropagation();
                     setShowRejectModal(true);
@@ -832,7 +832,7 @@ export function PaymentDetailModal({
       footer={
         meta.statusLower === "submitted" && userRole === "admin" ? (
           <>
-            <Button variant="ghost" onClick={onReject}>
+            <Button variant="danger" onClick={onReject}>
               {t("payments.reject")}
             </Button>
             <Button
