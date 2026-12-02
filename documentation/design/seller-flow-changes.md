@@ -32,7 +32,10 @@ Complementa `./implementation-map.md`; no reemplaza el spec funcional.
 - `score_metrics`: `accepted_count`, `expired_count`, `window_days` (90).
 
 **Reservation (campos nuevos)**
-- `seller_id` (nullable), `assignment_origin` (`referral|manual|automatic|historical|none`).
+- `seller_id` (NOT NULL desde la migración `000050`; todo contrato tiene un
+  vendedor asignado y la creación se rechaza con `503 NO_ACTIVE_SELLERS`
+  cuando no hay vendedores activos),
+  `assignment_origin` (`referral|manual|automatic|historical|none`).
 - `assignment_status` (`pending|accepted|rejected|expired|none`),
   `assigned_at`, `accept_deadline_at`, `responded_at`.
 - `attribution`: `referral_slug`, `first_visit_at`, `last_visit_at`.

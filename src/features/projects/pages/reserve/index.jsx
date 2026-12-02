@@ -170,7 +170,11 @@ function Reserve() {
       // Navigate immediately - global toast will persist
       navigate(`/projects/${id}/lots`);
     } catch (err) {
-      setError(err.message || t("reservations.errorCreatingContract"));
+      if (err?.code === "NO_ACTIVE_SELLERS") {
+        setError(t("reservations.errorNoSellers"));
+      } else {
+        setError(err.message || t("reservations.errorCreatingContract"));
+      }
     } finally {
       setFormSubmitting(false);
     }

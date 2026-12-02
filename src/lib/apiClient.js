@@ -115,6 +115,9 @@ export async function request(endpoint, { body, ...customConfig } = {}) {
         const error = {
             message: data.message || data.error || "Something went wrong",
             status: response.status,
+            // Machine-readable error code from the API body (e.g. SELLER_INACTIVE),
+            // so callers can branch without matching on message text.
+            code: data.code ?? null,
             errors: data.errors,
         };
         return Promise.reject(error);
