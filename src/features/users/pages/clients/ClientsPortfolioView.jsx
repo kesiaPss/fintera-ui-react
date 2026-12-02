@@ -19,6 +19,7 @@ import {
   EmptyState,
   ErrorState,
   Input,
+  Pagination,
   Select,
   Skeleton,
   Table,
@@ -43,6 +44,10 @@ import {
 } from "./portfolioFormat";
 
 const MAX_STACKED_CONTRACTS = 3;
+const PER_PAGE = 20;
+// The API caps per_page at 200. The reassignment sheet needs the whole book, so
+// it pages through this size instead of receiving the visible table page.
+const REASSIGN_PER_PAGE = 200;
 
 // One implementation for both portfolio routes: /users/:id/clients (one seller)
 // and /users/clients (every seller). `sellerId` selects the mode; in the
@@ -56,6 +61,8 @@ function ClientsPortfolioView({ sellerId }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [searchInput, setSearchInput] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [sellers, setSellers] = useState([]);
@@ -66,6 +73,8 @@ function ClientsPortfolioView({ sellerId }) {
     sellerId ? "" : searchParams.get("seller_id") || ""
   );
   const [reassignOpen, setReassignOpen] = useState(false);
+  const [reassignClients, setReassignClients] = useState([]);
+  const [reassignLoading, setReassignLoading] = useState(false);
 
   // The seller in context: the route param, or the toolbar selection when the
   // admin is browsing every book.
@@ -74,6 +83,8 @@ function ClientsPortfolioView({ sellerId }) {
 
   const clients = data?.clients ?? [];
   const summary = data?.summary ?? null;
+  const total = data?.total ?? 0;
+  const totalPages = data?.totalPages ?? 1;
   const apiSellerName = data?.seller?.full_name || "";
   const selectedSeller = sellers.find(
     (seller) => String(seller.id) === String(selectedSellerId)
@@ -105,30 +116,37 @@ function ClientsPortfolioView({ sellerId }) {
     setLoading(true);
     setError(null);
     try {
-      const params = { page: 1, per_page: 100 };
+      const params = { page, per_page: PER_PAGE };
       if (searchTerm) params.search_term = searchTerm;
       const response = await usersApi.listClients({
         sellerId: activeSellerId,
         ...params,
       });
-      setData(normalizeClientsResponse(response));
+      setData(normalizeClientsResponse(response, PER_PAGE));
     } catch (err) {
       setError(err.message || t("common.error"));
     } finally {
       setLoading(false);
     }
-  }, [activeSellerId, searchTerm, t]);
+  }, [activeSellerId, page, searchTerm, t]);
 
   useEffect(() => {
     fetchClients();
-  }, [fetchClients]);
+  }, [fetchClients, refreshTrigger]);
+
+  // Moving a client out of the last page can leave the current page empty.
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
 
   const handleSearch = (event) => {
     event.preventDefault();
+    setPage(1);
     setSearchTerm(searchInput.trim());
   };
 
   const clearSearch = () => {
+    setPage(1);
     setSearchInput("");
     setSearchTerm("");
   };
@@ -141,21 +159,70 @@ function ClientsPortfolioView({ sellerId }) {
       navigate(`/users/clients${query}`);
       return;
     }
+    setPage(1);
     setSelectedSellerId("");
   };
 
   const handleSellerSelect = (value) => {
+    setPage(1);
     setSelectedSellerId(value);
+  };
+
+  const handlePageChange = (nextPage) => {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleReassigned = useCallback(
     (moved) => {
       setReassignOpen(false);
+      setReassignClients([]);
       showToast(t("users.clients.reassignSuccess", { count: moved }), "success");
-      fetchClients();
+      setPage(1);
+      setRefreshTrigger((value) => value + 1);
     },
-    [fetchClients, showToast, t]
+    [showToast, t]
   );
+
+  // The sheet must list the seller's whole book, not the visible page. The API
+  // caps per_page at 200, so walk its pages and concatenate the rows.
+  const loadFullPortfolio = useCallback(async () => {
+    const collected = [];
+    let currentPage = 1;
+    for (;;) {
+      const response = await usersApi.listClients({
+        sellerId: activeSellerId,
+        page: currentPage,
+        per_page: REASSIGN_PER_PAGE,
+        ...(searchTerm ? { search_term: searchTerm } : {}),
+      });
+      const normalized = normalizeClientsResponse(response, REASSIGN_PER_PAGE);
+      collected.push(...normalized.clients);
+      if (
+        !normalized.clients.length ||
+        currentPage >= normalized.totalPages ||
+        collected.length >= normalized.total
+      ) {
+        break;
+      }
+      currentPage += 1;
+    }
+    return collected;
+  }, [activeSellerId, searchTerm]);
+
+  const openReassign = useCallback(async () => {
+    if (reassignLoading) return;
+    setReassignLoading(true);
+    try {
+      const portfolio = await loadFullPortfolio();
+      setReassignClients(portfolio);
+      setReassignOpen(true);
+    } catch (err) {
+      showToast(err.message || t("common.error"), "error");
+    } finally {
+      setReassignLoading(false);
+    }
+  }, [loadFullPortfolio, reassignLoading, showToast, t]);
 
   const openCreate = () => {
     navigate("/users/create", {
@@ -302,8 +369,9 @@ function ClientsPortfolioView({ sellerId }) {
             {activeSellerId && (
               <Button
                 variant="secondary"
-                onClick={() => setReassignOpen(true)}
-                disabled={!clients.length && !loading}
+                onClick={openReassign}
+                loading={reassignLoading}
+                disabled={total === 0 || loading}
               >
                 <FontAwesomeIcon icon={faShuffle} />
                 {t("users.clients.reassignTitle")}
@@ -418,23 +486,28 @@ function ClientsPortfolioView({ sellerId }) {
                   </div>
                 )}
               />
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-                <p className="text-micro text-ink-3">
-                  {t("users.clients.showing", {
-                    shown: clients.length,
-                    total: data?.total ?? clients.length,
-                  })}
-                </p>
-                {/* The label already ends in an arrow; no icon is added. */}
-                {activeSellerId && (
+              {total > 0 && (
+                <div className="px-5">
+                  <Pagination
+                    page={page}
+                    pageCount={totalPages}
+                    total={total}
+                    perPage={PER_PAGE}
+                    onPageChange={handlePageChange}
+                  />
+                </div>
+              )}
+              {/* The label already ends in an arrow; no icon is added. */}
+              {activeSellerId && (
+                <div className="flex justify-end px-5 pb-3">
                   <Link
                     to={`/contracts?seller_id=${activeSellerId}`}
                     className="text-label font-semibold text-brand hover:underline"
                   >
                     {t("users.clients.viewSellerContracts")}
                   </Link>
-                )}
-              </div>
+                </div>
+              )}
             </>
           )}
         </Card>
@@ -456,10 +529,13 @@ function ClientsPortfolioView({ sellerId }) {
               </p>
               <button
                 type="button"
-                onClick={() => setReassignOpen(true)}
-                className="mt-1 text-label font-semibold text-brand hover:underline"
+                onClick={openReassign}
+                disabled={reassignLoading || total === 0}
+                className="mt-1 text-label font-semibold text-brand hover:underline disabled:opacity-60"
               >
-                {t("users.clients.reassignLink")}
+                {reassignLoading
+                  ? t("common.loading")
+                  : t("users.clients.reassignLink")}
               </button>
             </div>
           </div>
@@ -471,8 +547,11 @@ function ClientsPortfolioView({ sellerId }) {
           open={reassignOpen}
           sellerId={activeSellerId}
           sellerName={displayName}
-          clients={clients}
-          onClose={() => setReassignOpen(false)}
+          clients={reassignClients}
+          onClose={() => {
+            setReassignOpen(false);
+            setReassignClients([]);
+          }}
           onReassigned={handleReassigned}
         />
       )}

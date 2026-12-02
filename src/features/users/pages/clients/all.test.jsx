@@ -112,7 +112,7 @@ describe("All clients page", () => {
     expect(usersApi.listClients).toHaveBeenCalledWith({
       sellerId: null,
       page: 1,
-      per_page: 100,
+      per_page: 20,
     });
     expect(screen.getByText("users.clients.allTitle")).toBeInTheDocument();
   });
@@ -136,7 +136,7 @@ describe("All clients page", () => {
       expect(usersApi.listClients).toHaveBeenLastCalledWith({
         sellerId: 2,
         page: 1,
-        per_page: 100,
+        per_page: 20,
       })
     );
     expect(
@@ -164,7 +164,7 @@ describe("All clients page", () => {
       expect(usersApi.listClients).toHaveBeenLastCalledWith({
         sellerId: null,
         page: 1,
-        per_page: 100,
+        per_page: 20,
       })
     );
     expect(screen.getByText("users.clients.allTitle")).toBeInTheDocument();
@@ -195,9 +195,45 @@ describe("All clients page", () => {
       expect(usersApi.listClients).toHaveBeenCalledWith({
         sellerId: 2,
         page: 1,
-        per_page: 100,
+        per_page: 20,
       })
     );
     expect(screen.getByText("users.clients.reassignLink")).toBeInTheDocument();
+  });
+
+  it("pages every seller's clients and keeps the unfiltered scope", async () => {
+    usersApi.listClients.mockImplementation(({ page }) =>
+      Promise.resolve({
+        ...UNFILTERED,
+        clients: page === 2
+          ? [
+              {
+                id: 30,
+                full_name: "Second Page Client",
+                email: "second@example.com",
+                creator_name: "Daniela Núñez",
+                created_at: "2025-11-01T10:00:00Z",
+                state: "prospect",
+                contracts: [],
+              },
+            ]
+          : UNFILTERED.clients,
+        pagination: { page, per_page: 20, total: 21, total_pages: 2 },
+      })
+    );
+
+    renderPage();
+    await screen.findAllByText("Milton Perez");
+
+    fireEvent.click(screen.getByRole("button", { name: "pagination.next" }));
+
+    await waitFor(() =>
+      expect(usersApi.listClients).toHaveBeenLastCalledWith({
+        sellerId: null,
+        page: 2,
+        per_page: 20,
+      })
+    );
+    expect((await screen.findAllByText("Second Page Client")).length).toBeGreaterThan(0);
   });
 });

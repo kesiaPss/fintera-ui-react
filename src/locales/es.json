@@ -911,7 +911,6 @@
       "stateProspect": "Prospecto",
       "stateReservationCount": "en reserva",
       "stateProspectCount": "prospecto",
-      "showing": "Mostrando {shown} de {total} clientes",
       "viewSellerContracts": "Ver contratos del vendedor →",
       "emptyTitle": "Sin clientes todavía",
       "emptyDescription": "Los clientes que registre este vendedor aparecerán aquí.",

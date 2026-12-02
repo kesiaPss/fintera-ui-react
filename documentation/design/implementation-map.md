@@ -397,7 +397,10 @@ previous numbering.
   `Sin contrato` plus their reserved lot, or `Sin lote` when they are a prospect.
   `ESTADO` is derived by the API (`Activo`, `Mora`, `Reserva`, `Prospecto`). Rows
   keep the creator and creation date so admins can audit who registered each
-  client. Deactivating a seller requires reassigning their clients first — that
+  client. The table is server-paginated at 20 rows with the shared `Pagination`
+  control; search and seller changes return to page 1, and the header subtotal
+  still counts the whole filtered portfolio. Deactivating a seller requires
+  reassigning their clients first — that
   guidance is a **positive notice** (`bg-brand-faint` /
   `border-brand-faint-border`, brand icon and link), not a gray card, and every
   label carries exactly one arrow.
@@ -416,8 +419,9 @@ previous numbering.
   contracts — the checklist shows them as `#16, #12 · 2 contratos`. Submit stays
   disabled until a target seller is chosen, and a partial move (a client that
   changed owner meanwhile) is reported instead of silently ignored.
-- Data: `GET /users/:id/clients` and `GET /users/clients` (rows + `summary`; the
-  second accepts `seller_id` and omits the `seller` block when unfiltered),
+- Data: `GET /users/:id/clients` and `GET /users/clients` (one page of rows via
+  `page`/`per_page` + `summary` + `pagination`; the second accepts `seller_id`
+  and omits the `seller` block when unfiltered),
   `POST /users/:id/clients/reassign` (`target_seller_id`, `client_ids`, `reason`;
   one `REASSIGN` audit entry per client), `GET /contracts?seller_id=` for the
   footer link, `seller_id` on `POST /users` so "Nuevo cliente" lands in the right

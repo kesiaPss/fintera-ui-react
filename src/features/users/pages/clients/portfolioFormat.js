@@ -1,14 +1,24 @@
 // Shared formatting for the seller clients page (06e) and the reassignment
 // sheet (06f): both render the same per-client contract summary.
 
-export const normalizeClientsResponse = (data) => {
+import { readPagination } from "@/shared/utils/pagination";
+
+export const normalizeClientsResponse = (data, perPage = 20) => {
   const root = data?.data ?? data;
   const clients = Array.isArray(root?.clients) ? root.clients : [];
   const pagination = root?.pagination || {};
-  const total = Number(pagination.total ?? root?.summary?.clients ?? clients.length) || 0;
+  const fallbackTotal = Number(root?.summary?.clients) || clients.length;
+  const hasPaginationTotal =
+    pagination.total !== undefined && pagination.total !== null;
+  const meta = readPagination(
+    hasPaginationTotal ? pagination : { total: fallbackTotal },
+    perPage
+  );
+  const total = hasPaginationTotal ? meta.total : fallbackTotal;
   return {
     clients,
     total,
+    totalPages: meta.totalPages,
     summary: root?.summary
       ? {
           clients: Number(root.summary.clients) || 0,

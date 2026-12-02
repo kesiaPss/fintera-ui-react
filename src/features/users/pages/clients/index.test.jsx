@@ -23,7 +23,10 @@ vi.mock("../../api", () => ({
 }));
 
 vi.mock("../../components/ReassignClientsSheet", () => ({
-  default: ({ open }) => (open ? <div data-testid="reassign-sheet" /> : null),
+  default: ({ open, clients }) =>
+    open ? (
+      <div data-testid="reassign-sheet" data-count={clients.length} />
+    ) : null,
 }));
 
 vi.mock("@/contexts/LocaleContext", () => {
@@ -114,7 +117,7 @@ describe("Seller clients page", () => {
     expect(usersApi.listClients).toHaveBeenCalledWith({
       sellerId: 1,
       page: 1,
-      per_page: 100,
+      per_page: 20,
     });
   });
 
@@ -168,7 +171,7 @@ describe("Seller clients page", () => {
       expect(usersApi.listClients).toHaveBeenLastCalledWith({
         sellerId: 1,
         page: 1,
-        per_page: 100,
+        per_page: 20,
         search_term: "lote 011",
       })
     );
@@ -242,5 +245,109 @@ describe("Seller clients page", () => {
     fireEvent.click(screen.getByRole("button", { name: "users.clients.removeSellerFilter" }));
 
     expect(screen.getByText("all-clients-route")).toBeInTheDocument();
+  });
+
+  it("requests the next page and renders its rows", async () => {
+    const pageTwoClient = {
+      id: 21,
+      full_name: "Page Two Client",
+      email: "page2@example.com",
+      creator_name: "Cristofer Hernandez",
+      created_at: "2025-12-01T10:00:00Z",
+      state: "prospect",
+      contracts: [],
+    };
+    usersApi.listClients.mockImplementation(({ page }) =>
+      Promise.resolve({
+        clients: page === 2 ? [pageTwoClient] : [CLIENTS[0]],
+        summary: PORTFOLIO.summary,
+        seller: PORTFOLIO.seller,
+        pagination: { page, per_page: 20, total: 21, total_pages: 2 },
+      })
+    );
+
+    renderPage();
+    await screen.findAllByText("Milton Perez");
+
+    fireEvent.click(screen.getByRole("button", { name: "pagination.next" }));
+
+    await waitFor(() =>
+      expect(usersApi.listClients).toHaveBeenLastCalledWith({
+        sellerId: 1,
+        page: 2,
+        per_page: 20,
+      })
+    );
+    expect((await screen.findAllByText("Page Two Client")).length).toBeGreaterThan(0);
+  });
+
+  it("returns to page 1 when the search changes", async () => {
+    usersApi.listClients.mockResolvedValue({
+      ...PORTFOLIO,
+      pagination: { page: 1, per_page: 20, total: 21, total_pages: 2 },
+    });
+
+    renderPage();
+    await screen.findAllByText("Milton Perez");
+    fireEvent.click(screen.getByRole("button", { name: "pagination.next" }));
+    await waitFor(() =>
+      expect(usersApi.listClients).toHaveBeenLastCalledWith({
+        sellerId: 1,
+        page: 2,
+        per_page: 20,
+      })
+    );
+
+    const search = screen.getByRole("textbox");
+    fireEvent.change(search, { target: { value: "ana" } });
+    fireEvent.submit(search.closest("form"));
+
+    await waitFor(() =>
+      expect(usersApi.listClients).toHaveBeenLastCalledWith({
+        sellerId: 1,
+        page: 1,
+        per_page: 20,
+        search_term: "ana",
+      })
+    );
+  });
+
+  it("loads the whole portfolio before opening reassignment", async () => {
+    const manyClients = Array.from({ length: 21 }, (_, index) => ({
+      id: 100 + index,
+      full_name: `Client ${index}`,
+      email: `client${index}@example.com`,
+      creator_name: "Cristofer Hernandez",
+      created_at: "2025-12-01T10:00:00Z",
+      state: "prospect",
+      contracts: [],
+    }));
+    const listResponse = (clients, page, perPage) => ({
+      clients,
+      summary: { clients: 21, contracts: 0, in_reservation: 0, prospects: 21 },
+      seller: PORTFOLIO.seller,
+      pagination: { page, per_page: perPage, total: 21, total_pages: 2 },
+    });
+    usersApi.listClients.mockImplementation(({ page, per_page }) => {
+      if (per_page === 200) {
+        return Promise.resolve(
+          page === 1
+            ? listResponse(manyClients.slice(0, 20), 1, 200)
+            : listResponse(manyClients.slice(20), 2, 200)
+        );
+      }
+      return Promise.resolve(listResponse(manyClients.slice(0, 20), 1, 20));
+    });
+
+    renderPage();
+    await screen.findAllByText("Client 0");
+
+    fireEvent.click(screen.getByText("users.clients.reassignLink"));
+
+    const sheet = await screen.findByTestId("reassign-sheet");
+    expect(sheet).toHaveAttribute("data-count", "21");
+    const calls = usersApi.listClients.mock.calls.map(([args]) => args);
+    expect(calls).toContainEqual({ sellerId: 1, page: 1, per_page: 200 });
+    expect(calls).toContainEqual({ sellerId: 1, page: 2, per_page: 200 });
   });
 });

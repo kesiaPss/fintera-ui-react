@@ -909,7 +909,6 @@
       "stateProspect": "Prospect",
       "stateReservationCount": "in reservation",
       "stateProspectCount": "prospect",
-      "showing": "Showing {shown} of {total} clients",
       "viewSellerContracts": "View seller contracts →",
       "emptyTitle": "No clients yet",
       "emptyDescription": "Clients registered by this seller will appear here.",
