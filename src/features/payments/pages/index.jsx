@@ -352,7 +352,7 @@ function Payments() {
                   </Button>
                   <Button
                     size="sm"
-                    variant="ghost"
+                    variant="danger"
                     onClick={() => setRejectionPayment(payment)}
                   >
                     {t("payments.reject")}
