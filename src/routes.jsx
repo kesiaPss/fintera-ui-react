@@ -28,6 +28,12 @@ const AdminSettings = lazy(() => import("./features/settings/pages/admin"));
 const Branding = lazy(() => import("./features/branding/pages"));
 const BrandingGeneral = lazy(() => import("./features/branding/pages/general"));
 const Analytics = lazy(() => import("./features/analytics/pages"));
+const AnalyticsSellersRanking = lazy(
+  () => import("./features/analytics/pages/sellers")
+);
+const AnalyticsGrowthRanking = lazy(
+  () => import("./features/analytics/pages/growth")
+);
 const Financing = lazy(() => import("./features/financing/pages"));
 const SignIn = lazy(() => import("./features/auth/pages/signin"));
 const SignUp = lazy(() => import("./features/auth/pages/signup"));
@@ -336,6 +342,22 @@ export const appRoutes = [
           element: (
             <AdminRoute>
               <Analytics />
+            </AdminRoute>
+          ),
+        },
+        {
+          path: "/analytics/sellers",
+          element: (
+            <AdminRoute>
+              <AnalyticsSellersRanking />
+            </AdminRoute>
+          ),
+        },
+        {
+          path: "/analytics/growth",
+          element: (
+            <AdminRoute>
+              <AnalyticsGrowthRanking />
             </AdminRoute>
           ),
         },

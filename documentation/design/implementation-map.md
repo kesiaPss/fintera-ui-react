@@ -355,15 +355,116 @@ previous numbering.
 
 ### 07 — Analytics
 
-- Keep Chart.js; wrap every chart in a `ChartCard` with `aria-label` and a
-  visually hidden data table. Fix the delta calculation (`previous = 0` →
-  "sin datos del mes anterior", not `+100%`).
+- **One period model.** `PageHeader` owns a single range control (`Este año 2026`,
+  with Mes / Trimestre / Año / rango custom) plus the project filter; no card
+  keeps its own year or month selector. Every period-based card states the
+  effective range in its subtitle (`Ene–Nov 2026`), and the KPIs name the scope
+  (`Ingresos del año`, `Contratos firmados`, `Pago promedio`).
+- **Snapshots vs. period.** Availability, occupancy and mora are a photo of now:
+  they carry a `Hoy` marker and ignore the range. Everything else (income trend,
+  monthly performance, seller ranking, growth) aggregates exactly the selected
+  range — income keeps `Datos reales` up to the current month and `Proyecciones`
+  beyond it, without its own “Todos/2026” picker.
+- **`07b - Análisis · Propuesta` (frame `E4TAJ`) is the implemented reference**
+  (change `improve-analytics-consistency`, Dec 2026): the page groups into
+  `EN EL PERIODO` (KPIs, tendencia full width, vendedores full width,
+  composición + crecimiento) and `HOY` (disponibilidad por proyecto + mora
+  wide). Frame `07` is kept only as history.
+  **Comparison is always on, there is no toggle:** every period value ships
+  with its delta against the same range of the previous year (the section
+  header says `comparado con Ene–Nov 2025`). The client computes the delta
+  from a second `overview` call for the previous-year window — the API's
+  `previous_*` fields (immediately-preceding window) are not used on this
+  page.
+- **Proposal KPIs** (four, all derived from the same `(range, project)` pair):
+  `Ingresos cobrados`, `Contratos firmados`, `Ticket promedio` and
+  `Conversión a contrato` — each with a delta chip against the previous period.
+  Occupancy and mora are no longer KPIs because they are snapshots and already
+  live in the `HOY` block.
+- **Cobrado ≠ contratado.** The trend card is `Ingresos cobrados` (cash in, by
+  month, real vs. projection) and the seller card is `Ventas por vendedor`
+  (contracted amount, not collected, plus approved contracts). Titles, legend
+  (`Monto contratado (L)`) and subtitles state the measure so the two money
+  charts are not read as duplicates: one answers *when* the money moves, the
+  other *who* produced it.
+- **Local drill-down in `SellerPerformance`:** the card owns a `Todos los meses`
+  select (calendar icon) that narrows only that chart to one month inside the
+  selected year; the subtitle says `filtro propio de esta gráfica` so it is never
+  mistaken for the global range. Everything else on the page keeps the header
+  range.
+- **`07c - Alternativas · Ventas vendedores`** (frame `l0Ja7`) is an evaluation
+  board, not a product screen: it puts four options side by side — `A` horizontal
+  ranking, `B` scatter (monto vs. contratos), `C` sales vs. target bullets, `D`
+  seller × month heatmap — with when-to-use captions and a recommendation (A for
+  the dashboard, C for goal tracking, D beyond ten sellers, B for pipeline
+  quality). Use it to pick a direction before replacing `SellerPerformance`.
+- Keep Chart.js; every chart carries an `aria-label` and a visually hidden
+  data table (`ChartDataTable`). Fix the delta calculation (`previous = 0` →
+  "sin datos del periodo anterior", not `+100%`).
 - The screen carries six data surfaces, each mapped to a component:
-  tendencia de ingresos (`RevenueTrendChart`), disponibilidad
-  (`DistributionChart`), rendimiento mensual (`MonthlyPerformance`),
-  rendimiento por vendedor (`SellerPerformance`), crecimiento por proyecto
-  (`GrowthByProject`, new) and the mora card (`MoraCard`, new). The mora card
-  links to `/payments?status=overdue`.
+  ingresos cobrados por mes (`RevenueTrendChart`), disponibilidad por proyecto
+  (`AvailabilityByProject`), composición de ingresos (`IncomeMixCard`),
+  ventas por vendedor (`SellerPerformance`), crecimiento por proyecto
+  (`GrowthByProject`) and the mora panel (`MoraCard`). The mora panel
+  breaks the balance into aging buckets — `30 días`, `60 días`, `90+ días` —
+  with a stacked bar, amount, share per bucket and the month-over-month delta,
+  and links to `/payments?status=overdue`. `DistributionChart` (global ring)
+  and `MonthlyPerformance` were removed with the `07b` port.
+- Availability is **per project**, not a global ring: `AvailabilityByProject`
+  lists the three largest projects with `x libres`, a segmented bar (disponible /
+  reservado / vendido) and the counts, plus a muted `Otros N proyectos` aggregate
+  row and `Ver todos →` in the header. Row count is fixed, so a client with ten
+  projects keeps the same height and the same readable scale — no inner scroll.
+  Global occupancy lives in the header (`Hoy · 40% vendido`). It is a snapshot, so
+  it ignores the period filter but follows the project filter. The ring
+  (`DistributionChart`) stays only in `07`.
+- `RevenueTrendChart` is a **line/area** chart, not bars: a solid green line with
+  gradient area for `Datos reales` and a dashed grey line with hollow points for
+  `Proyecciones`, y-axis ticks (`0`–`200M`), month labels and a centered legend.
+  It has **no project/year picker of its own** — it follows the header range
+  (trend window = the year of the range) and the header project filter. Real
+  data stops at the current month; the projection runs to December.
+- `MonthlyPerformance` is **removed**: contracts per month repeated the KPI
+  and the seller line, so `Income mix` replaced it. Never repeat the collected
+  amounts in another surface: money lives in `Ingresos cobrados`, composition
+  lives in `Composición de los ingresos`.
+- `IncomeMixCard` answers **what the money is made of**: a 100%
+  stacked bar over the collected total with `Prima inicial`, `Cuotas de
+  financiamiento`, `Intereses por mora` and `Otros`, each with amount and share,
+  plus an insight line. It complements the trend (when) and the seller ranking
+  (who) with composition, so no surface repeats another's question.
+- `SellerPerformance` is a **full-width combo chart**: one bar per seller
+  (monto contratado, left axis `0`–`400M`, leader highlighted) and a solid blue
+  line with dots for `Contratos aprobados` on the right axis (`0`–`12`). It shows
+  the **top 10 sellers by monto** — plus a muted `Otros 10 vendedores` column after
+  a divider that sums the rest (amount and approved contracts), and `Ver todos →`
+  in the header. The card subtitle states the rule (`top 10 por monto, el resto en
+  Otros`), so the reader knows the chart is not the full team. The scale never
+  changes when the team grows; with eleven columns labels stay horizontal and wrap
+  at two lines when the name is long. The three best sellers sit in cards below
+  (rank, name, amount, approved contracts).
+- Layout: `KPIs` → `Tendencia` (full width) → `Ventas por vendedor` (full
+  width) → `Composición + Crecimiento` → `HOY: Disponibilidad + Mora` →
+  insight. The frame is 1440×1784; do not shrink it back to 1280.
+- The closing insight must add a **cross-card** read, never repeat `MoraCard`: in
+  the proposal it pairs growth with inventory (`Ciudad Jaguar crece 40% y solo le
+  quedan 5 de 11 lotes libres`) and links to the project. Keep it one line, one
+  number, one action.
+- `MoraCard` data (implemented): `GET /payments/stats` returns a nested
+  `overdue` object with `aging.days_30 / days_60 / days_90_plus` (amount +
+  installments + client counts, capital basis summing to `total_overdue`),
+  `previous_month_total` and `top_clients {count, share}`. `SellerPerformance`
+  reads `GET /analytics/sellers` with `start_date/end_date` honoring
+  `seller_id`, `total_sales` (contracted amount — not collected) and
+  `active_contracts` (approved in the window); the names stay for
+  compatibility. `Ver todos →` opens `/analytics/sellers`; growth's
+  `Ver todos →` opens `/analytics/growth` (both admin-only, fed by the same
+  endpoints without the top-N cap).
+- `GrowthByProject` never grows with the number of projects: it lists the four
+  with the highest growth, adds an aggregated `Otros N proyectos` row (weighted
+  average, muted bar) and a `Ver todos →` link in the header that opens the full
+  ranking (`/analytics/growth`). The scale stays comparable because every row —
+  including the aggregate — uses the same `%` axis; no inner scroll.
 - Remove the stuck `Cargando…` and the duplicated section headings.
 - Landing and product analytics are handled by **PostHog**. Do not build
   first-party visit tracking or a landing dashboard in the app.

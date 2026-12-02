@@ -9,6 +9,8 @@ import { projectsApi } from "@/features/projects/api";
 
 expect.extend(matchers);
 
+const mockShowToast = vi.fn();
+
 const getValue = (object, path) =>
   path.split(".").reduce((current, key) => current?.[key], object);
 
@@ -45,7 +47,13 @@ vi.mock("react-chartjs-2", () => ({
 }));
 
 vi.mock("@/contexts/ToastContext", () => ({
-  useToast: () => ({ showToast: vi.fn() }),
+  useToast: () => ({ showToast: mockShowToast }),
+}));
+
+vi.mock("../components/ExportDropdown", () => ({
+  default: ({ startDate, endDate }) => (
+    <div data-testid="export-props" data-start={startDate} data-end={endDate} />
+  ),
 }));
 
 vi.mock("@/contexts/LocaleContext", () => ({
@@ -97,5 +105,84 @@ describe("Analytics project filter", () => {
       per_page: 20,
       search_term: "",
     });
+  });
+});
+
+describe("Analytics period orchestration", () => {
+  it("fetches the current and previous-year overviews plus growth and sellers once", async () => {
+    render(<MemoryRouter><Analytics /></MemoryRouter>);
+
+    await waitFor(() =>
+      expect(analyticsApi.getOverview).toHaveBeenCalledTimes(2)
+    );
+    expect(analyticsApi.getPerformance).toHaveBeenCalledTimes(1);
+    expect(analyticsApi.getSellers).toHaveBeenCalledTimes(1);
+    expect(analyticsApi.getDistribution).toHaveBeenCalledTimes(1);
+
+    const [currentCall] = analyticsApi.getOverview.mock.calls;
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    expect(currentCall[0]).toMatchObject({
+      start_date: `${now.getFullYear()}-01-01`,
+      end_date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
+        now.getDate()
+      )}`,
+      year: now.getFullYear(),
+    });
+    const [previousCall] = analyticsApi.getOverview.mock.calls.slice(1);
+    expect(previousCall[0].start_date).toBe(`${now.getFullYear() - 1}-01-01`);
+  });
+
+  it("refetches period surfaces but not snapshots when the range changes", async () => {
+    render(<MemoryRouter><Analytics /></MemoryRouter>);
+    await waitFor(() =>
+      expect(analyticsApi.getOverview).toHaveBeenCalledTimes(2)
+    );
+
+    fireEvent.change(screen.getByLabelText(t("analytics.periodLabel")), {
+      target: { value: "month" },
+    });
+
+    await waitFor(() =>
+      expect(analyticsApi.getOverview).toHaveBeenCalledTimes(4)
+    );
+    expect(analyticsApi.getDistribution).toHaveBeenCalledTimes(1);
+    const { paymentsApi } = await import("../../payments/api");
+    expect(paymentsApi.getStats).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders neutral cards when the overview request rejects", async () => {
+    analyticsApi.getOverview.mockRejectedValueOnce(new Error("boom"));
+    analyticsApi.getOverview.mockRejectedValueOnce(new Error("boom"));
+    render(<MemoryRouter><Analytics /></MemoryRouter>);
+
+    await waitFor(() =>
+      expect(analyticsApi.getOverview).toHaveBeenCalledTimes(2)
+    );
+    expect(
+      screen.getAllByText(t("analytics.noPrevious")).length
+    ).toBeGreaterThan(0);
+  });
+
+  it("exports the same derived range the period surfaces use", async () => {
+    render(<MemoryRouter><Analytics /></MemoryRouter>);
+    await waitFor(() =>
+      expect(analyticsApi.getOverview).toHaveBeenCalledTimes(2)
+    );
+
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const expectedEnd = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
+      now.getDate()
+    )}`;
+
+    const exportNode = screen.getByTestId("export-props");
+    expect(exportNode.getAttribute("data-start")).toBe(
+      `${now.getFullYear()}-01-01`
+    );
+    expect(exportNode.getAttribute("data-end")).toBe(expectedEnd);
+    expect(analyticsApi.getOverview.mock.calls[0][0].end_date).toBe(
+      expectedEnd
+    );
   });
 });

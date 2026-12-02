@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { getActionShortcuts, getNavShortcuts, getNavItems } from "./nav";
+import {
+  getActionShortcuts,
+  getNavShortcuts,
+  getNavItems,
+  isRouteActive,
+} from "./nav";
+
+describe("isRouteActive", () => {
+  it("keeps the Análisis entry active on the ranking sub-routes", () => {
+    expect(isRouteActive("/analytics/sellers", "/analytics")).toBe(true);
+    expect(isRouteActive("/analytics/growth", "/analytics")).toBe(true);
+    expect(isRouteActive("/analytics", "/analytics")).toBe(true);
+    expect(isRouteActive("/audits", "/analytics")).toBe(false);
+  });
+});
 
 const toMap = (shortcuts) =>
   Object.fromEntries(shortcuts.map((entry) => [entry.keys[1], entry.to]));
