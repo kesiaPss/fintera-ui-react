@@ -23,18 +23,34 @@ export const formatLargeNumber = (num, locale) => {
 
 const CURRENCY_PREFIXES = {
   HNL: "L",
+  GTQ: "Q",
 };
 
-export const formatCurrency = (v, currency = getDefaultCurrency()) => {
+/**
+ * @param {number|string} v
+ * @param {string|{currency?: string, locale?: string, compact?: boolean}} options
+ *   A currency code string for backwards compatibility, or an options object.
+ *   `compact` renders large values with locale-aware abbreviations (L 1.99M).
+ */
+export const formatCurrency = (v, options = {}) => {
   if (v === null || v === undefined || v === "") return "—";
   const num = Number(v);
   if (isNaN(num)) return String(v);
-  const code = String(currency || getDefaultCurrency()).toUpperCase();
-  const fractionDigits = Number.isInteger(num) ? 0 : 2;
-  const formatted = new Intl.NumberFormat(getIntlLocale(), {
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  }).format(num);
+  const opts = typeof options === "string" ? { currency: options } : options;
+  const code = String(opts.currency || getDefaultCurrency()).toUpperCase();
+  const intlLocale = opts.locale || getIntlLocale();
+  const formatted = opts.compact
+    ? new Intl.NumberFormat(intlLocale, {
+        notation: "compact",
+        maximumFractionDigits: 2,
+      }).format(num)
+    : (() => {
+        const fractionDigits = Number.isInteger(num) ? 0 : 2;
+        return new Intl.NumberFormat(intlLocale, {
+          minimumFractionDigits: fractionDigits,
+          maximumFractionDigits: fractionDigits,
+        }).format(num);
+      })();
   const prefix = CURRENCY_PREFIXES[code];
   return prefix ? `${prefix} ${formatted}` : `${formatted} ${code}`;
 };

@@ -1,61 +1,21 @@
-import { memo, useRef, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { memo, useMemo } from "react";
 import { Line } from "react-chartjs-2";
 import PropTypes from "prop-types";
-import { ProjectSelect } from "@/shared/ui";
+import { formatLargeNumber } from "@/shared/utils/formatters";
 import ChartDataTable from "./ChartDataTable";
 import { localizeMonth, monthOrder } from "./monthLabels";
 
-const itemVariants = {
-  hidden: { y: 16, opacity: 0 },
-  visible: {
-    y: 0,
-    opacity: 1,
-    transition: { type: "spring", stiffness: 110, damping: 16 },
-  },
+const LINE_COLORS = {
+  realBorder: "rgb(22, 163, 74)",
+  realFillTop: "rgba(22, 163, 74, 0.22)",
+  realFillBottom: "rgba(22, 163, 74, 0.02)",
+  projected: "rgb(100, 116, 139)",
+  grid: "rgba(156, 163, 175, 0.12)",
+  tick: "rgba(71, 85, 105, 0.85)",
 };
 
 const RevenueTrendChart = memo(
-  ({
-    trendData,
-    trendProjectId,
-    setTrendProjectId,
-    selectedYear,
-    setSelectedYear,
-    isFiltering,
-    t,
-    chartOptions,
-  }) => {
-    const chartRef = useRef(null);
-
-    const initialData = useMemo(
-      () => ({
-        labels: [],
-        datasets: [
-          {
-            label: t("analytics.realData"),
-            data: [],
-            borderColor: "rgb(22, 163, 74)",
-            backgroundColor: "rgba(22, 163, 74, 0.12)",
-            fill: true,
-            tension: 0.4,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-          },
-          {
-            label: t("analytics.projections"),
-            data: [],
-            borderColor: "rgb(100, 116, 139)",
-            borderDash: [5, 5],
-            backgroundColor: "transparent",
-            fill: false,
-            tension: 0.4,
-          },
-        ],
-      }),
-      [t]
-    );
-
+  ({ trendData, rangeLabel, isLoading, t }) => {
     const sortedData = useMemo(
       () =>
         [...(trendData || [])].sort((a, b) => {
@@ -64,119 +24,116 @@ const RevenueTrendChart = memo(
       [trendData]
     );
 
-    useEffect(() => {
-      const chart = chartRef.current;
-      if (chart) {
-        chart.data.labels = sortedData.map((point) =>
-          localizeMonth(point.label, t)
-        );
-        chart.data.datasets[0].data = sortedData.map((point) => point.real);
-        chart.data.datasets[1].data = sortedData.map(
-          (point) => point.projected
-        );
-        chart.data.datasets[0].label = t("analytics.realData");
-        chart.data.datasets[1].label = t("analytics.projections");
+    const chartData = useMemo(
+      () => ({
+        labels: sortedData.map((point) => localizeMonth(point.label, t)),
+        datasets: [
+          {
+            label: t("analytics.realData"),
+            data: sortedData.map((point) => point.real),
+            borderColor: LINE_COLORS.realBorder,
+            borderWidth: 2,
+            fill: "origin",
+            tension: 0.35,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            pointBackgroundColor: LINE_COLORS.realBorder,
+          },
+          {
+            label: t("analytics.projections"),
+            data: sortedData.map((point) => point.projected),
+            borderColor: LINE_COLORS.projected,
+            borderWidth: 2,
+            borderDash: [5, 5],
+            fill: false,
+            tension: 0.35,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            pointStyle: "circle",
+            pointBorderColor: LINE_COLORS.projected,
+            pointBackgroundColor: "rgba(255, 255, 255, 0.9)",
+          },
+        ],
+      }),
+      [sortedData, t]
+    );
 
-        chart.update();
-      }
-    }, [sortedData, t]);
+    const options = useMemo(
+      () => ({
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              usePointStyle: true,
+              padding: 20,
+              color: LINE_COLORS.tick,
+              font: { family: "'Inter', sans-serif", size: 12 },
+            },
+          },
+          tooltip: {
+            backgroundColor: "rgba(17, 24, 39, 0.95)",
+            padding: 12,
+            cornerRadius: 12,
+            titleColor: "#fff",
+            bodyColor: "#cbd5e1",
+            borderColor: "rgba(255,255,255,0.1)",
+            borderWidth: 1,
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: LINE_COLORS.tick, font: { family: "'Inter', sans-serif" } },
+            border: { display: false },
+          },
+          y: {
+            grid: { color: LINE_COLORS.grid },
+            border: { display: false },
+            ticks: {
+              color: LINE_COLORS.tick,
+              font: { family: "'Inter', sans-serif" },
+              callback: (value) => formatLargeNumber(value),
+            },
+          },
+        },
+        interaction: { mode: "index", intersect: false },
+      }),
+      []
+    );
 
     return (
-      <motion.div
+      <section
         id="revenue-chart"
-        variants={itemVariants}
         role="region"
         aria-label={t("analytics.revenueTrend")}
-        className="overflow-hidden rounded-card border border-line bg-surface p-5 text-ink xl:col-span-2"
+        className="relative rounded-card border border-line bg-surface p-5 text-ink"
       >
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-title font-bold text-ink">
             {t("analytics.revenueTrend")}
           </h3>
-          <div className="flex flex-wrap items-center gap-2">
-            <ProjectSelect
-              value={trendProjectId}
-              onChange={(value) => setTrendProjectId(value)}
-              allLabel={t("common.all")}
-              ariaLabel={t("analytics.allProjects")}
-            />
-
-            <div className="flex h-9 items-center rounded-control border border-line bg-surface">
-              <button
-                type="button"
-                onClick={() => setSelectedYear((year) => year - 1)}
-                className="flex h-full items-center px-2 text-ink-3 transition-colors hover:text-ink"
-                title={t("analytics.previousYear")}
-              >
-                <svg
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 19l-7-7 7-7"
-                  />
-                </svg>
-              </button>
-
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={selectedYear}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18 }}
-                  className="min-w-[3rem] text-center text-label font-bold text-ink"
-                >
-                  {selectedYear}
-                </motion.span>
-              </AnimatePresence>
-
-              <button
-                type="button"
-                onClick={() => setSelectedYear((year) => year + 1)}
-                className="flex h-full items-center px-2 text-ink-3 transition-colors hover:text-ink"
-                title={t("analytics.nextYear")}
-              >
-                <svg
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
+          {rangeLabel && (
+            <span className="text-micro font-medium text-ink-3">
+              {rangeLabel}
+            </span>
+          )}
         </div>
+        <p className="mb-3 text-label text-ink-3">
+          {t("analytics.revenueTrendSubtitle")}
+        </p>
         <div
           className="relative h-[300px] text-ink-2"
           role="img"
           aria-label={t("analytics.revenueTrend")}
         >
-          <AnimatePresence>
-            {isFiltering && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="absolute inset-0 z-10 flex items-center justify-center rounded-control bg-surface/60 backdrop-blur-sm"
-              >
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
-              </motion.div>
-            )}
-          </AnimatePresence>
-          <Line ref={chartRef} data={initialData} options={chartOptions} />
+          {isLoading && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center rounded-control bg-surface/60">
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+            </div>
+          )}
+          <Line data={chartData} options={options} />
         </div>
         <ChartDataTable
           caption={t("analytics.revenueTrend")}
@@ -187,11 +144,11 @@ const RevenueTrendChart = memo(
           ]}
           rows={sortedData.map((point) => [
             localizeMonth(point.label, t),
-            point.real ?? "—",
-            point.projected ?? "—",
+            formatLargeNumber(point.real),
+            formatLargeNumber(point.projected),
           ])}
         />
-      </motion.div>
+      </section>
     );
   }
 );
@@ -200,13 +157,9 @@ RevenueTrendChart.displayName = "RevenueTrendChart";
 
 RevenueTrendChart.propTypes = {
   trendData: PropTypes.array,
-  trendProjectId: PropTypes.string.isRequired,
-  setTrendProjectId: PropTypes.func.isRequired,
-  selectedYear: PropTypes.number.isRequired,
-  setSelectedYear: PropTypes.func.isRequired,
-  isFiltering: PropTypes.bool.isRequired,
+  rangeLabel: PropTypes.string,
+  isLoading: PropTypes.bool,
   t: PropTypes.func.isRequired,
-  chartOptions: PropTypes.object.isRequired,
 };
 
 export default RevenueTrendChart;

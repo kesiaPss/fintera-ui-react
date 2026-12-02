@@ -1,7 +1,7 @@
 import { memo } from "react";
 import PropTypes from "prop-types";
 
-const StatsGrid = memo(({ stats, t, compareMonth }) => {
+const StatsGrid = memo(({ stats, t, compareLabel }) => {
   return (
     <section
       id="analytics-stats"
@@ -26,9 +26,7 @@ const StatsGrid = memo(({ stats, t, compareMonth }) => {
                   {stat.change}
                 </span>{" "}
                 <span className="font-medium text-ink-3">
-                  {compareMonth
-                    ? t("analytics.vsMonth", { month: compareMonth })
-                    : t("analytics.comparedToLastMonth")}
+                  {stat.compareLabel || compareLabel}
                 </span>
               </p>
             ) : stat.caption ? (
@@ -56,12 +54,12 @@ StatsGrid.propTypes = {
       value: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
         .isRequired,
       change: PropTypes.string,
+      compareLabel: PropTypes.string,
       caption: PropTypes.string,
-      color: PropTypes.string,
     })
   ).isRequired,
   t: PropTypes.func.isRequired,
-  compareMonth: PropTypes.string,
+  compareLabel: PropTypes.string,
 };
 
 export default StatsGrid;
