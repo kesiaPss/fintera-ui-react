@@ -355,12 +355,23 @@ function ReserveWizard({
 
   const validateStep = (index) => {
     if (index === 0) {
+      const fields = validateClientFields();
+      // Without an assignable seller the API rejects the reservation, so the
+      // step cannot advance. A seller-list failure is transient: the API is
+      // the source of truth and the submit error explains a rejection.
+      if (
+        !isSeller &&
+        !sellersLoading &&
+        !sellersError &&
+        sellers.length === 0
+      ) {
+        fields.seller = t("sellerAssignments.noSellers");
+      }
       // Cross-check with the shared rule as a safety net
       const shared = validateClient(
         { selectedUser, fullName, phone, identity },
         t
       );
-      const fields = validateClientFields();
       if (shared && !Object.keys(fields).length) {
         fields.search = shared;
       }
@@ -732,6 +743,14 @@ function ReserveWizard({
                       selectedSellerId={selectedSeller?.id ?? null}
                       onModeChange={handleSellerModeChange}
                     />
+                    {errors.seller && (
+                      <p
+                        role="alert"
+                        className="mt-2 text-micro font-medium text-danger"
+                      >
+                        {errors.seller}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

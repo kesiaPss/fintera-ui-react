@@ -98,6 +98,26 @@ describe("apiClient auth handling", () => {
     expect(result).toBe(raw);
   });
 
+  it("exposes the API error code on rejected responses", async () => {
+    fetch.mockResolvedValue(
+      jsonResponse(503, { error: "No hay vendedores activos", code: "NO_ACTIVE_SELLERS" })
+    );
+
+    await expect(request("/api/v1/projects/1/lots/2/contracts")).rejects.toMatchObject({
+      status: 503,
+      code: "NO_ACTIVE_SELLERS",
+    });
+  });
+
+  it("defaults the error code to null when the body has none", async () => {
+    fetch.mockResolvedValue(jsonResponse(400, { error: "Bad request" }));
+
+    await expect(request("/api/v1/projects")).rejects.toMatchObject({
+      status: 400,
+      code: null,
+    });
+  });
+
   it("still broadcasts 401 in raw-response mode", async () => {
     const listener = vi.fn();
     window.addEventListener("auth:unauthorized", listener);

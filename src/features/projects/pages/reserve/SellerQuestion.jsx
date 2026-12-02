@@ -6,19 +6,20 @@ import { sellerName, sellerZone } from "../../../seller/utils/assignment";
 
 const SUGGESTED_LIMIT = 3;
 
-function SellerOption({ checked, title, meta, onSelect, name }) {
+function SellerOption({ checked, title, meta, onSelect, name, disabled = false }) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={checked}
+      aria-disabled={disabled || undefined}
       name={name}
-      onClick={onSelect}
+      onClick={disabled ? undefined : onSelect}
       className={`flex w-full items-center gap-3 rounded-control border px-3 py-2.5 text-left transition-colors ${
         checked
           ? "border-brand bg-brand-soft"
           : "border-line bg-surface hover:bg-surface-2"
-      }`}
+      } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
     >
       <span
         aria-hidden="true"
@@ -48,6 +49,7 @@ SellerOption.propTypes = {
   meta: PropTypes.node,
   onSelect: PropTypes.func,
   name: PropTypes.string,
+  disabled: PropTypes.bool,
 };
 
 function SellerQuestion({
@@ -84,6 +86,9 @@ function SellerQuestion({
 
   const chooseSeller = (seller) => onModeChange?.("manual", seller);
   const chooseAutomatic = () => onModeChange?.("automatic", null);
+  // Without an assignable seller the API rejects automatic assignment, so the
+  // option is disabled until the list reports an error (transient) or sellers.
+  const automaticDisabled = !loading && !error && sellers.length === 0;
 
   return (
     <section aria-labelledby={`${groupId}-title`} className={className}>
@@ -153,24 +158,32 @@ function SellerQuestion({
           )}
 
           {sellers.length === 0 && (
-            <p className="text-micro font-medium text-ink-3">
+            <p
+              role="status"
+              className={`text-micro font-medium ${
+                automaticDisabled ? "text-warning" : "text-ink-3"
+              }`}
+            >
               {t("sellerAssignments.noSellers")}
             </p>
           )}
 
           <SellerOption
             name={groupId}
-            checked={mode === "automatic"}
+            checked={mode === "automatic" && !automaticDisabled}
             title={t("sellerAssignments.noOneTitle")}
             meta={t("sellerAssignments.noOneMeta")}
             onSelect={chooseAutomatic}
+            disabled={automaticDisabled}
           />
         </div>
       )}
 
-      <p className="mt-3 text-micro font-medium text-ink-3">
-        {t("sellerAssignments.questionHint")}
-      </p>
+      {!automaticDisabled && (
+        <p className="mt-3 text-micro font-medium text-ink-3">
+          {t("sellerAssignments.questionHint")}
+        </p>
+      )}
     </section>
   );
 }

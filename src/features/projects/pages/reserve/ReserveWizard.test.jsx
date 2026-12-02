@@ -97,6 +97,25 @@ afterEach(() => {
 });
 
 describe("ReserveWizard seller question", () => {
+  it("blocks advancing when the seller list is empty", async () => {
+    sellerApi.listSellers.mockResolvedValue({ sellers: [] });
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<ReserveWizard lot={lot} currency="HNL" onSubmit={onSubmit} />);
+
+    await screen.findByText(
+      "No active sellers are available, so the reservation cannot be created yet."
+    );
+    fillClient();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+
+    // The automatic option is disabled and the step stays on the client form.
+    expect(
+      screen.getByRole("radio", { name: /No one assisted me/ })
+    ).toHaveAttribute("aria-disabled", "true");
+    expect(screen.queryByText("Financing plan")).toBeNull();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("advances without a seller and submits an automatic assignment", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<ReserveWizard lot={lot} currency="HNL" onSubmit={onSubmit} />);

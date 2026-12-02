@@ -84,21 +84,51 @@ describe("SellerQuestion", () => {
     expect(onModeChange).toHaveBeenCalledWith("automatic", null);
   });
 
-  it("keeps the hint and the automatic option when there are no sellers", () => {
+  it("disables automatic assignment when there are no sellers", () => {
+    const onModeChange = vi.fn();
     render(
       <SellerQuestion
         sellers={[]}
         mode="automatic"
-        onModeChange={vi.fn()}
+        onModeChange={onModeChange}
       />
     );
 
-    expect(screen.getByText("No sellers are available right now.")).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: /No one assisted me/ })).toBeChecked();
+    const automatic = screen.getByRole("radio", { name: /No one assisted me/ });
     expect(
       screen.getByText(
-        "If you don't choose a seller, we'll automatically assign an available one. You can change it later."
+        "No active sellers are available, so the reservation cannot be created yet."
       )
     ).toBeInTheDocument();
+    expect(automatic).toHaveAttribute("aria-disabled", "true");
+    expect(automatic).not.toBeChecked();
+    expect(
+      screen.queryByText(
+        "If you don't choose a seller, we'll automatically assign an available one. You can change it later."
+      )
+    ).toBeNull();
+
+    fireEvent.click(automatic);
+    expect(onModeChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps the automatic mode when the seller list fails to load", () => {
+    const onModeChange = vi.fn();
+    render(
+      <SellerQuestion
+        sellers={[]}
+        error="We couldn't load the sellers."
+        mode="automatic"
+        onModeChange={onModeChange}
+      />
+    );
+
+    // On a load failure the options are not rendered: the parent keeps its
+    // automatic mode and the API is the source of truth at submission time.
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "We couldn't load the sellers."
+    );
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(onModeChange).not.toHaveBeenCalled();
   });
 });
