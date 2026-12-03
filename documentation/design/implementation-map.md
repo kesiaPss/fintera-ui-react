@@ -467,9 +467,10 @@ previous numbering.
 - `GrowthByProject` never grows with the number of projects: it lists the four
   with the highest growth, adds an aggregated `Otros N proyectos` row (weighted
   average, muted bar) and a `Ver todos →` link in the header that opens the full
-  ranking (`/analytics/growth`). Projects without previous-year data are folded
-  into `Otros`, so the card keeps the same shape even when fewer than four are
-  comparable. The scale stays comparable because every row — including the
+  ranking (`/analytics/growth`). Projects without previous-year data fill any
+  remaining slots (largest first) and the rest are folded into `Otros`, so the
+  card always lists four names plus the aggregate once it has more than four
+  projects. The scale stays comparable because every row — including the
   aggregate — uses the same `%` axis; no inner scroll.
 - Remove the stuck `Cargando…` and the duplicated section headings.
 - Landing and product analytics are handled by **PostHog**. Do not build

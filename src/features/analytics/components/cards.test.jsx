@@ -176,21 +176,21 @@ describe("GrowthByProject", () => {
     expect(screen.getByText("+4.0%")).toBeInTheDocument();
   });
 
-  it("collapses the remainder when fewer than four projects are comparable", () => {
+  it("fills the fourth slot when only three projects are comparable", () => {
     render(
       <GrowthByProject
         performance={[
           { project_id: 1, project_name: "A", growth_percentage: 40, has_previous_period: true, current_amount: 400, previous_amount: 286 },
           { project_id: 2, project_name: "B", growth_percentage: 30, has_previous_period: true, current_amount: 300, previous_amount: 231 },
           { project_id: 3, project_name: "C", growth_percentage: 20, has_previous_period: true, current_amount: 200, previous_amount: 167 },
-          { project_id: 4, project_name: "D", growth_percentage: 0, has_previous_period: false },
-          { project_id: 5, project_name: "E", growth_percentage: 0, has_previous_period: false },
+          { project_id: 4, project_name: "D", growth_percentage: 0, has_previous_period: false, current_amount: 900 },
+          { project_id: 5, project_name: "E", growth_percentage: 0, has_previous_period: false, current_amount: 800 },
         ]}
         t={t}
       />
     );
     expect(screen.getByText("A")).toBeInTheDocument();
-    expect(screen.queryByText("D")).not.toBeInTheDocument();
+    expect(screen.getByText("D")).toBeInTheDocument();
     expect(screen.queryByText("E")).not.toBeInTheDocument();
     expect(
       screen.getByText("analytics.othersProjects")
