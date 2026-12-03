@@ -80,7 +80,8 @@ behavior change.
 `EN EL PERIODO`: KPIs → `Ingresos cobrados` trend (full width) → `Ventas por
 vendedor` (full width) → `Composición de los ingresos` + `Crecimiento por
 proyecto` → closing insight. `HOY`: `Disponibilidad por proyecto` + `Mora
-acumulada` side by side (mora wide). Snapshots (`distribution`,
+acumulada` side by side at equal widths, aligned with the income/growth row.
+Snapshots (`distribution`,
 `payments/stats`) are fetched once, ignore the range, follow only the project
 filter, and carry the `Hoy · <fecha>` marker.
 

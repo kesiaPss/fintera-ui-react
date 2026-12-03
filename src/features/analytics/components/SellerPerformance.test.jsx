@@ -15,11 +15,14 @@ vi.mock("react-router-dom", async (importOriginal) => {
 });
 
 vi.mock("react-chartjs-2", () => ({
-  Bar: ({ data }) => (
+  Bar: ({ data, options }) => (
     <div
       data-testid="chart"
       data-bar-order={data.datasets[0]?.order}
       data-line-order={data.datasets[1]?.order}
+      data-tooltip-title={options?.plugins?.tooltip?.callbacks?.title?.([
+        { dataIndex: 0, label: data.labels[0] },
+      ])}
     >
       {data.labels.join("|")}
     </div>
@@ -77,6 +80,31 @@ describe("SellerPerformance", () => {
     expect(screen.getByTestId("chart").textContent).not.toContain("Seller 11");
     expect(screen.getByTestId("chart").textContent).not.toContain("Seller 12");
     expect(screen.getByTestId("chart").textContent).toContain("Seller 10");
+  });
+
+  it("shortens long seller names on the axis while keeping the full name in the tooltip", () => {
+    renderCard([
+      {
+        seller_id: 1,
+        seller_name: "Cristofer Hernandez Lopez",
+        total_sales: 3000,
+        active_contracts: 3,
+      },
+      {
+        seller_id: 2,
+        seller_name: "Ana Perez",
+        total_sales: 2000,
+        active_contracts: 2,
+      },
+    ]);
+
+    const chart = screen.getByTestId("chart");
+    expect(chart.textContent).toContain("Cristofer Hernandez");
+    expect(chart.textContent).not.toContain("Lopez");
+    expect(chart).toHaveAttribute(
+      "data-tooltip-title",
+      "Cristofer Hernandez Lopez"
+    );
   });
 
   it("exposes a card-local month filter and a link to the full ranking", () => {

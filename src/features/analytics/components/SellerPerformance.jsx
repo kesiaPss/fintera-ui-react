@@ -4,6 +4,7 @@ import { Bar } from "react-chartjs-2";
 import PropTypes from "prop-types";
 import { formatLargeNumber } from "@/shared/utils/formatters";
 import ChartDataTable from "./ChartDataTable";
+import { shortSellerName } from "./sellerDisplayName";
 
 const TOP_SELLERS = 10;
 
@@ -179,7 +180,11 @@ const SellerPerformance = memo(
         0
       );
       return {
-        labels: columns.map((seller) => seller.seller_name),
+        labels: columns.map((seller) =>
+          seller.isOthers
+            ? seller.seller_name
+            : shortSellerName(seller.seller_name)
+        ),
         datasets: [
           {
             type: "bar",
@@ -224,6 +229,29 @@ const SellerPerformance = memo(
         ],
       };
     }, [columns, t]);
+
+    const chartOptions = useMemo(() => {
+      const base = sellerChartOptions || {};
+      return {
+        ...base,
+        plugins: {
+          ...base.plugins,
+          tooltip: {
+            ...base.plugins?.tooltip,
+            callbacks: {
+              ...base.plugins?.tooltip?.callbacks,
+              title: (items) => {
+                const item = items?.[0];
+                if (!item) return "";
+                return (
+                  columns[item.dataIndex]?.seller_name ?? item.label ?? ""
+                );
+              },
+            },
+          },
+        },
+      };
+    }, [sellerChartOptions, columns]);
 
     const topSellers = useMemo(
       () =>
@@ -296,7 +324,7 @@ const SellerPerformance = memo(
               <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
             </div>
           ) : (
-            <Bar data={chartData} options={sellerChartOptions} />
+            <Bar data={chartData} options={chartOptions} />
           )}
         </div>
 
