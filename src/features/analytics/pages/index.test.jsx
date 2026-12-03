@@ -32,9 +32,12 @@ vi.mock("../api", () => ({
   },
 }));
 
-vi.mock("../../payments/api", () => ({
-  paymentsApi: { getStats: vi.fn() },
-}));
+vi.mock("../../payments/api", () => {
+  const getStats = vi.fn();
+  return {
+    paymentsApi: { getStats, getStatsCached: (...args) => getStats(...args) },
+  };
+});
 
 vi.mock("@/features/projects/api", () => ({
   projectsApi: { list: vi.fn(), get: vi.fn() },

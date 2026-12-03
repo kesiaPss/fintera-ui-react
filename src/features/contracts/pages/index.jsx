@@ -14,6 +14,7 @@ import { useToast } from "../../../contexts/ToastContext";
 import useDebounce from "@/hooks/useDebounce";
 import { confirmDialog } from "@/shared/ui/ConfirmProvider";
 import { contractsApi } from "../api";
+import { fetchQuery } from "@/shared/api/queryCache";
 import { sellerApi } from "@/features/seller/api";
 import {
   normalizeSellerList,
@@ -233,35 +234,51 @@ function Contract() {
     setRefreshTrigger((prev) => prev + 1);
   }, []);
 
-  const fetchContracts = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const params = {
-        ...filters,
-        page,
-        per_page: PER_PAGE,
-        sort: `${sort.field}-${sort.direction}`,
+  const fetchContracts = useCallback(
+    async ({ force = false } = {}) => {
+      setLoading(true);
+      setError(null);
+      const apply = (data) => {
+        setContracts(data.contracts || []);
+        const pagination = data.pagination || {};
+        setTotalPages(
+          Math.max(
+            1,
+            parseInt(pagination.total_pages || pagination.pages || 1, 10)
+          )
+        );
+        setTotal(parseInt(pagination.total ?? pagination.count ?? 0, 10));
       };
-      const data = await contractsApi.list(params);
-      setContracts(data.contracts || []);
-      const pagination = data.pagination || {};
-      setTotalPages(
-        Math.max(
-          1,
-          parseInt(pagination.total_pages || pagination.pages || 1, 10)
-        )
-      );
-      setTotal(parseInt(pagination.total ?? pagination.count ?? 0, 10));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters, page, sort]);
+      try {
+        const params = {
+          ...filters,
+          page,
+          per_page: PER_PAGE,
+          sort: `${sort.field}-${sort.direction}`,
+        };
+        await fetchQuery(
+          `GET /api/v1/contracts?${new URLSearchParams(params)}`,
+          () => contractsApi.list(params),
+          {
+            ttl: 30_000,
+            staleWhileRevalidate: true,
+            onRefreshed: apply,
+            force,
+          }
+        ).then(apply);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [filters, page, sort]
+  );
 
   useEffect(() => {
-    fetchContracts();
+    // A manual refresh (or a completed action) must bypass the cache; plain
+    // navigation back to the page may still reuse a fresh entry.
+    fetchContracts({ force: refreshTrigger > 0 });
   }, [fetchContracts, refreshTrigger]);
 
   const handleSearchSubmit = useCallback((event) => {

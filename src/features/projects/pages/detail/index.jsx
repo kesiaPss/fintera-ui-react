@@ -141,7 +141,7 @@ function ProjectDetail() {
   const loadInstructions = useCallback(async () => {
     setInstructionsLoading(true);
     try {
-      const data = await projectsApi.listPaymentInstructions(id);
+      const data = await projectsApi.listPaymentInstructionsCached(id);
       setInstructions(data.payment_instructions || data.data || []);
     } catch {
       setInstructions([]);

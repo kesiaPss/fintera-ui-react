@@ -1,4 +1,6 @@
 import { API_URL } from "@config";
+import { purgeApiCache } from "./apiCache";
+import { invalidatePrefix } from "@/shared/api/queryCache";
 
 const HEADERS_DEFAULT = {
     "Content-Type": "application/json",
@@ -11,12 +13,25 @@ export const setAuthToken = (token) => {
 };
 
 /**
+ * First path segments of an endpoint, e.g. "/api/v1/projects/7/lots" ->
+ * "/api/v1/projects". Used to invalidate in-memory reads for the mutated
+ * resource when no explicit prefixes are given.
+ */
+export const deriveResourcePrefix = (endpoint) => {
+    const path = String(endpoint).split("?")[0].split("#")[0];
+    const segments = path.split("/").filter(Boolean);
+    return `/${segments.slice(0, 3).join("/")}`;
+};
+
+/**
  * Generic API client wrapper
  * @param {string} endpoint - Relative API endpoint (e.g., '/api/v1/projects')
- * @param {object} options - Fetch options (method, body, etc.)
+ * @param {object} options - Fetch options (method, body, etc.) plus an
+ *   optional `invalidate: string[]` of query-cache path prefixes for writes
+ *   that touch resources other than the endpoint's own.
  * @returns {Promise<any>} - Parsed JSON response
  */
-export async function request(endpoint, { body, ...customConfig } = {}) {
+export async function request(endpoint, { body, invalidate, ...customConfig } = {}) {
     if (customConfig.params) {
         const query = new URLSearchParams(
             Object.entries(customConfig.params).filter(
@@ -81,6 +96,17 @@ export async function request(endpoint, { body, ...customConfig } = {}) {
             window.dispatchEvent(new CustomEvent("auth:unauthorized"));
         }
         return Promise.reject({ message: "Unauthorized", status: 401 });
+    }
+
+    // A successful write makes cached reads stale. Clear the in-memory query
+    // cache for the affected resource(s) and purge the service worker's
+    // NetworkFirst API cache so neither layer can serve pre-mutation data.
+    if (response.ok && config.method !== "GET") {
+        purgeApiCache();
+        const prefixes = invalidate ?? [deriveResourcePrefix(endpoint)];
+        for (const prefix of prefixes) {
+            invalidatePrefix(prefix);
+        }
     }
 
     if (customConfig.responseType === 'response') {

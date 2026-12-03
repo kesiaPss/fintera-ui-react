@@ -50,7 +50,10 @@ describe("seller assignment endpoints", () => {
     expect(apiClient.get).toHaveBeenCalledWith("/api/v1/assignments/pending");
     expect(apiClient.post).toHaveBeenCalledWith(
       "/api/v1/assignments/4/accept",
-      {}
+      {},
+      {
+        invalidate: ["/api/v1/assignments", "/api/v1/notifications"],
+      }
     );
   });
 

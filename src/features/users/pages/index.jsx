@@ -175,8 +175,8 @@ function Users() {
 
   useEffect(() => {
     let active = true;
-    const statsRequest = usersApi.getStats
-      ? usersApi.getStats()
+    const statsRequest = usersApi.getStatsCached
+      ? usersApi.getStatsCached()
       : Promise.reject(new Error("stats unavailable"));
     statsRequest
       .then((data) => {

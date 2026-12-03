@@ -13,16 +13,20 @@ import { sellerApi } from "@/features/seller/api";
 expect.extend(matchers);
 afterEach(cleanup);
 
-vi.mock("@/features/seller/api", () => ({
-  sellerApi: {
-    getCommissionRules: vi.fn(),
-    listCommissionExceptions: vi.fn(),
-    listSellers: vi.fn(),
-    updateCommissionRules: vi.fn(),
-    upsertCommissionException: vi.fn(),
-    deleteCommissionException: vi.fn(),
-  },
-}));
+vi.mock("@/features/seller/api", () => {
+  const getCommissionRules = vi.fn();
+  return {
+    sellerApi: {
+      getCommissionRules,
+      getCommissionRulesCached: (...args) => getCommissionRules(...args),
+      listCommissionExceptions: vi.fn(),
+      listSellers: vi.fn(),
+      updateCommissionRules: vi.fn(),
+      upsertCommissionException: vi.fn(),
+      deleteCommissionException: vi.fn(),
+    },
+  };
+});
 
 vi.mock("@/contexts/LocaleContext", () => {
   const t = (key) => key;

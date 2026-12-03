@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/apiClient";
+import { fetchQuery } from "@/shared/api/queryCache";
 
 const API = "/api/v1";
 
@@ -46,7 +47,10 @@ export const sellerApi = {
     apiClient.get(`${API}/sellers`, { params: { search } }),
   listPendingAssignments: () => apiClient.get(`${API}/assignments/pending`),
   acceptAssignment: (id) =>
-    apiClient.post(`${API}/assignments/${id}/accept`, {}),
+    apiClient.post(`${API}/assignments/${id}/accept`, {}, {
+      // Accepting also resolves the bell's pending list and notifications.
+      invalidate: [`${API}/assignments`, `${API}/notifications`],
+    }),
 
   overrideScore: (userId, { score, reason } = {}) =>
     apiClient.patch(`${API}/users/${userId}/score`, { score, reason }),
@@ -110,6 +114,12 @@ export const sellerApi = {
     apiClient.post(`${API}/historical_sales/${id}/reject`, {}),
 
   getCommissionRules: () => apiClient.get(`${API}/commissions/rules`),
+  // Rules/exception writes derive the /api/v1/commissions prefix, so any
+  // commission mutation clears this cache; the TTL covers backend edits.
+  getCommissionRulesCached: () =>
+    fetchQuery("GET /api/v1/commissions/rules", sellerApi.getCommissionRules, {
+      ttl: 5 * 60_000,
+    }),
   updateCommissionRules: (payload) =>
     apiClient.put(`${API}/commissions/rules`, payload),
   listCommissionExceptions: () =>

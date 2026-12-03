@@ -73,7 +73,7 @@ function CommissionRulesSheet({ open = false, sellers = [], onClose, onSaved }) 
     setError(null);
 
     const requests = [
-      sellerApi.getCommissionRules(),
+      sellerApi.getCommissionRulesCached(),
       sellerApi.listCommissionExceptions(),
       sellerApi.listSellers({}),
     ];

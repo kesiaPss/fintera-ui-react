@@ -5,6 +5,7 @@ import en from "../../locales/en.json";
 import NotificationsBell from "./NotificationsBell";
 import { notificationsApi } from "@/shared/api/notifications";
 import { sellerApi } from "@/features/seller/api";
+import { clearQueryCache } from "@/shared/api/queryCache";
 
 expect.extend(matchers);
 
@@ -265,5 +266,29 @@ describe("NotificationsBell pagination", () => {
         status: "unread",
       })
     );
+  });
+});
+
+describe("NotificationsBell query cache", () => {
+  it("reuses the cached list when remounted within the TTL", async () => {
+    const first = render(<NotificationsBell />);
+    await waitFor(() => expect(notificationsApi.list).toHaveBeenCalledTimes(1));
+    first.unmount();
+
+    render(<NotificationsBell />);
+    await waitFor(() => expect(notificationsApi.list).toHaveBeenCalledTimes(1));
+  });
+
+  it("refetches once the cache is invalidated by a write", async () => {
+    render(<NotificationsBell />);
+    await waitFor(() => expect(notificationsApi.list).toHaveBeenCalledTimes(1));
+    cleanup();
+
+    // In production, the mark-as-read POST invalidates /api/v1/notifications
+    // inside apiClient; mocked api modules bypass that layer, so emulate it.
+    clearQueryCache();
+
+    render(<NotificationsBell />);
+    await waitFor(() => expect(notificationsApi.list).toHaveBeenCalledTimes(2));
   });
 });

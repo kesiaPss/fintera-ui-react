@@ -21,17 +21,21 @@ const t = (key, params = {}) => {
 
 const { showToast } = vi.hoisted(() => ({ showToast: vi.fn() }));
 
-vi.mock("../../../api", () => ({
-  sellerApi: {
-    getCommissionRules: vi.fn(),
-    getHistoricalSale: vi.fn(),
-    createHistoricalSale: vi.fn(),
-    updateHistoricalSale: vi.fn(),
-    uploadHistoricalEvidence: vi.fn(),
-    fetchHistoricalEvidence: vi.fn(),
-    downloadHistoricalEvidence: vi.fn(),
-  },
-}));
+vi.mock("../../../api", () => {
+  const getCommissionRules = vi.fn();
+  return {
+    sellerApi: {
+      getCommissionRules,
+      getCommissionRulesCached: (...args) => getCommissionRules(...args),
+      getHistoricalSale: vi.fn(),
+      createHistoricalSale: vi.fn(),
+      updateHistoricalSale: vi.fn(),
+      uploadHistoricalEvidence: vi.fn(),
+      fetchHistoricalEvidence: vi.fn(),
+      downloadHistoricalEvidence: vi.fn(),
+    },
+  };
+});
 
 vi.mock("@/contexts/LocaleContext", () => ({
   useLocale: () => ({ t, locale: "en" }),

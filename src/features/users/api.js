@@ -1,7 +1,14 @@
 import { apiClient } from "../../lib/apiClient";
+import { fetchQuery } from "../../shared/api/queryCache";
 
 export const usersApi = {
     getStats: () => apiClient.get("/api/v1/users/stats"),
+    // Stats change only through user mutations, which invalidate the
+    // /api/v1/users prefix; the TTL just bounds other writers.
+    getStatsCached: () =>
+        fetchQuery("GET /api/v1/users/stats", usersApi.getStats, {
+            ttl: 60_000,
+        }),
     list: (params) => {
         const query = new URLSearchParams(params).toString();
         return apiClient.get(`/api/v1/users?${query}`);

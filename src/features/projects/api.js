@@ -1,4 +1,5 @@
 import { apiClient } from "../../lib/apiClient";
+import { fetchQuery } from "../../shared/api/queryCache";
 
 export const projectsApi = {
     list: (params) => {
@@ -20,7 +21,10 @@ export const projectsApi = {
     },
     getLot: (projectId, lotId) => apiClient.get(`/api/v1/projects/${projectId}/lots/${lotId}`),
     updateLot: (projectId, lotId, data) => apiClient.put(`/api/v1/projects/${projectId}/lots/${lotId}`, data),
-    createContract: (projectId, lotId, data) => apiClient.post(`/api/v1/projects/${projectId}/lots/${lotId}/contracts`, data),
+    createContract: (projectId, lotId, data) => apiClient.post(`/api/v1/projects/${projectId}/lots/${lotId}/contracts`, data, {
+        // A new contract also changes the contracts list and its stats.
+        invalidate: ["/api/v1/projects", "/api/v1/contracts"],
+    }),
 
     // Project media
     listDrawings: (projectId) => apiClient.get(`/api/v1/projects/${projectId}/drawings`),
@@ -40,6 +44,14 @@ export const projectsApi = {
 
     // Project payment instructions (bank accounts)
     listPaymentInstructions: (projectId) => apiClient.get(`/api/v1/projects/${projectId}/payment-instructions`),
+    // Instruction writes derive the /api/v1/projects prefix, so cached lists
+    // invalidate on any project mutation.
+    listPaymentInstructionsCached: (projectId) =>
+        fetchQuery(
+            `GET /api/v1/projects/${projectId}/payment-instructions`,
+            () => projectsApi.listPaymentInstructions(projectId),
+            { ttl: 5 * 60_000 }
+        ),
     createPaymentInstruction: (projectId, data) => apiClient.post(`/api/v1/projects/${projectId}/payment-instructions`, data),
     updatePaymentInstruction: (projectId, instructionId, data) => apiClient.patch(`/api/v1/projects/${projectId}/payment-instructions/${instructionId}`, data),
     deletePaymentInstruction: (projectId, instructionId) => apiClient.delete(`/api/v1/projects/${projectId}/payment-instructions/${instructionId}`),

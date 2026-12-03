@@ -86,9 +86,9 @@ function HistoricalClientPage() {
     let active = true;
 
     const loadRate = async () => {
-      if (typeof sellerApi.getCommissionRules !== "function") return;
+      if (typeof sellerApi.getCommissionRulesCached !== "function") return;
       try {
-        const response = await sellerApi.getCommissionRules();
+        const response = await sellerApi.getCommissionRulesCached();
         const data = response?.rules ?? response?.commission_rules ?? response;
         const next = Number(
           data?.seller_rate ??

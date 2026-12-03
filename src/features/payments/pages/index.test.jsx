@@ -8,16 +8,20 @@ import { paymentsApi } from "../api";
 
 expect.extend(matchers);
 
-vi.mock("../api", () => ({
-  paymentsApi: {
-    list: vi.fn(),
-    getStats: vi.fn(),
-    approve: vi.fn(),
-    reject: vi.fn(),
-    downloadReceipt: vi.fn(),
-    uploadReceipt: vi.fn(),
-  },
-}));
+vi.mock("../api", () => {
+  const getStats = vi.fn();
+  return {
+    paymentsApi: {
+      list: vi.fn(),
+      getStats,
+      getStatsCached: (...args) => getStats(...args),
+      approve: vi.fn(),
+      reject: vi.fn(),
+      downloadReceipt: vi.fn(),
+      uploadReceipt: vi.fn(),
+    },
+  };
+});
 
 vi.mock("@/contexts/LocaleContext", () => ({
   useLocale: () => ({ t: (key) => key, locale: "en" }),
