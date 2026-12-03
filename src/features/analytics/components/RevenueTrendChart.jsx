@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 import { Line } from "react-chartjs-2";
 import PropTypes from "prop-types";
+import { Skeleton } from "@/shared/ui";
 import { formatLargeNumber } from "@/shared/utils/formatters";
 import ChartDataTable from "./ChartDataTable";
 import { localizeMonth, monthOrder } from "./monthLabels";
@@ -108,7 +109,7 @@ const RevenueTrendChart = memo(
         id="revenue-chart"
         role="region"
         aria-label={t("analytics.revenueTrend")}
-        className="relative rounded-card border border-line bg-surface p-5 text-ink"
+        className="card-hover relative rounded-card border border-line bg-surface p-5 text-ink hover:border-line-strong"
       >
         <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-title font-bold text-ink">
@@ -128,12 +129,13 @@ const RevenueTrendChart = memo(
           role="img"
           aria-label={t("analytics.revenueTrend")}
         >
-          {isLoading && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center rounded-control bg-surface/60">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+          {isLoading ? (
+            <div className="flex h-full items-center justify-center px-6">
+              <Skeleton rows={6} className="w-full" />
             </div>
+          ) : (
+            <Line data={chartData} options={options} />
           )}
-          <Line data={chartData} options={options} />
         </div>
         <ChartDataTable
           caption={t("analytics.revenueTrend")}

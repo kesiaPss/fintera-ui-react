@@ -35,6 +35,7 @@ vi.mock("@/shared/ui", () => ({
       {action}
     </div>
   ),
+  Skeleton: ({ rows }) => <div data-testid="skeleton" data-rows={rows} />,
 }));
 
 vi.mock("./ChartDataTable", () => ({
@@ -80,6 +81,21 @@ describe("IncomeMixCard", () => {
     expect(
       screen.getByText(/analytics.mixInsight/)
     ).toBeInTheDocument();
+  });
+
+  it("shows a skeleton while loading instead of the unavailable message", () => {
+    render(
+      <IncomeMixCard
+        incomeMix={null}
+        isLoading
+        t={t}
+        formatCurrency={formatCurrency}
+      />
+    );
+    expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+    expect(
+      screen.queryByText("analytics.incomeMixUnavailable")
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -152,6 +168,16 @@ describe("MoraCard", () => {
       screen.queryByText("analytics.moraBucket30")
     ).not.toBeInTheDocument();
   });
+
+  it("shows a skeleton while loading", () => {
+    render(
+      <MoraCard isLoading t={t} formatCurrency={formatCurrency} />
+    );
+    expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+    expect(
+      screen.queryByText("analytics.moraBucket30")
+    ).not.toBeInTheDocument();
+  });
 });
 
 describe("GrowthByProject", () => {
@@ -213,6 +239,14 @@ describe("GrowthByProject", () => {
     );
     expect(screen.getByText("analytics.noPrevious")).toBeInTheDocument();
   });
+
+  it("shows a skeleton while loading instead of the empty message", () => {
+    render(<GrowthByProject performance={[]} isLoading t={t} />);
+    expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+    expect(
+      screen.queryByText("analytics.growthNoProjects")
+    ).not.toBeInTheDocument();
+  });
 });
 
 describe("AvailabilityByProject", () => {
@@ -259,6 +293,12 @@ describe("AvailabilityByProject", () => {
     );
     expect(screen.getByText("18")).toBeInTheDocument();
     expect(screen.getByText("7")).toBeInTheDocument();
+  });
+
+  it("shows a skeleton while loading", () => {
+    render(<AvailabilityByProject distribution={null} isLoading t={t} />);
+    expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+    expect(screen.queryByText("18")).not.toBeInTheDocument();
   });
 });
 

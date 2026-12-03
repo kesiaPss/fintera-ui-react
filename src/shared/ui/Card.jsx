@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 function Card({ title, action, className = "", bodyClassName = "", children }) {
   return (
     <section
-      className={`rounded-card border border-line bg-surface transition-[border-color,box-shadow] duration-200 ease-out hover:border-line-strong hover:shadow-[var(--shadow-card-hover)] ${className}`}
+      className={`card-hover rounded-card border border-line bg-surface hover:border-line-strong ${className}`}
     >
       {(title || action) && (
         <header className="flex items-center justify-between gap-3 px-5 pt-5">

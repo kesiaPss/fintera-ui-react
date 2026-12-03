@@ -1,12 +1,12 @@
 import { memo, useMemo } from "react";
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
-import { Card } from "@/shared/ui";
+import { Card, Skeleton } from "@/shared/ui";
 import ChartDataTable from "./ChartDataTable";
 
 const LISTED_PROJECTS = 4;
 
-const GrowthByProject = memo(({ performance, t }) => {
+const GrowthByProject = memo(({ performance, t, isLoading = false }) => {
   const rows = useMemo(() => {
     const list = (Array.isArray(performance) ? performance : []).map(
       (item) => ({
@@ -81,7 +81,9 @@ const GrowthByProject = memo(({ performance, t }) => {
         className="h-full"
         bodyClassName="flex flex-col gap-3 px-4 pb-4 pt-2"
       >
-        {rows.length === 0 ? (
+        {isLoading ? (
+          <Skeleton rows={4} />
+        ) : rows.length === 0 ? (
           <p className="text-body text-ink-3">
             {t("analytics.growthNoProjects")}
           </p>
@@ -159,6 +161,7 @@ GrowthByProject.displayName = "GrowthByProject";
 GrowthByProject.propTypes = {
   performance: PropTypes.array,
   t: PropTypes.func.isRequired,
+  isLoading: PropTypes.bool,
 };
 
 export default GrowthByProject;

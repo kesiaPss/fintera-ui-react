@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bar } from "react-chartjs-2";
 import PropTypes from "prop-types";
+import { Skeleton } from "@/shared/ui";
 import { formatLargeNumber } from "@/shared/utils/formatters";
 import ChartDataTable from "./ChartDataTable";
 import { shortSellerName } from "./sellerDisplayName";
@@ -268,7 +269,7 @@ const SellerPerformance = memo(
         id="seller-performance-section"
         role="region"
         aria-label={t("analytics.sellerPerformance")}
-        className="relative rounded-card border border-line bg-surface p-5"
+        className="card-hover relative rounded-card border border-line bg-surface p-5 hover:border-line-strong"
       >
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-start">
           <div>
@@ -320,8 +321,8 @@ const SellerPerformance = memo(
           aria-label={t("analytics.sellerPerformance")}
         >
           {isLoading ? (
-            <div className="flex h-full items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+            <div className="flex h-full items-center justify-center px-6">
+              <Skeleton rows={6} className="w-full" />
             </div>
           ) : (
             <Bar data={chartData} options={chartOptions} />
@@ -343,31 +344,40 @@ const SellerPerformance = memo(
         />
 
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {topSellers.map((seller, index) => (
-            <div
-              key={seller.seller_id}
-              className="flex items-center gap-3 rounded-control border border-line bg-surface-2 p-3"
-            >
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft text-label font-bold text-brand-strong">
-                {index + 1}
-              </div>
-              <div className="min-w-0">
-                <h4 className="truncate text-label font-semibold text-ink">
-                  {seller.seller_name}
-                </h4>
-                <div className="mt-0.5 flex items-center gap-1.5 text-micro font-semibold">
-                  <span className="text-brand-strong">
-                    {formatCurrency(seller.total_sales)}
-                  </span>
-                  <span className="h-1 w-1 rounded-full bg-line-strong" />
-                  <span className="text-info">
-                    {seller.active_contracts}{" "}
-                    {t("analytics.contractsApproved")}
-                  </span>
+          {isLoading
+            ? [0, 1, 2].map((index) => (
+                <div
+                  key={index}
+                  className="rounded-control border border-line bg-surface-2 p-3"
+                >
+                  <Skeleton rows={2} />
                 </div>
-              </div>
-            </div>
-          ))}
+              ))
+            : topSellers.map((seller, index) => (
+                <div
+                  key={seller.seller_id}
+                  className="flex items-center gap-3 rounded-control border border-line bg-surface-2 p-3"
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft text-label font-bold text-brand-strong">
+                    {index + 1}
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="truncate text-label font-semibold text-ink">
+                      {seller.seller_name}
+                    </h4>
+                    <div className="mt-0.5 flex items-center gap-1.5 text-micro font-semibold">
+                      <span className="text-brand-strong">
+                        {formatCurrency(seller.total_sales)}
+                      </span>
+                      <span className="h-1 w-1 rounded-full bg-line-strong" />
+                      <span className="text-info">
+                        {seller.active_contracts}{" "}
+                        {t("analytics.contractsApproved")}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
         </div>
       </section>
     );

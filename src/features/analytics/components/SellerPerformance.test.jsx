@@ -31,6 +31,7 @@ vi.mock("react-chartjs-2", () => ({
 vi.mock("./ChartDataTable", () => ({ default: () => null }));
 vi.mock("@/shared/ui", () => ({
   Select: ({ children, ...props }) => <select {...props}>{children}</select>,
+  Skeleton: ({ rows }) => <div data-testid="skeleton" data-rows={rows} />,
 }));
 
 const t = (key, params = {}) =>
@@ -48,7 +49,7 @@ const makeSellers = (count) =>
     active_contracts: count - i,
   }));
 
-const renderCard = (sellers, onMonthChange = () => {}) =>
+const renderCard = (sellers, onMonthChange = () => {}, isLoading = false) =>
   render(
     <SellerPerformance
       sellersPerformance={sellers}
@@ -56,6 +57,7 @@ const renderCard = (sellers, onMonthChange = () => {}) =>
       monthFilter="all"
       setMonthFilter={onMonthChange}
       rangeLabel="Ene–Nov 2026"
+      isLoading={isLoading}
       t={t}
       formatCurrency={(v) => `L ${v}`}
       monthOptions={[{ value: "0", label: "January" }]}
@@ -127,5 +129,11 @@ describe("SellerPerformance", () => {
     expect(Number(chart.getAttribute("data-bar-order"))).toBeGreaterThan(
       Number(chart.getAttribute("data-line-order"))
     );
+  });
+
+  it("shows skeletons while loading", () => {
+    renderCard(makeSellers(3), () => {}, true);
+    expect(screen.getAllByTestId("skeleton").length).toBeGreaterThan(0);
+    expect(screen.queryByTestId("chart")).not.toBeInTheDocument();
   });
 });

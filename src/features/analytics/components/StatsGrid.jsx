@@ -1,7 +1,8 @@
 import { memo } from "react";
 import PropTypes from "prop-types";
+import { Skeleton } from "@/shared/ui";
 
-const StatsGrid = memo(({ stats, t, compareLabel }) => {
+const StatsGrid = memo(({ stats, t, compareLabel, isLoading = false }) => {
   return (
     <section
       id="analytics-stats"
@@ -12,31 +13,39 @@ const StatsGrid = memo(({ stats, t, compareLabel }) => {
         return (
           <div
             key={stat.label}
-            className="rounded-xl border border-line bg-surface p-3.5"
+            className="card-hover rounded-xl border border-line bg-surface p-3.5 hover:border-line-strong"
           >
-            <p className="text-micro font-bold uppercase tracking-wide text-ink-3">
-              {stat.label}
-            </p>
-            <p className="mt-1.5 text-[22px] font-bold leading-tight tabular-nums text-ink">
-              {stat.value}
-            </p>
-            {stat.change ? (
-              <p className="mt-1 text-micro font-semibold">
-                <span className={isNegative ? "text-danger" : "text-brand"}>
-                  {stat.change}
-                </span>{" "}
-                <span className="font-medium text-ink-3">
-                  {stat.compareLabel || compareLabel}
-                </span>
-              </p>
-            ) : stat.caption ? (
-              <p className="mt-1 text-micro font-medium text-ink-3">
-                {stat.caption}
-              </p>
+            {isLoading ? (
+              <Skeleton rows={3} />
             ) : (
-              <p className="mt-1 text-micro font-medium text-ink-3">
-                {t("analytics.noPrevious")}
-              </p>
+              <>
+                <p className="text-micro font-bold uppercase tracking-wide text-ink-3">
+                  {stat.label}
+                </p>
+                <p className="mt-1.5 text-[22px] font-bold leading-tight tabular-nums text-ink">
+                  {stat.value}
+                </p>
+                {stat.change ? (
+                  <p className="mt-1 text-micro font-semibold">
+                    <span
+                      className={isNegative ? "text-danger" : "text-brand"}
+                    >
+                      {stat.change}
+                    </span>{" "}
+                    <span className="font-medium text-ink-3">
+                      {stat.compareLabel || compareLabel}
+                    </span>
+                  </p>
+                ) : stat.caption ? (
+                  <p className="mt-1 text-micro font-medium text-ink-3">
+                    {stat.caption}
+                  </p>
+                ) : (
+                  <p className="mt-1 text-micro font-medium text-ink-3">
+                    {t("analytics.noPrevious")}
+                  </p>
+                )}
+              </>
             )}
           </div>
         );
@@ -60,6 +69,7 @@ StatsGrid.propTypes = {
   ).isRequired,
   t: PropTypes.func.isRequired,
   compareLabel: PropTypes.string,
+  isLoading: PropTypes.bool,
 };
 
 export default StatsGrid;
