@@ -73,7 +73,7 @@ export default function PaymentInstructionsPage() {
     try {
       const [projectResponse, instructionsResponse] = await Promise.all([
         projectsApi.get(id),
-        projectsApi.listPaymentInstructions(id),
+        projectsApi.listPaymentInstructionsCached(id),
       ]);
       setProject(projectResponse?.project || projectResponse || null);
       setInstructions(instructionsResponse?.payment_instructions || []);

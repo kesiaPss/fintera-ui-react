@@ -3,6 +3,7 @@ import AuthContext from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { notificationsApi } from "@/shared/api/notifications";
 import { sellerApi } from "@/features/seller/api";
+import { fetchQuery } from "@/shared/api/queryCache";
 import AssignmentCard from "@/features/seller/components/AssignmentCard";
 import {
   normalizeAssignmentList,
@@ -10,6 +11,9 @@ import {
 } from "@/features/seller/utils/assignment";
 
 const PAGE_SIZE = 20;
+// Remounts within this window reuse the last list; mutations through
+// apiClient invalidate /api/v1/notifications and /api/v1/assignments.
+const LIST_TTL = 15_000;
 
 const timeAgo = (value, t) => {
   const date = new Date(value);
@@ -82,9 +86,17 @@ function NotificationsBell() {
         const params = { limit: PAGE_SIZE };
         if (activeFilter === "unread") params.status = "unread";
         const [data, assignments] = await Promise.all([
-          notificationsApi.list(params),
+          fetchQuery(
+            `GET /api/v1/notifications?${new URLSearchParams(params)}`,
+            () => notificationsApi.list(params),
+            { ttl: LIST_TTL }
+          ),
           canSeeAssignments
-            ? sellerApi.listPendingAssignments().catch(() => null)
+            ? fetchQuery(
+                "GET /api/v1/assignments/pending",
+                () => sellerApi.listPendingAssignments(),
+                { ttl: LIST_TTL }
+              ).catch(() => null)
             : Promise.resolve(null),
         ]);
         setItems(data?.notifications || []);

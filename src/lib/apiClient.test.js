@@ -1,5 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { request, setAuthToken } from "./apiClient";
+import { deriveResourcePrefix, request, setAuthToken } from "./apiClient";
+import { purgeApiCache } from "./apiCache";
+import {
+  clearQueryCache,
+  fetchQuery,
+  readEntry,
+} from "@/shared/api/queryCache";
+
+vi.mock("./apiCache", () => ({
+  API_CACHE_NAME: "api-cache",
+  IMAGE_CACHE_NAME: "image-cache",
+  purgeApiCache: vi.fn(),
+}));
 
 const jsonResponse = (status, body = {}) => ({
   ok: status >= 200 && status < 300,
@@ -132,5 +144,123 @@ describe("apiClient auth handling", () => {
 
     expect(listener).toHaveBeenCalledTimes(1);
     window.removeEventListener("auth:unauthorized", listener);
+  });
+});
+
+describe("api cache invalidation", () => {
+  beforeEach(() => {
+    setAuthToken("current-token");
+    purgeApiCache.mockClear();
+    vi.stubGlobal("fetch", vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    setAuthToken(null);
+  });
+
+  it("purges the service worker API cache after a successful write", async () => {
+    fetch.mockResolvedValue(jsonResponse(201, { project: { id: 1 } }));
+
+    await request("/api/v1/projects", { body: { name: "A" } });
+
+    expect(purgeApiCache).toHaveBeenCalledTimes(1);
+  });
+
+  it("purges after a successful PUT in raw-response mode", async () => {
+    fetch.mockResolvedValue(jsonResponse(200, {}));
+
+    await request("/api/v1/projects/1", {
+      method: "PUT",
+      body: { name: "B" },
+      responseType: "response",
+    });
+
+    expect(purgeApiCache).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not purge for GET responses", async () => {
+    fetch.mockResolvedValue(jsonResponse(200, { projects: [] }));
+
+    await request("/api/v1/projects");
+
+    expect(purgeApiCache).not.toHaveBeenCalled();
+  });
+
+  it("does not purge when the write fails", async () => {
+    fetch.mockResolvedValue(jsonResponse(500, { error: "boom" }));
+
+    await expect(
+      request("/api/v1/projects", { body: { name: "A" } })
+    ).rejects.toMatchObject({ status: 500 });
+
+    expect(purgeApiCache).not.toHaveBeenCalled();
+  });
+});
+
+describe("query cache invalidation on writes", () => {
+  beforeEach(() => {
+    clearQueryCache();
+    setAuthToken("current-token");
+    vi.stubGlobal("fetch", vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    setAuthToken(null);
+    clearQueryCache();
+  });
+
+  it("derives the resource root from the endpoint", () => {
+    expect(deriveResourcePrefix("/api/v1/projects/7/lots?page=2")).toBe(
+      "/api/v1/projects"
+    );
+    expect(deriveResourcePrefix("/api/v1/branding/logo")).toBe(
+      "/api/v1/branding"
+    );
+    expect(deriveResourcePrefix("/health")).toBe("/health");
+  });
+
+  it("invalidates cached GETs of the mutated resource", async () => {
+    await fetchQuery("GET /api/v1/projects?page=1", async () => ({ ok: 1 }), {
+      ttl: 60_000,
+    });
+    expect(readEntry("GET /api/v1/projects?page=1")).toBeDefined();
+    fetch.mockResolvedValue(jsonResponse(201, { id: 9 }));
+
+    await request("/api/v1/projects", { body: { name: "A" } });
+
+    expect(readEntry("GET /api/v1/projects?page=1")).toBeUndefined();
+  });
+
+  it("honors an explicit invalidate option and keeps it out of fetch config", async () => {
+    await fetchQuery("GET /api/v1/reports/commissions?start_date=1", async () => ({}), {
+      ttl: 60_000,
+    });
+    fetch.mockResolvedValue(jsonResponse(200, {}));
+
+    await request("/api/v1/contracts/abc/commission/pay", {
+      method: "PATCH",
+      body: {},
+      invalidate: ["/api/v1/reports", "/api/v1/contracts"],
+    });
+
+    expect(
+      readEntry("GET /api/v1/reports/commissions?start_date=1")
+    ).toBeUndefined();
+    expect(fetch.mock.calls[0][1]).not.toHaveProperty("invalidate");
+  });
+
+  it("leaves the query cache untouched for GETs and failed writes", async () => {
+    await fetchQuery("GET /api/v1/projects", async () => ({}), { ttl: 60_000 });
+    fetch.mockResolvedValue(jsonResponse(200, {}));
+    await request("/api/v1/projects");
+    expect(readEntry("GET /api/v1/projects")).toBeDefined();
+
+    fetch.mockResolvedValue(jsonResponse(400, { error: "bad" }));
+    await expect(
+      request("/api/v1/projects", { body: {} })
+    ).rejects.toMatchObject({ status: 400 });
+    expect(readEntry("GET /api/v1/projects")).toBeDefined();
   });
 });

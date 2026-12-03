@@ -3,25 +3,39 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { API_CACHE_NAME, IMAGE_CACHE_NAME } from "./src/lib/apiCache.js";
 
 // Add PWA configuration
 const pwaConfig = {
   registerType: "autoUpdate",
   includeAssets: [],
   workbox: {
-    globPatterns: ["**/*.{js,css,html,png,jpg,gif,svg}"],
+    // woff2 fonts and favicon.ico must be precached for offline first loads;
+    // nginx caches them for a year but the browser still misses on a cold,
+    // offline start without the service worker copy.
+    globPatterns: ["**/*.{js,css,html,png,jpg,jpeg,gif,svg,webp,woff2,ico}"],
     navigateFallback: "/index.html",
     navigateFallbackAllowlist: [/^(?!\/__).*/],
     runtimeCaching: [
       {
-        urlPattern: /\.(png|jpg|gif|svg)$/,
+        // Branding accepts WebP/JPEG and uploads land as .webp; without these
+        // formats uploaded images bypass the runtime cache entirely.
+        urlPattern: /\.(png|jpe?g|gif|svg|webp|avif|ico)$/i,
         handler: "StaleWhileRevalidate",
         options: {
-          cacheName: "image-cache",
+          cacheName: IMAGE_CACHE_NAME,
           // Bound the Cache Storage footprint; without this the image cache
           // grows forever across visits.
           expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 },
         },
+      },
+      // Binary downloads must not occupy the small JSON api-cache budget or
+      // risk serving a stale file. Kept ahead of the api-cache rule because
+      // Workbox uses the first matching route.
+      {
+        urlPattern:
+          /\/api\/v1\/(?:reports\/[^?]*_(?:export|pdf)|payments\/\d+\/download_receipt|historical_sales\/[^/]+\/evidence|identity_documents\/)|[?&]download=1/,
+        handler: "NetworkOnly",
       },
       // Cache GET API responses briefly to reduce Railway egress on repeat visits
       {
@@ -29,7 +43,7 @@ const pwaConfig = {
         handler: "NetworkFirst",
         options: {
           networkTimeoutSeconds: 8,
-          cacheName: "api-cache",
+          cacheName: API_CACHE_NAME,
           expiration: { maxEntries: 64, maxAgeSeconds: 60 },
           cacheableResponse: { statuses: [0, 200] },
         },

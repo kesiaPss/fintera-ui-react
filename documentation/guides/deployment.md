@@ -75,8 +75,16 @@ Vite embeds `VITE_*` variables at build time, so rebuild after changing them.
 
 - `vite-plugin-pwa` generates the manifest and service worker.
 - `registerType: "autoUpdate"` keeps installed clients current.
+- The precache covers hashed assets plus fonts (`woff2`), icons (`ico`,
+  `webp`) and images. Uploaded images (`jpeg|webp|avif|…`) use a bounded
+  `StaleWhileRevalidate` cache.
 - GET API responses use a short-lived `NetworkFirst` cache to reduce repeated
-  network traffic.
+  network traffic. Binary downloads (report exports, PDFs, payment receipts,
+  historical evidence, identity documents, `?download=1`) are excluded via a
+  preceding `NetworkOnly` rule so they never evict JSON entries.
+- Successful non-GET requests through `apiClient` purge the `api-cache`, so
+  the offline/slow-network fallback cannot serve pre-write data. The cache
+  name is shared with the service worker via `src/lib/apiCache.js`.
 - `npm run generate-pwa-assets` regenerates icons from `public/logo.png`.
 
 ## Error monitoring

@@ -179,7 +179,7 @@ const Analytics = () => {
     setSnapshotsLoading(true);
     Promise.allSettled([
       analyticsApi.getDistribution(projectParams),
-      paymentsApi.getStats(),
+      paymentsApi.getStatsCached(),
     ])
       .then(([dist, stats]) => {
         if (cancelled) return;

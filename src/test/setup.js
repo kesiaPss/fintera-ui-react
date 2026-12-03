@@ -47,3 +47,12 @@ function installStorage(name) {
 
 installStorage("localStorage");
 installStorage("sessionStorage");
+
+// The query cache is module-level so it survives renders; clear it between
+// tests to keep fetch-count assertions deterministic.
+import { beforeEach } from "vitest";
+import { clearQueryCache } from "@/shared/api/queryCache";
+
+beforeEach(() => {
+  clearQueryCache();
+});

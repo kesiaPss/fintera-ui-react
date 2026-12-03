@@ -116,15 +116,20 @@ vi.mock("@/contexts/ToastContext", () => ({
   useToast: () => ({ showToast: showToastMock }),
 }));
 
-vi.mock("../../api", () => ({
-  projectsApi: {
-    get: vi.fn(),
-    listPaymentInstructions: vi.fn(),
-    createPaymentInstruction: vi.fn(),
-    updatePaymentInstruction: vi.fn(),
-    deletePaymentInstruction: vi.fn(),
-  },
-}));
+vi.mock("../../api", () => {
+  const listPaymentInstructions = vi.fn();
+  return {
+    projectsApi: {
+      get: vi.fn(),
+      listPaymentInstructions,
+      listPaymentInstructionsCached: (...args) =>
+        listPaymentInstructions(...args),
+      createPaymentInstruction: vi.fn(),
+      updatePaymentInstruction: vi.fn(),
+      deletePaymentInstruction: vi.fn(),
+    },
+  };
+});
 
 const PROJECT = {
   id: 1,

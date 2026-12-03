@@ -95,14 +95,37 @@ and appends the result, hiding itself when `has_more` is false. The bell badge
 uses the server `unread_count` rather than counting loaded rows, and selecting
 "No leídas" refetches with `status=unread` instead of filtering in memory.
 
+## Data fetching and caches
+
+Two cache layers sit above the network:
+
+- In-memory query cache (`src/shared/api/queryCache.js`): keyed by
+  `METHOD + sorted URL`, with per-call-site TTLs, in-flight deduplication, an
+  optional stale-while-revalidate mode, and an LRU cap of 64 entries.
+  Components use the `useCachedQuery` hook (react) or `fetchQuery`
+  (imperative) and opt in explicitly; the default TTL of 0 means "no cache".
+  Successful non-GET requests in `apiClient` invalidate the resource root
+  (first three path segments, e.g. `/api/v1/projects`) or the prefixes passed
+  via the mutation `invalidate: [...]` option. Adoption points and their
+  TTLs: commission rules (5 min), payment instructions (5 min), user/payment
+  stats (60 s), notifications bell (15 s), projects/contracts/payments lists
+  (30 s SWR, forced past the cache when `refreshTrigger > 0`).
+- Service worker runtime cache (`vite.config.js`): see “Build and PWA” and
+  `documentation/guides/deployment.md`. The same successful write purges it
+  (`src/lib/apiCache.js`).
+
+`src/test/setup.js` clears the in-memory cache between tests.
+
 ## Build and PWA
 
 `vite.config.js` configures:
 
 - Path aliases: `@`, `@config`, `@auth`.
 - Manual vendor chunking to keep React in a single `vendor` chunk.
-- `vite-plugin-pwa` with `autoUpdate`, offline precaching, and a short-lived
-  `NetworkFirst` cache for GET API responses.
+- `vite-plugin-pwa` with `autoUpdate`, offline precaching (including fonts and
+  icons), and a short-lived `NetworkFirst` cache for GET API responses. Binary
+  downloads are excluded from runtime caching, and `apiClient` purges the API
+  cache after successful writes (see `src/lib/apiCache.js`).
 
 ## Documentation and specs
 

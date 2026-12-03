@@ -10,6 +10,7 @@ import { useLocale } from "../../../contexts/LocaleContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { readPagination } from "@/shared/utils/pagination";
+import { fetchQuery } from "@/shared/api/queryCache";
 import {
   Button,
   EmptyState,
@@ -51,6 +52,10 @@ function Projects() {
   const fetchProjects = useCallback(async () => {
     setLoading(true);
     setError(null);
+    const apply = (data) => {
+      setProjects(data.projects || []);
+      setPagination(data.pagination || {});
+    };
     try {
       const params = new URLSearchParams();
       const trimmedTerm = searchTerm.trim();
@@ -68,9 +73,11 @@ function Projects() {
       params.set("page", page);
       params.set("per_page", PER_PAGE);
 
-      const data = await projectsApi.list(params);
-      setProjects(data.projects || []);
-      setPagination(data.pagination || {});
+      await fetchQuery(
+        `GET /api/v1/projects?${params}`,
+        () => projectsApi.list(params),
+        { ttl: 30_000, staleWhileRevalidate: true, onRefreshed: apply }
+      ).then(apply);
     } catch (err) {
       setError(err.message);
     } finally {

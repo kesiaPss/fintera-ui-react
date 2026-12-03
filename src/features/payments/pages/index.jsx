@@ -9,6 +9,7 @@ import PaymentItem, {
   getPaymentMeta,
 } from "../components/PaymentItem";
 import { paymentsApi } from "../api";
+import { fetchQuery } from "@/shared/api/queryCache";
 import AuthContext from "../../../contexts/AuthContext";
 import { useLocale } from "../../../contexts/LocaleContext";
 import { useToast } from "../../../contexts/ToastContext";
@@ -119,7 +120,7 @@ function Payments() {
     const fetchStats = async () => {
       setLoadingStats(true);
       try {
-        const data = await paymentsApi.getStats();
+        const data = await paymentsApi.getStatsCached();
         if (data) {
           setStats({
             pending: data.pending_this_month || 0,
@@ -183,30 +184,47 @@ function Payments() {
     return obj;
   }, [searchTerm, status, startDate, endDate]);
 
-  const fetchPayments = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await paymentsApi.list({
-        ...filters,
-        page,
-        per_page: PER_PAGE,
-        sort: `${sort.field}-${sort.direction}`,
-      });
-      setPayments(data.payments || []);
-      const pagination = data.pagination || {};
-      const meta = readPagination(pagination, PER_PAGE);
-      setTotalPages(meta.totalPages);
-      setTotal(meta.total);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters, page, sort]);
+  const fetchPayments = useCallback(
+    async ({ force = false } = {}) => {
+      setLoading(true);
+      setError(null);
+      const apply = (data) => {
+        setPayments(data.payments || []);
+        const pagination = data.pagination || {};
+        const meta = readPagination(pagination, PER_PAGE);
+        setTotalPages(meta.totalPages);
+        setTotal(meta.total);
+      };
+      try {
+        const params = {
+          ...filters,
+          page,
+          per_page: PER_PAGE,
+          sort: `${sort.field}-${sort.direction}`,
+        };
+        await fetchQuery(
+          `GET /api/v1/payments?${new URLSearchParams(params)}`,
+          () => paymentsApi.list(params),
+          {
+            ttl: 30_000,
+            staleWhileRevalidate: true,
+            onRefreshed: apply,
+            force,
+          }
+        ).then(apply);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [filters, page, sort]
+  );
 
   useEffect(() => {
-    fetchPayments();
+    // A manual refresh (or a completed action) must bypass the cache; plain
+    // navigation back to the page may still reuse a fresh entry.
+    fetchPayments({ force: refreshTrigger > 0 });
   }, [fetchPayments, refreshTrigger]);
 
   const handleFilterChange = useCallback(

@@ -40,9 +40,16 @@ vi.mock("@/features/contracts/api", () => ({
   contractsApi: { getByGuid: vi.fn() },
 }));
 
-vi.mock("@/features/payments/api", () => ({
-  paymentsApi: { getStats: vi.fn(), uploadReceipt: vi.fn() },
-}));
+vi.mock("@/features/payments/api", () => {
+  const getStats = vi.fn();
+  return {
+    paymentsApi: {
+      getStats,
+      getStatsCached: (...args) => getStats(...args),
+      uploadReceipt: vi.fn(),
+    },
+  };
+});
 
 vi.mock("@/features/commissions/api", () => ({
   commissionsApi: { list: vi.fn() },

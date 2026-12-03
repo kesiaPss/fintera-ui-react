@@ -148,7 +148,7 @@ function SellerWorkspace() {
   const loadStats = async () => {
     setStatsLoading(true);
     try {
-      const data = await paymentsApi.getStats();
+      const data = await paymentsApi.getStatsCached();
       setStats({
         pending: data?.pending_this_month || 0,
         overdue: data?.total_overdue || 0,
