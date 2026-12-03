@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocale } from "../../../contexts/LocaleContext";
 import { useToast } from "../../../contexts/ToastContext";
+import { Toggle as Switch } from "../../../shared/ui";
 import SettingsSaveBar from "./SettingsSaveBar";
 import SettingsSection from "./SettingsSection";
 import { useSettingsSaveBarRegistration } from "../hooks/useSettingsSaveBarRegistration";
@@ -16,6 +17,14 @@ import {
   settingsSubsectionTitleClass,
 } from "./settingsFormStyles";
 
+// Document requirements travel in the save payload only when the admin
+// actually toggled them, so unrelated saves keep the section minimal.
+const DOCUMENT_FIELDS = [
+  "require_identity_document",
+  "require_tax_document",
+  "require_income_proof",
+];
+
 const FIELDS = [
   "default_currency",
   "down_payment_min_percent",
@@ -27,9 +36,24 @@ const FIELDS = [
   "reservation_due_days",
   "down_payment_due_days",
   "down_payment_due_days_with_reservation",
+  ...DOCUMENT_FIELDS,
 ];
 
 const CURRENCIES = ["HNL", "USD", "EUR"];
+
+function Toggle({ checked, onChange, label, description }) {
+  return (
+    <div className="flex items-center justify-between gap-6 border-b border-line py-3.5 last:border-b-0">
+      <div className="min-w-0">
+        <p className="text-body-lg font-semibold text-ink">{label}</p>
+        {description && (
+          <p className="mt-0.5 text-micro text-ink-3">{description}</p>
+        )}
+      </div>
+      <Switch checked={checked} onChange={onChange} label={label} />
+    </div>
+  );
+}
 
 const inputClass = (hasError) =>
   `${settingsInputClass} ${hasError ? settingsInputErrorClass : settingsInputDefaultClass}`;
@@ -43,7 +67,8 @@ const isValidMonths = (value) =>
 function FinanceSettingsForm() {
   const { t } = useLocale();
   const { showToast } = useToast();
-  const { draft, setField, reset, dirty, save, loading } = useSettingsDraft(FIELDS);
+  const { settings, draft, setField, reset, dirty, save, loading } =
+    useSettingsDraft(FIELDS);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -138,7 +163,7 @@ function FinanceSettingsForm() {
     setErrors({});
     setSaving(true);
     try {
-      await save({
+      const payload = {
         default_currency: currency,
         down_payment_min_percent: Math.round(primaMin),
         down_payment_max_percent: Math.round(primaMax),
@@ -151,7 +176,13 @@ function FinanceSettingsForm() {
         down_payment_due_days_with_reservation: Math.round(
           downPaymentWithReservation
         ),
+      };
+      DOCUMENT_FIELDS.forEach((field) => {
+        if (Boolean(draft[field]) !== Boolean(settings?.[field])) {
+          payload[field] = Boolean(draft[field]);
+        }
       });
+      await save(payload);
       showToast(t("branding.finance.saved"), "success");
     } catch (requestError) {
       showToast(requestError?.message || t("branding.finance.error"), "error");
@@ -496,6 +527,34 @@ function FinanceSettingsForm() {
                   </p>
                 )}
               </div>
+            </div>
+          </div>
+
+          <div className="border-t border-line pt-[18px]">
+            <h3 className={settingsSubsectionTitleClass}>
+              {t("branding.finance.documentsTitle")}
+            </h3>
+            <div className="mt-1">
+              <Toggle
+                checked={Boolean(draft.require_identity_document)}
+                onChange={(value) =>
+                  setField("require_identity_document", value)
+                }
+                label={t("branding.finance.requireIdentity")}
+                description={t("branding.finance.requireIdentityHint")}
+              />
+              <Toggle
+                checked={Boolean(draft.require_tax_document)}
+                onChange={(value) => setField("require_tax_document", value)}
+                label={t("branding.finance.requireTax")}
+                description={t("branding.finance.requireTaxHint")}
+              />
+              <Toggle
+                checked={Boolean(draft.require_income_proof)}
+                onChange={(value) => setField("require_income_proof", value)}
+                label={t("branding.finance.requireIncome")}
+                description={t("branding.finance.requireIncomeHint")}
+              />
             </div>
           </div>
 

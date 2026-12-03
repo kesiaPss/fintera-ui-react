@@ -254,6 +254,21 @@ describe("normalizeGeneralSettings", () => {
     expect(normalized.down_payment_max_percent).toBe(80);
     expect(normalized.payment_term_min).toBe(3);
     expect(normalized.payment_term_max).toBe(24);
+    expect(normalized.require_identity_document).toBe(true);
+    expect(normalized.require_tax_document).toBe(true);
+    expect(normalized.require_income_proof).toBe(false);
+  });
+
+  it("normalizes the document requirement booleans", () => {
+    const normalized = normalizeGeneralSettings({
+      require_identity_document: "false",
+      require_tax_document: 0,
+      require_income_proof: "true",
+    });
+
+    expect(normalized.require_identity_document).toBe(false);
+    expect(normalized.require_tax_document).toBe(false);
+    expect(normalized.require_income_proof).toBe(true);
   });
 
   it("strips the capability flag from the settings", () => {

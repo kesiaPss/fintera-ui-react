@@ -11,8 +11,10 @@ import { MemoryRouter } from "react-router-dom";
 import en from "../../../../locales/en.json";
 import Reserve from "./index";
 import { projectsApi } from "../../api";
+import { paymentsApi } from "../../../payments/api";
 import { sellerApi } from "../../../seller/api";
 import { usersApi } from "../../../users/api";
+import { DEFAULT_GENERAL_SETTINGS } from "@/contexts/generalSettings";
 
 expect.extend(matchers);
 
@@ -30,11 +32,15 @@ const t = (key, params = {}) => {
   );
 };
 
+const navigateMock = vi.hoisted(() => vi.fn());
+const toastMock = vi.hoisted(() => ({ showToast: vi.fn() }));
+const settingsHolder = vi.hoisted(() => ({ settings: null }));
+
 vi.mock("react-router-dom", async () => {
   const { MemoryRouter } = await import("react-router-dom");
   return {
     useParams: () => ({ id: "14", lot_id: "239" }),
-    useNavigate: () => vi.fn(),
+    useNavigate: () => navigateMock,
     Link: ({ to, children }) => <a href={to}>{children}</a>,
     MemoryRouter,
   };
@@ -45,8 +51,21 @@ vi.mock("@/contexts/LocaleContext", () => ({
 }));
 
 vi.mock("@/contexts/ToastContext", () => ({
-  useToast: () => ({ showToast: vi.fn() }),
+  useToast: () => toastMock,
 }));
+
+vi.mock("@/contexts/generalSettings", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    useGeneralSettings: () => ({
+      settings: settingsHolder.settings ?? actual.DEFAULT_GENERAL_SETTINGS,
+      loading: false,
+      update: vi.fn(),
+      refresh: vi.fn(),
+    }),
+  };
+});
 
 vi.mock("@/shared/editor/MessageEditor", () => ({
   default: () => <div data-testid="message-editor" />,
@@ -66,6 +85,13 @@ vi.mock("../../api", () => ({
     get: vi.fn(),
     createContract: vi.fn(),
   },
+  financingPreviewAPI: {
+    preview: vi.fn(),
+  },
+}));
+
+vi.mock("../../../payments/api", () => ({
+  paymentsApi: { uploadReceipt: vi.fn() },
 }));
 
 vi.mock("../../../seller/api", () => ({
@@ -76,6 +102,8 @@ vi.mock("../../../users/api", () => ({
   usersApi: { list: vi.fn() },
 }));
 
+import { financingPreviewAPI } from "../../api";
+
 const lot = {
   name: "Lote 3",
   status: "available",
@@ -84,12 +112,20 @@ const lot = {
 
 beforeEach(() => {
   localStorage.clear();
+  settingsHolder.settings = {
+    ...DEFAULT_GENERAL_SETTINGS,
+    require_identity_document: false,
+    require_tax_document: false,
+    require_income_proof: false,
+  };
   projectsApi.getLot.mockResolvedValue({ lot });
   projectsApi.get.mockResolvedValue({ project: { name: "Portal Mar de Plata" } });
   sellerApi.listSellers.mockResolvedValue({
     sellers: [{ id: 1, full_name: "Cristofer Mejía", address: "Omoa", sales_count: 12 }],
   });
   usersApi.list.mockResolvedValue({ users: [], pagination: {} });
+  financingPreviewAPI.preview.mockRejectedValue({ message: "offline" });
+  paymentsApi.uploadReceipt.mockResolvedValue({});
 });
 
 afterEach(() => {
@@ -118,7 +154,9 @@ const fillClient = () => {
   });
 };
 
-const completeAndSubmit = async () => {
+const reachDocuments = async () => {
+  await screen.findByText("Omoa · 12 sales");
+  fillClient();
   fireEvent.click(
     screen.getByRole("button", { name: "Continue to financing" })
   );
@@ -130,7 +168,19 @@ const completeAndSubmit = async () => {
     screen.getByRole("button", { name: "Continue to documents" })
   );
   await screen.findByRole("heading", { name: "Documents" });
+};
+
+const completeAndSubmit = async () => {
+  await reachDocuments();
   fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+};
+
+const attachReceipt = () => {
+  fireEvent.change(screen.getByLabelText("Reservation receipt"), {
+    target: {
+      files: [new File(["transfer"], "receipt.png", { type: "image/png" })],
+    },
+  });
 };
 
 describe("Reserve page submit errors", () => {
@@ -142,8 +192,6 @@ describe("Reserve page submit errors", () => {
     });
     renderReserve();
 
-    await screen.findByText("Omoa · 12 sales");
-    fillClient();
     await completeAndSubmit();
 
     await waitFor(() =>
@@ -161,8 +209,6 @@ describe("Reserve page submit errors", () => {
     });
     renderReserve();
 
-    await screen.findByText("Omoa · 12 sales");
-    fillClient();
     await completeAndSubmit();
 
     await waitFor(() =>
@@ -185,5 +231,167 @@ describe("Reserve page submit errors", () => {
       expect(projectsApi.createContract).toHaveBeenCalledTimes(1)
     );
     expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+  });
+
+  it("maps IDENTITY_DOCUMENTS_REQUIRED rejections to inline row errors", async () => {
+    projectsApi.createContract.mockRejectedValue({
+      message: "Faltan documentos",
+      status: 422,
+      code: "IDENTITY_DOCUMENTS_REQUIRED",
+      body: { missing: ["dni", "income"] },
+    });
+    renderReserve();
+
+    await completeAndSubmit();
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(t("reservations.sellerWizard.documentsRequired.identity"))
+      ).toBeInTheDocument()
+    );
+    expect(
+      screen.getByText(t("reservations.sellerWizard.documentsRequired.income"))
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(t("reservations.sellerWizard.documentsRequired.rtn"))
+    ).toBeNull();
+    expect(
+      screen.queryByText("Faltan documentos")
+    ).not.toBeInTheDocument();
+    expect(toastMock.showToast).not.toHaveBeenCalled();
+  });
+
+  it("keeps the generic banner when the missing kinds are unknown", async () => {
+    projectsApi.createContract.mockRejectedValue({
+      message: "Faltan documentos",
+      status: 422,
+      code: "IDENTITY_DOCUMENTS_REQUIRED",
+      body: { missing: [] },
+    });
+    renderReserve();
+
+    await completeAndSubmit();
+
+    await waitFor(() =>
+      expect(screen.getByText("Faltan documentos")).toBeInTheDocument()
+    );
+  });
+
+  it("blocks the request before the API when the policy requires documents", async () => {
+    settingsHolder.settings = {
+      ...DEFAULT_GENERAL_SETTINGS,
+      require_identity_document: true,
+      require_tax_document: false,
+      require_income_proof: false,
+    };
+    renderReserve();
+
+    await reachDocuments();
+
+    expect(screen.getByText("Required")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+
+    expect(projectsApi.createContract).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(t("reservations.sellerWizard.documentsRequired.identity"))
+    ).toBeInTheDocument();
+  });
+});
+
+describe("Reserve page reservation receipt upload", () => {
+  it("uploads the receipt after the contract is created", async () => {
+    projectsApi.createContract.mockResolvedValue({
+      contract: { id: 5, reservation_payment: { id: 42 } },
+    });
+    renderReserve();
+
+    await reachDocuments();
+    attachReceipt();
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+
+    await waitFor(() => expect(paymentsApi.uploadReceipt).toHaveBeenCalledTimes(1));
+    const [paymentId, formData] = paymentsApi.uploadReceipt.mock.calls[0];
+    expect(paymentId).toBe(42);
+    expect(formData).toBeInstanceOf(FormData);
+    expect(formData.get("receipt").name).toBe("receipt.png");
+    expect(toastMock.showToast).toHaveBeenCalledWith(
+      t("reservations.contractCreatedSuccess"),
+      "success"
+    );
+    expect(navigateMock).toHaveBeenCalledWith("/projects/14/lots");
+  });
+
+  it("reads the reservation payment id from the top-level payload", async () => {
+    projectsApi.createContract.mockResolvedValue({
+      reservation_payment: { id: 77 },
+    });
+    renderReserve();
+
+    await reachDocuments();
+    attachReceipt();
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+
+    await waitFor(() => expect(paymentsApi.uploadReceipt).toHaveBeenCalledTimes(1));
+    expect(paymentsApi.uploadReceipt.mock.calls[0][0]).toBe(77);
+  });
+
+  it("keeps the reservation and warns when the receipt upload fails", async () => {
+    projectsApi.createContract.mockResolvedValue({
+      contract: { id: 5, reservation_payment: { id: 42 } },
+    });
+    paymentsApi.uploadReceipt.mockRejectedValue({ message: "boom" });
+    renderReserve();
+
+    await reachDocuments();
+    attachReceipt();
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+
+    await waitFor(() =>
+      expect(toastMock.showToast).toHaveBeenCalledWith(
+        t("reservations.receiptUploadWarning"),
+        "warning"
+      )
+    );
+    expect(toastMock.showToast).not.toHaveBeenCalledWith(
+      t("reservations.contractCreatedSuccess"),
+      "success"
+    );
+    expect(navigateMock).toHaveBeenCalledWith("/projects/14/lots");
+    expect(projectsApi.createContract).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips the upload silently when no payment id is exposed", async () => {
+    projectsApi.createContract.mockResolvedValue({ contract: { id: 5 } });
+    renderReserve();
+
+    await reachDocuments();
+    attachReceipt();
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+
+    await waitFor(() =>
+      expect(toastMock.showToast).toHaveBeenCalledWith(
+        t("reservations.contractCreatedSuccess"),
+        "success"
+      )
+    );
+    expect(paymentsApi.uploadReceipt).not.toHaveBeenCalled();
+    expect(navigateMock).toHaveBeenCalledWith("/projects/14/lots");
+  });
+
+  it("skips the upload when no receipt was attached", async () => {
+    projectsApi.createContract.mockResolvedValue({
+      contract: { id: 5, reservation_payment: { id: 42 } },
+    });
+    renderReserve();
+
+    await completeAndSubmit();
+
+    await waitFor(() =>
+      expect(toastMock.showToast).toHaveBeenCalledWith(
+        t("reservations.contractCreatedSuccess"),
+        "success"
+      )
+    );
+    expect(paymentsApi.uploadReceipt).not.toHaveBeenCalled();
   });
 });

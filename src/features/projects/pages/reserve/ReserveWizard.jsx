@@ -17,7 +17,9 @@ import { readPagination } from "@/shared/utils/pagination";
 import { DEFAULT_GENERAL_SETTINGS } from "@/contexts/generalSettings";
 import {
   minimumReserveAmount,
+  pricingErrorToFieldError,
   validateClient,
+  validateRequiredDocuments,
   validateReserveAmount,
 } from "./reserveRules";
 import ReserveStepClient from "./ReserveStepClient";
@@ -25,6 +27,10 @@ import ReserveStepFinancing from "./ReserveStepFinancing";
 import ReserveStepDocuments from "./ReserveStepDocuments";
 import ReserveRail from "./ReserveRail";
 import { useReserveDraft } from "./useReserveDraft";
+import { useFinancingPreview } from "./useFinancingPreview";
+
+// Same 10 MB per-file cap the documents step advertises for every upload.
+const MAX_RESERVATION_RECEIPT_BYTES = 10 * 1024 * 1024;
 import { ArrowLeftIcon, CheckIcon } from "./ReserveIcons";
 import { clampValue, toNumber } from "./reserveMath";
 import { Banner, Button } from "@/shared/ui";
@@ -119,6 +125,9 @@ function ReserveWizard({
   paymentTermMax = DEFAULT_GENERAL_SETTINGS.payment_term_max,
   reservationHoldHours = DEFAULT_GENERAL_SETTINGS.reservation_hold_hours,
   downPaymentDueDays = DEFAULT_GENERAL_SETTINGS.down_payment_due_days_with_reservation,
+  requireIdentityDocument = DEFAULT_GENERAL_SETTINGS.require_identity_document,
+  requireTaxDocument = DEFAULT_GENERAL_SETTINGS.require_tax_document,
+  requireIncomeProof = DEFAULT_GENERAL_SETTINGS.require_income_proof,
   currency,
   submitting = false,
   submitError = null,
@@ -159,6 +168,7 @@ function ReserveWizard({
   const [documents, setDocuments] = useState([]);
   const [dniDocument, setDniDocument] = useState(null);
   const [rtnDocument, setRtnDocument] = useState(null);
+  const [reservationReceipt, setReservationReceipt] = useState(null);
 
   const [errors, setErrors] = useState({});
 
@@ -193,6 +203,60 @@ function ReserveWizard({
   const minReserveForPrima = minimumReserveAmount(
     numericDownPayment,
     minReservePercent
+  );
+
+  const financingPreview = useFinancingPreview({
+    enabled: step === 1 && financingType === "direct" && lotPrice > 0,
+    price: lotPrice,
+    reserve: numericReserve,
+    downPayment: numericDownPayment,
+    paymentTerm: term,
+    financingType,
+  });
+
+  const previewFieldError = useMemo(
+    () =>
+      pricingErrorToFieldError(financingPreview.error, {
+        t,
+        currency,
+        minPrimaAmount,
+        maxPrimaAmount,
+        minReserve: minReserveForPrima,
+        minReservePercent,
+        downPaymentMinPercent,
+        downPaymentMaxPercent,
+        paymentTermMin,
+        paymentTermMax,
+      }),
+    [
+      t,
+      currency,
+      financingPreview.error,
+      minPrimaAmount,
+      maxPrimaAmount,
+      minReserveForPrima,
+      minReservePercent,
+      downPaymentMinPercent,
+      downPaymentMaxPercent,
+      paymentTermMin,
+      paymentTermMax,
+    ]
+  );
+
+  // Surface preview pricing codes through the same field errors the local
+  // validation uses, without touching the stored (local) errors.
+  const financingStepErrors =
+    previewFieldError && !errors[previewFieldError.field]
+      ? { ...errors, [previewFieldError.field]: previewFieldError.message }
+      : errors;
+
+  const documentRequirements = useMemo(
+    () => ({
+      identity: Boolean(requireIdentityDocument),
+      tax: Boolean(requireTaxDocument),
+      income: Boolean(requireIncomeProof),
+    }),
+    [requireIdentityDocument, requireTaxDocument, requireIncomeProof]
   );
 
   const clearFieldError = useCallback((field) => {
@@ -505,19 +569,43 @@ function ReserveWizard({
 
   const handleFileChange = (event) => {
     setDocuments([...(event.target.files || [])]);
+    clearFieldError("documents");
     event.target.value = "";
   };
 
   const handleIdentityFileChange = (event) => {
     const [file] = event.target.files || [];
-    if (file) setDniDocument(file);
+    if (file) {
+      setDniDocument(file);
+      clearFieldError("dniDocument");
+    }
     event.target.value = "";
   };
 
   const handleRtnFileChange = (event) => {
     const [file] = event.target.files || [];
-    if (file) setRtnDocument(file);
+    if (file) {
+      setRtnDocument(file);
+      clearFieldError("rtnDocument");
+    }
     event.target.value = "";
+  };
+
+  const handleReceiptFileChange = (event) => {
+    const [file] = event.target.files || [];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > MAX_RESERVATION_RECEIPT_BYTES) {
+      setErrors((prev) => ({
+        ...prev,
+        reservationReceipt: t("reservations.sellerWizard.receiptTooLarge", {
+          size: Math.round(MAX_RESERVATION_RECEIPT_BYTES / (1024 * 1024)),
+        }),
+      }));
+      return;
+    }
+    setReservationReceipt(file);
+    clearFieldError("reservationReceipt");
   };
 
   const removeDocument = (index) => {
@@ -671,6 +759,10 @@ function ReserveWizard({
 
   const goNext = () => {
     const stepErrors = validateStep(step);
+    if (step === 1 && previewFieldError) {
+      stepErrors[previewFieldError.field] =
+        stepErrors[previewFieldError.field] || previewFieldError.message;
+    }
     setErrors(stepErrors);
     if (Object.keys(stepErrors).length === 0) {
       setStep((current) => Math.min(current + 1, 2));
@@ -691,10 +783,27 @@ function ReserveWizard({
   const handleSubmit = async () => {
     const clientErrors = validateStep(0);
     const financingErrors = validateStep(1);
-    const all = { ...clientErrors, ...financingErrors };
+    if (previewFieldError) {
+      financingErrors[previewFieldError.field] =
+        financingErrors[previewFieldError.field] || previewFieldError.message;
+    }
+    const missingDocErrors = validateRequiredDocuments(
+      {
+        requireIdentity: documentRequirements.identity,
+        requireTax: documentRequirements.tax,
+        requireIncome: documentRequirements.income,
+        dniDocument,
+        rtnDocument,
+        documents,
+      },
+      t
+    );
+    const all = { ...clientErrors, ...financingErrors, ...missingDocErrors };
     setErrors(all);
     if (Object.keys(all).length > 0) {
-      setStep(clientErrors && Object.keys(clientErrors).length ? 0 : 1);
+      if (Object.keys(clientErrors).length) setStep(0);
+      else if (Object.keys(financingErrors).length) setStep(1);
+      // Document errors stay on the documents step and render inline.
       return;
     }
 
@@ -716,7 +825,16 @@ function ReserveWizard({
       documents,
       dniDocument,
       rtnDocument,
+      reservationReceipt: reservationReceipt || null,
     });
+
+    // The API can reject with IDENTITY_DOCUMENTS_REQUIRED even when local
+    // checks passed (for example after an admin changed the policy). Show the
+    // reported rows inline instead of a generic banner.
+    if (result && typeof result === "object" && result.documentErrors) {
+      setErrors((prev) => ({ ...prev, ...result.documentErrors }));
+      return;
+    }
 
     if (result !== false) {
       draft.clear();
@@ -904,7 +1022,7 @@ function ReserveWizard({
                 setMaxPaymentDate(value);
                 clearFieldError("maxPaymentDate");
               }}
-              errors={errors}
+              errors={financingStepErrors}
               currency={currency}
               price={lotPrice}
               reserve={numericReserve}
@@ -920,6 +1038,7 @@ function ReserveWizard({
               paymentTermMax={paymentTermMax}
               holdHours={holdHours}
               downPaymentDueDays={dueDays}
+              preview={financingPreview.preview}
             />
           )}
 
@@ -934,6 +1053,11 @@ function ReserveWizard({
               rtnDocument={rtnDocument}
               onRtnFileChange={handleRtnFileChange}
               onRemoveRtn={() => setRtnDocument(null)}
+              reservationReceipt={reservationReceipt}
+              onReceiptFileChange={handleReceiptFileChange}
+              onRemoveReceipt={() => setReservationReceipt(null)}
+              requirements={documentRequirements}
+              errors={errors}
               reserve={numericReserve}
               currency={currency}
               clientName={clientLabel}
@@ -995,6 +1119,9 @@ ReserveWizard.propTypes = {
   paymentTermMax: PropTypes.number,
   reservationHoldHours: PropTypes.number,
   downPaymentDueDays: PropTypes.number,
+  requireIdentityDocument: PropTypes.bool,
+  requireTaxDocument: PropTypes.bool,
+  requireIncomeProof: PropTypes.bool,
   currency: PropTypes.string,
   submitting: PropTypes.bool,
   submitError: PropTypes.string,

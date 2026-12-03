@@ -6,6 +6,7 @@ import ReserveStepFooter from "./ReserveStepFooter";
 import { CheckIcon } from "./ReserveIcons";
 import {
   buildPaymentPlan,
+  buildPreviewPlan,
   formatCurrency,
   formatDate,
   percentOf,
@@ -63,10 +64,11 @@ function ReserveStepFinancing({
   paymentTermMax,
   holdHours,
   downPaymentDueDays,
+  preview = null,
 }) {
   const { t } = useLocale();
   const isDirect = financingType === "direct";
-  const plan = useMemo(
+  const localPlan = useMemo(
     () =>
       buildPaymentPlan({
         price,
@@ -77,6 +79,12 @@ function ReserveStepFinancing({
       }),
     [price, prima, reserve, term, downPaymentDueDays]
   );
+  // While the preview is pending, failed, or unavailable the table keeps
+  // rendering the local plan, so the section never goes blank.
+  const plan = useMemo(() => buildPreviewPlan(preview) || localPlan, [
+    preview,
+    localPlan,
+  ]);
 
   const safeReserveMax = Math.max(Number(prima) || 0, 0);
   const safeReserveMin = Math.min(
@@ -257,8 +265,12 @@ function ReserveStepFinancing({
           <div className="flex flex-col gap-1.5 rounded-control bg-surface-2 p-3">
             <ScheduleRow
               label={t("reservations.sellerWizard.reserveRow")}
-              when={t("reservations.sellerWizard.today")}
-              amount={formatCurrency(reserve, currency)}
+              when={
+                plan.reserveDate
+                  ? formatDate(plan.reserveDate)
+                  : t("reservations.sellerWizard.today")
+              }
+              amount={formatCurrency(plan.reserveAmount, currency)}
               strong
             />
 
@@ -277,7 +289,7 @@ function ReserveStepFinancing({
                   total: plan.term,
                 })}
                 when={formatDate(plan.firstDate)}
-                amount={formatCurrency(plan.monthly, currency)}
+                amount={formatCurrency(plan.firstAmount, currency)}
               />
             )}
 
@@ -288,7 +300,7 @@ function ReserveStepFinancing({
                   total: plan.term,
                 })}
                 when={formatDate(plan.secondDate)}
-                amount={formatCurrency(plan.monthly, currency)}
+                amount={formatCurrency(plan.secondAmount, currency)}
               />
             )}
 
@@ -380,6 +392,7 @@ ReserveStepFinancing.propTypes = {
   paymentTermMax: PropTypes.number,
   holdHours: PropTypes.number,
   downPaymentDueDays: PropTypes.number,
+  preview: PropTypes.object,
 };
 
 export default ReserveStepFinancing;

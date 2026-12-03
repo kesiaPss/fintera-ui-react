@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { projectsApi } from "../../api";
+import { paymentsApi } from "../../../payments/api";
 import { useToast } from "@/contexts/ToastContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import {
@@ -47,6 +48,11 @@ function Reserve() {
   );
   const defaultCurrency =
     generalSettings.default_currency || getDefaultCurrency();
+  const requireIdentityDocument = Boolean(
+    generalSettings.require_identity_document
+  );
+  const requireTaxDocument = Boolean(generalSettings.require_tax_document);
+  const requireIncomeProof = Boolean(generalSettings.require_income_proof);
 
   const [error, setError] = useState(null);
   const [formSubmitting, setFormSubmitting] = useState(false);
@@ -179,15 +185,58 @@ function Reserve() {
     });
 
     try {
-      await projectsApi.createContract(id, lot_id, formData);
+      const contract = await projectsApi.createContract(id, lot_id, formData);
 
       clearReserveDraft(id, lot_id);
-      showToast(t("reservations.contractCreatedSuccess"), "success");
+
+      const created = contract?.contract || contract || {};
+      const reservationPaymentId =
+        created?.reservation_payment?.id ?? contract?.reservation_payment?.id;
+
+      if (payload.reservationReceipt && reservationPaymentId) {
+        try {
+          const receiptData = new FormData();
+          receiptData.append("receipt", payload.reservationReceipt);
+          await paymentsApi.uploadReceipt(reservationPaymentId, receiptData);
+          showToast(t("reservations.contractCreatedSuccess"), "success");
+        } catch {
+          // The reservation exists; only the receipt upload failed.
+          showToast(t("reservations.receiptUploadWarning"), "warning");
+        }
+      } else {
+        showToast(t("reservations.contractCreatedSuccess"), "success");
+      }
+
       navigate(`/projects/${id}/lots`);
       return true;
     } catch (err) {
       if (err?.code === "NO_ACTIVE_SELLERS") {
         setError(t("reservations.errorNoSellers"));
+      } else if (err?.code === "IDENTITY_DOCUMENTS_REQUIRED") {
+        const missing = Array.isArray(err?.body?.missing)
+          ? err.body.missing
+          : Array.isArray(err?.missing)
+            ? err.missing
+            : [];
+        const fieldByDocument = {
+          dni: "dniDocument",
+          rtn: "rtnDocument",
+          income: "documents",
+        };
+        const messageByDocument = {
+          dni: t("reservations.sellerWizard.documentsRequired.identity"),
+          rtn: t("reservations.sellerWizard.documentsRequired.rtn"),
+          income: t("reservations.sellerWizard.documentsRequired.income"),
+        };
+        const documentErrors = {};
+        missing.forEach((document) => {
+          const field = fieldByDocument[document];
+          if (field) documentErrors[field] = messageByDocument[document];
+        });
+        if (Object.keys(documentErrors).length) {
+          return { documentErrors };
+        }
+        setError(err.message || t("reservations.errorCreatingContract"));
       } else {
         setError(err.message || t("reservations.errorCreatingContract"));
       }
@@ -256,6 +305,9 @@ function Reserve() {
               paymentTermMax={paymentTermMax}
               reservationHoldHours={reservationHoldHours}
               downPaymentDueDays={downPaymentDueDays}
+              requireIdentityDocument={requireIdentityDocument}
+              requireTaxDocument={requireTaxDocument}
+              requireIncomeProof={requireIncomeProof}
               currency={defaultCurrency}
               submitting={formSubmitting}
               submitError={error}

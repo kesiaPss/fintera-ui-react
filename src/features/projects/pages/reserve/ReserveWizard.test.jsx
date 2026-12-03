@@ -61,6 +61,49 @@ vi.mock("../../../users/api", () => ({
   usersApi: { list: vi.fn() },
 }));
 
+vi.mock("../../api", () => ({
+  projectsApi: {},
+  financingPreviewAPI: { preview: vi.fn() },
+}));
+
+import { financingPreviewAPI } from "../../api";
+
+const previewPayment = (index) => ({
+  payment_type: "installment",
+  amount: 53125,
+  due_date: `2027-${String(index).padStart(2, "0")}-10`,
+  description: `Cuota ${index} de 12`,
+});
+
+const previewFixture = {
+  payments: [
+    {
+      payment_type: "reservation",
+      amount: 75000,
+      due_date: "2026-12-10",
+      description: "Pago de Reserva",
+    },
+    {
+      payment_type: "down_payment",
+      amount: 75000,
+      due_date: "2026-12-31",
+      description: "Pago Inicial",
+    },
+    ...Array.from({ length: 12 }, (_, i) => previewPayment(i + 1)),
+  ],
+  summary: {
+    payment_count: 14,
+    financed: 600000,
+    monthly: 53125,
+    due_day: 10,
+    prima_balance: 75000,
+    reserve: 75000,
+    down_payment: 150000,
+    term: 12,
+    price: 750000,
+  },
+};
+
 const sellers = [
   { id: 1, full_name: "Cristofer Mejía", address: "Omoa", sales_count: 12 },
   { id: 2, full_name: "Juan Pérez", address: "Tegucigalpa", sales_count: 8 },
@@ -95,6 +138,9 @@ const renderWizard = (props = {}, { sellerUser } = {}) => {
       projectId="14"
       lotId="239"
       currency="HNL"
+      requireIdentityDocument={false}
+      requireTaxDocument={false}
+      requireIncomeProof={false}
       {...props}
       onSubmit={onSubmit}
       onDraftSaved={onDraftSaved}
@@ -172,6 +218,10 @@ beforeEach(() => {
   localStorage.clear();
   sellerApi.listSellers.mockResolvedValue({ sellers });
   usersApi.list.mockResolvedValue({ users: [], pagination: {} });
+  financingPreviewAPI.preview.mockRejectedValue({
+    message: "Network error",
+    status: 0,
+  });
 });
 
 afterEach(() => {
@@ -462,6 +512,84 @@ describe("ReserveWizard financing rules", () => {
       screen.getByRole("heading", { name: "Financing plan" })
     ).toBeInTheDocument();
   });
+
+  it("renders the financing preview rows once the API resolves", async () => {
+    financingPreviewAPI.preview.mockResolvedValue(previewFixture);
+    renderWizard();
+    await reachFinancing();
+
+    await waitFor(
+      () =>
+        expect(financingPreviewAPI.preview).toHaveBeenCalledWith(
+          {
+            price: 750000,
+            reserve: 75000,
+            down_payment: 150000,
+            payment_term: 12,
+            financing_type: "direct",
+          },
+          expect.anything()
+        ),
+      { timeout: 2500 }
+    );
+
+    const firstInstallmentRow = await screen.findByText(
+      "Installment 1 of 12",
+      {},
+      { timeout: 2500 }
+    );
+    const rows = firstInstallmentRow.closest("section");
+    expect(within(rows).getAllByText(/53,125/).length).toBeGreaterThan(1);
+    expect(within(rows).getByText(/Dec 10, 2026/)).toBeInTheDocument();
+    expect(
+      screen.getByText("14 payments · 0% interest")
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Dates are estimates/).length).toBeGreaterThan(0);
+  });
+
+  it("falls back to the local payment plan when the preview fails", async () => {
+    financingPreviewAPI.preview.mockRejectedValue({
+      message: "offline",
+      status: 0,
+    });
+    renderWizard();
+    await reachFinancing();
+
+    await waitFor(() => expect(financingPreviewAPI.preview).toHaveBeenCalled(), {
+      timeout: 2500,
+    });
+    const rows = screen.getByText("Installment 1 of 12").closest("section");
+    expect(within(rows).getAllByText(/50,000/).length).toBeGreaterThan(1);
+  });
+
+  it("surfaces a preview pricing code as the matching field error without hiding the plan", async () => {
+    financingPreviewAPI.preview.mockRejectedValue({
+      message: "prima baja",
+      status: 400,
+      code: "DOWN_PAYMENT_BELOW_MINIMUM",
+      body: { min_amount: 200000, min_percent: 27 },
+    });
+    renderWizard();
+    await reachFinancing();
+
+    expect(
+      await screen.findByText(
+        t("reservations.downPaymentBelowMin", {
+          amount: 200000,
+          percent: 27,
+          currency: "HNL",
+        }),
+        {},
+        { timeout: 2500 }
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText("Installment 1 of 12")).toBeInTheDocument();
+
+    continueToDocuments();
+    expect(
+      screen.getByRole("heading", { name: "Financing plan" })
+    ).toBeInTheDocument();
+  });
 });
 
 describe("ReserveWizard documents step", () => {
@@ -474,20 +602,21 @@ describe("ReserveWizard documents step", () => {
     ).toBeInTheDocument();
   };
 
-  it("shows the document checklist and tracks completed files", async () => {
-    renderWizard();
+  it("marks documents required or optional from the settings and counts only the required ones", async () => {
+    renderWizard({ requireIdentityDocument: true, requireTaxDocument: true });
     await reachDocuments();
 
-    expect(screen.getByText("0 of 3 completed")).toBeInTheDocument();
+    expect(screen.getByText("0 of 2 completed")).toBeInTheDocument();
     expect(screen.getByText("Client identity")).toBeInTheDocument();
     expect(screen.getByText("Proof of income")).toBeInTheDocument();
     expect(screen.getByText("Reservation receipt")).toBeInTheDocument();
+    expect(screen.getAllByText("Required").length).toBe(2);
+    expect(screen.getAllByText("Optional").length).toBe(2);
     expect(
       screen.getByText(
-        "Requested when the reservation is created and uploaded from the reservation payment."
+        "Upload the transfer receipt now, or from the reservation payment later."
       )
     ).toBeInTheDocument();
-    expect(screen.getByText("Pending")).toBeInTheDocument();
     expect(
       screen.getByText(
         "PDF, JPG or PNG · maximum 10 MB per file. You can complete what's missing later."
@@ -499,27 +628,125 @@ describe("ReserveWizard documents step", () => {
       )
     ).toBeInTheDocument();
 
-    const identityInput = screen.getByLabelText("Client identity");
-    fireEvent.change(identityInput, {
-      target: {
-        files: [new File(["dni"], "dni.png", { type: "image/png" })],
-      },
-    });
-
-    expect(screen.getByText("Ready")).toBeInTheDocument();
-    expect(screen.getByText("1 of 3 completed")).toBeInTheDocument();
-
-    const incomeInput = screen.getByLabelText("Proof of income");
-    fireEvent.change(incomeInput, {
+    // Optional documents never move the required-only counter.
+    fireEvent.change(screen.getByLabelText("Proof of income"), {
       target: {
         files: [
           new File(["income"], "income.pdf", { type: "application/pdf" }),
         ],
       },
     });
-
-    expect(screen.getByText("2 of 3 completed")).toBeInTheDocument();
+    expect(screen.getByText("0 of 2 completed")).toBeInTheDocument();
     expect(screen.getAllByText("income.pdf").length).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByLabelText("Client identity"), {
+      target: {
+        files: [new File(["dni"], "dni.png", { type: "image/png" })],
+      },
+    });
+    expect(screen.getByText("Ready")).toBeInTheDocument();
+    expect(screen.getByText("1 of 2 completed")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Upload RTN"), {
+      target: {
+        files: [new File(["rtn"], "rtn.pdf", { type: "application/pdf" })],
+      },
+    });
+    expect(screen.getByText("2 of 2 completed")).toBeInTheDocument();
+  });
+
+  it("blocks creating the reservation until the required documents are attached", async () => {
+    const { onSubmit } = renderWizard({
+      requireIdentityDocument: true,
+      requireIncomeProof: true,
+    });
+    await reachDocuments();
+
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(t("reservations.sellerWizard.documentsRequired.identity"))
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(t("reservations.sellerWizard.documentsRequired.income"))
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(t("reservations.sellerWizard.documentsRequired.rtn"))
+    ).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Client identity"), {
+      target: {
+        files: [new File(["dni"], "dni.png", { type: "image/png" })],
+      },
+    });
+    fireEvent.change(screen.getByLabelText("Proof of income"), {
+      target: {
+        files: [
+          new File(["income"], "income.pdf", { type: "application/pdf" }),
+        ],
+      },
+    });
+    expect(
+      screen.queryByText(t("reservations.sellerWizard.documentsRequired.identity"))
+    ).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  });
+
+  it("keeps the reservation receipt out of the required progress and uploads it with the payload", async () => {
+    const { onSubmit } = renderWizard();
+    await reachDocuments();
+
+    // No required documents: the counter is hidden and submit is not blocked.
+    expect(screen.queryByText(/of \d+ completed/)).toBeNull();
+
+    const receiptInput = screen.getByLabelText("Reservation receipt");
+    expect(receiptInput).toHaveAttribute(
+      "accept",
+      "application/pdf,image/jpeg,image/png"
+    );
+    fireEvent.change(receiptInput, {
+      target: {
+        files: [
+          new File(["transfer"], "receipt.png", { type: "image/png" }),
+        ],
+      },
+    });
+    expect(screen.getAllByText(/receipt\.png/).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    const payload = onSubmit.mock.calls[0][0];
+    expect(payload.reservationReceipt.name).toBe("receipt.png");
+  });
+
+  it("rejects a reservation receipt above the size limit with an inline error", async () => {
+    const { onSubmit } = renderWizard();
+    await reachDocuments();
+
+    fireEvent.change(screen.getByLabelText("Reservation receipt"), {
+      target: {
+        files: [
+          {
+            name: "huge.pdf",
+            size: 11 * 1024 * 1024,
+            type: "application/pdf",
+          },
+        ],
+      },
+    });
+
+    expect(
+      await screen.findByText(
+        t("reservations.sellerWizard.receiptTooLarge", { size: 10 })
+      )
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0].reservationReceipt).toBeNull();
   });
 
   it("keeps the identity and generic documents in the submit payload", async () => {
@@ -552,6 +779,7 @@ describe("ReserveWizard documents step", () => {
     expect(payload.dniDocument.name).toBe("dni.png");
     expect(payload.documents).toHaveLength(1);
     expect(payload.documents[0].name).toBe("income.pdf");
+    expect(payload.reservationReceipt).toBeNull();
   });
 });
 

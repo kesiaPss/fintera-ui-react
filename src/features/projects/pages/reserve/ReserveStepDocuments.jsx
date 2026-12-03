@@ -15,8 +15,16 @@ import { formatCurrency } from "./reserveMath";
 
 const ACCEPT =
   "application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif";
+const RECEIPT_ACCEPT = "application/pdf,image/jpeg,image/png";
 
-function UploadAction({ id, label, ariaLabel, multiple = false, onFiles }) {
+function UploadAction({
+  id,
+  label,
+  ariaLabel,
+  multiple = false,
+  accept = ACCEPT,
+  onFiles,
+}) {
   return (
     <label
       htmlFor={id}
@@ -27,7 +35,7 @@ function UploadAction({ id, label, ariaLabel, multiple = false, onFiles }) {
       <input
         id={id}
         type="file"
-        accept={ACCEPT}
+        accept={accept}
         multiple={multiple}
         aria-label={ariaLabel}
         className="sr-only"
@@ -42,7 +50,34 @@ UploadAction.propTypes = {
   label: PropTypes.node.isRequired,
   ariaLabel: PropTypes.string,
   multiple: PropTypes.bool,
+  accept: PropTypes.string,
   onFiles: PropTypes.func.isRequired,
+};
+
+function RequirementBadge({ required }) {
+  const { t } = useLocale();
+  return required ? (
+    <Chip tone="info">{t("reservations.sellerWizard.requiredBadge")}</Chip>
+  ) : (
+    <Chip tone="neutral">{t("reservations.sellerWizard.optionalBadge")}</Chip>
+  );
+}
+
+RequirementBadge.propTypes = {
+  required: PropTypes.bool.isRequired,
+};
+
+function DocumentError({ message }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="text-micro font-medium text-danger">
+      {message}
+    </p>
+  );
+}
+
+DocumentError.propTypes = {
+  message: PropTypes.string,
 };
 
 function ReserveStepDocuments({
@@ -55,15 +90,28 @@ function ReserveStepDocuments({
   rtnDocument,
   onRtnFileChange,
   onRemoveRtn,
+  reservationReceipt,
+  onReceiptFileChange,
+  onRemoveReceipt,
+  requirements = {},
+  errors = {},
   reserve,
   currency,
   clientName,
   holdHours,
 }) {
   const { t } = useLocale();
-  const incomeComplete = documents.length > 0 || Boolean(rtnDocument);
-  const completed = (dniDocument ? 1 : 0) + (incomeComplete ? 1 : 0);
-  const total = 3;
+  // Only required documents count toward the progress, so optional uploads
+  // never block the reservation.
+  const requiredTotal = [
+    requirements.identity,
+    requirements.tax,
+    requirements.income,
+  ].filter(Boolean).length;
+  const completedRequired =
+    (requirements.identity && dniDocument ? 1 : 0) +
+    (requirements.tax && rtnDocument ? 1 : 0) +
+    (requirements.income && documents.length > 0 ? 1 : 0);
 
   return (
     <Card bodyClassName="flex flex-col gap-[18px] p-6">
@@ -81,12 +129,14 @@ function ReserveStepDocuments({
           <p className="text-label font-bold text-ink-2">
             {t("reservations.sellerWizard.documentsSection")}
           </p>
-          <p className="text-micro font-medium text-ink-3">
-            {t("reservations.sellerWizard.documentsProgress", {
-              completed,
-              total,
-            })}
-          </p>
+          {requiredTotal > 0 && (
+            <p className="text-micro font-medium text-ink-3">
+              {t("reservations.sellerWizard.documentsProgress", {
+                completed: completedRequired,
+                total: requiredTotal,
+              })}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-3 rounded-control border border-line bg-surface px-3.5 py-3">
@@ -94,8 +144,9 @@ function ReserveStepDocuments({
             <FileCheckIcon />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-label font-semibold text-ink">
+            <p className="flex flex-wrap items-center gap-2 text-label font-semibold text-ink">
               {t("reservations.sellerWizard.identityDocTitle")}
+              <RequirementBadge required={Boolean(requirements.identity)} />
             </p>
             <p className="text-micro font-medium text-ink-3">
               {t("reservations.sellerWizard.identityDocDescription")}
@@ -105,6 +156,7 @@ function ReserveStepDocuments({
                 {dniDocument.name} · {formatBytes(dniDocument.size)}
               </p>
             )}
+            <DocumentError message={errors.dniDocument} />
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {dniDocument ? (
@@ -139,8 +191,9 @@ function ReserveStepDocuments({
             <FileTextIcon />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-label font-semibold text-ink">
+            <p className="flex flex-wrap items-center gap-2 text-label font-semibold text-ink">
               {t("reservations.sellerWizard.incomeDocTitle")}
+              <RequirementBadge required={Boolean(requirements.income)} />
             </p>
             <p className="text-micro font-medium text-ink-3">
               {t("reservations.sellerWizard.incomeDocDescription")}
@@ -169,6 +222,7 @@ function ReserveStepDocuments({
                 ))}
               </ul>
             )}
+            <DocumentError message={errors.documents} />
             <div className="mt-1 flex flex-wrap items-center gap-2">
               {rtnDocument ? (
                 <span className="flex items-center gap-1.5 text-micro font-medium text-ink-3">
@@ -195,7 +249,9 @@ function ReserveStepDocuments({
                   onFiles={onRtnFileChange}
                 />
               )}
+              <RequirementBadge required={Boolean(requirements.tax)} />
             </div>
+            <DocumentError message={errors.rtnDocument} />
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {documents.length > 0 ? (
@@ -220,11 +276,12 @@ function ReserveStepDocuments({
 
         <div className="flex flex-wrap items-center gap-3 rounded-control border border-line bg-surface px-3.5 py-3">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-surface-2 text-ink-3">
-            <FileTextIcon />
+            {reservationReceipt ? <FileCheckIcon /> : <FileTextIcon />}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-label font-semibold text-ink">
+            <p className="flex flex-wrap items-center gap-2 text-label font-semibold text-ink">
               {t("reservations.sellerWizard.reserveDocTitle")}
+              <RequirementBadge required={false} />
             </p>
             <p className="text-micro font-medium text-ink-3">
               {t("reservations.sellerWizard.reserveDocDescription", {
@@ -232,14 +289,45 @@ function ReserveStepDocuments({
                 amount: formatCurrency(reserve, currency),
               })}
             </p>
+            {reservationReceipt && (
+              <p className="truncate text-micro font-medium text-ink-3">
+                {reservationReceipt.name} ·{" "}
+                {formatBytes(reservationReceipt.size)}
+              </p>
+            )}
             <p className="mt-1 flex items-start gap-1.5 text-micro font-medium text-ink-3">
               <InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {t("reservations.sellerWizard.reserveDocNote")}
             </p>
+            <DocumentError message={errors.reservationReceipt} />
           </div>
-          <Chip tone="neutral">
-            {t("reservations.sellerWizard.pending")}
-          </Chip>
+          <div className="flex shrink-0 items-center gap-2">
+            {reservationReceipt ? (
+              <>
+                <Chip tone="success" className="gap-1">
+                  <CheckIcon className="h-3 w-3" />
+                  {t("reservations.sellerWizard.ready")}
+                </Chip>
+                <button
+                  type="button"
+                  onClick={onRemoveReceipt}
+                  aria-label={t("common.remove")}
+                  title={t("common.remove")}
+                  className="text-micro font-semibold text-ink-3 underline hover:text-danger"
+                >
+                  {t("common.remove")}
+                </button>
+              </>
+            ) : (
+              <UploadAction
+                id="reservation-receipt-upload"
+                label={t("reservations.sellerWizard.uploadReceipt")}
+                ariaLabel={t("reservations.sellerWizard.reserveDocTitle")}
+                accept={RECEIPT_ACCEPT}
+                onFiles={onReceiptFileChange}
+              />
+            )}
+          </div>
         </div>
 
         <p className="text-micro font-medium text-ink-3">
@@ -282,6 +370,15 @@ ReserveStepDocuments.propTypes = {
   rtnDocument: PropTypes.object,
   onRtnFileChange: PropTypes.func.isRequired,
   onRemoveRtn: PropTypes.func.isRequired,
+  reservationReceipt: PropTypes.object,
+  onReceiptFileChange: PropTypes.func.isRequired,
+  onRemoveReceipt: PropTypes.func.isRequired,
+  requirements: PropTypes.shape({
+    identity: PropTypes.bool,
+    tax: PropTypes.bool,
+    income: PropTypes.bool,
+  }),
+  errors: PropTypes.object,
   reserve: PropTypes.number,
   currency: PropTypes.string,
   clientName: PropTypes.string,
