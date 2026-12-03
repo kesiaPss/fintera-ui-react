@@ -17,6 +17,12 @@ pagination, and summary statistics.
 - **WHEN** the user sets a start and end date
 - **THEN** the list shows payments within that range
 
+#### Scenario: Find a payment by number
+
+- **WHEN** the user searches for a payment number, with or without a leading `#`
+- **THEN** the search matches that payment by its exact ID
+- **AND** the payment number is visible in the list
+
 ### Requirement: Payment approval and rejection
 
 Authorized users SHALL be able to approve or reject a payment and SHALL see the
@@ -36,6 +42,14 @@ next to approval.
 - **WHEN** an authorized user rejects a payment
 - **THEN** a reason is required
 - **AND** the payment status reflects the rejection
+
+#### Scenario: Apply a pending payment from its review modal
+
+- **WHEN** an admin opens a pending or overdue payment for review
+- **THEN** a warning tag states that applying it will mark the payment as paid
+- **AND** an Apply payment action opens the amount confirmation dialog
+- **WHEN** the admin confirms the amount
+- **THEN** the payment is applied and the payment list refreshes
 
 ### Requirement: Receipt handling
 

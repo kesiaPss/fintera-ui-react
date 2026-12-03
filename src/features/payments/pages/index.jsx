@@ -33,6 +33,7 @@ import {
 } from "../utils/contractLinks";
 
 const PER_PAGE = 20;
+const PAYMENT_ID_QUERY = /^#?\d+$/;
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -167,7 +168,9 @@ function Payments() {
   }, [refreshTrigger]);
 
   useEffect(() => {
-    setSearchTerm(debouncedSearch.length >= 3 ? debouncedSearch : "");
+    const value = debouncedSearch.trim();
+    const isPaymentIdQuery = PAYMENT_ID_QUERY.test(value);
+    setSearchTerm(value.length >= 3 || isPaymentIdQuery ? value : "");
     setPage(1);
   }, [debouncedSearch]);
 
@@ -238,6 +241,19 @@ function Payments() {
 
   const columns = useMemo(
     () => [
+      {
+        key: "id",
+        header: t("payments.paymentIdShort"),
+        sortable: true,
+        render: (payment) => (
+          <span
+            className="font-mono text-label font-semibold text-ink-2"
+            title={t("payments.paymentNumber", { id: payment.id })}
+          >
+            #{payment.id}
+          </span>
+        ),
+      },
       {
         key: "applicant",
         header: t("payments.client"),
@@ -418,6 +434,8 @@ function Payments() {
   const approvalMeta = approvalPayment
     ? getPaymentMeta(approvalPayment, t)
     : null;
+  const approvalMode =
+    approvalMeta?.statusLower === "submitted" ? "approve" : "apply";
   const [editAmount, setEditAmount] = useState(null);
   const [editInterest, setEditInterest] = useState(null);
   const [approvalLoading, setApprovalLoading] = useState(false);
@@ -697,6 +715,10 @@ function Payments() {
                 setApprovalPayment(selectedPayment);
                 setShowDetailModal(false);
               }}
+              onApply={() => {
+                setApprovalPayment(selectedPayment);
+                setShowDetailModal(false);
+              }}
               onReject={() => {
                 setRejectionPayment(selectedPayment);
                 setShowDetailModal(false);
@@ -723,6 +745,7 @@ function Payments() {
               t={t}
               hasReceipt={approvalMeta.hasReceipt}
               handleDownloadReceipt={() => handleDownloadReceipt(approvalPayment)}
+              mode={approvalMode}
             />
           )}
           {rejectionPayment && (

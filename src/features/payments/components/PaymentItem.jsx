@@ -11,7 +11,7 @@ import { getDefaultCurrency } from "../../../shared/utils/formatSettings";
 import { formatCurrency, formatDate } from "../../../shared/utils/formatters";
 import { reservationApprovalBlocked } from "../utils/approval";
 import { contractSchedulePath, paymentContractGuid } from "../utils/contractLinks";
-import { Button, Chip, Dialog } from "@/shared/ui";
+import { Banner, Button, Chip, Dialog } from "@/shared/ui";
 
 // Pure helpers shared by the card view and the desktop table on the payments page
 export function getPaymentMeta(paymentInfo, t) {
@@ -299,6 +299,12 @@ function PaymentItem({
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className="rounded-chip bg-surface-2 px-2 py-0.5 font-mono text-micro font-semibold text-ink-2"
+              title={t("payments.paymentNumber", { id: paymentInfo.id })}
+            >
+              #{paymentInfo.id}
+            </span>
             <Chip tone={meta.config.tone}>{meta.label}</Chip>
             {meta.isOverpayment && (
               <Chip tone="info">{t("payments.overpayment")}</Chip>
@@ -483,7 +489,9 @@ function ApproveModal({
   t,
   hasReceipt,
   handleDownloadReceipt,
+  mode = "approve",
 }) {
+  const isApplyMode = mode === "apply";
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [receiptUrl, setReceiptUrl] = useState(null);
@@ -541,7 +549,7 @@ function ApproveModal({
       open
       onClose={onClose}
       size="lg"
-      title={t("payments.approve")}
+      title={isApplyMode ? t("payments.applyPayment") : t("payments.approve")}
       description={paymentInfo.description}
       footer={
         <>
@@ -552,7 +560,9 @@ function ApproveModal({
             onClick={() => handleApprove(selectedFile)}
             loading={approveLoading}
           >
-            {t("payments.approvePayment")}
+            {isApplyMode
+              ? t("payments.applyPayment")
+              : t("payments.approvePayment")}
           </Button>
         </>
       }
@@ -715,6 +725,10 @@ function ApproveModal({
             />
           </label>
 
+          {isApplyMode && (
+            <Banner tone="warning">{t("payments.applyWillMarkPaid")}</Banner>
+          )}
+
           <p className="text-micro text-ink-3">
             {t("payments.approveAmountHint")}
           </p>
@@ -822,6 +836,7 @@ export function PaymentDetailModal({
   userRole,
   onApprove,
   onReject,
+  onApply,
 }) {
   const { t } = useLocale();
   const { showToast } = useToast();
@@ -830,6 +845,9 @@ export function PaymentDetailModal({
   const currency = payment.contract?.currency || getDefaultCurrency();
   const contractGuid = paymentContractGuid(payment);
   const reference = contractGuid || payment.guid;
+  const canApplyDirectly =
+    userRole === "admin" &&
+    ["pending", "overdue"].includes(meta.statusLower);
 
   const handleDownload = async () => {
     try {
@@ -859,6 +877,9 @@ export function PaymentDetailModal({
         <span className="flex flex-wrap items-center gap-3">
           {t("payments.paymentNumber", { id: payment.id })}
           <Chip tone={meta.config.tone}>{meta.label}</Chip>
+          {canApplyDirectly && (
+            <Chip tone="warning">{t("payments.willMarkAsPaid")}</Chip>
+          )}
         </span>
       }
       description={payment.description}
@@ -878,6 +899,23 @@ export function PaymentDetailModal({
               onClick={onApprove}
             >
               {t("payments.approvePayment")}
+            </Button>
+          </>
+        ) : canApplyDirectly ? (
+          <>
+            <Button variant="secondary" onClick={onClose}>
+              {t("common.close")}
+            </Button>
+            <Button
+              disabled={meta.approvalBlocked}
+              title={
+                meta.approvalBlocked
+                  ? t("payments.reservationRequiresContract")
+                  : undefined
+              }
+              onClick={onApply}
+            >
+              {t("payments.applyPayment")}
             </Button>
           </>
         ) : (
@@ -1045,6 +1083,7 @@ ApproveModal.propTypes = {
   t: PropTypes.func.isRequired,
   hasReceipt: PropTypes.bool,
   handleDownloadReceipt: PropTypes.func,
+  mode: PropTypes.oneOf(["approve", "apply"]),
 };
 
 RejectPaymentModal.propTypes = {
@@ -1068,6 +1107,7 @@ PaymentDetailModal.propTypes = {
   userRole: PropTypes.string,
   onApprove: PropTypes.func,
   onReject: PropTypes.func,
+  onApply: PropTypes.func,
 };
 
 export default memo(PaymentItem);

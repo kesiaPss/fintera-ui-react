@@ -23,15 +23,15 @@ The tabs include their counts and act as filters:
 
 ## Search and dates
 
-- **Search** by customer, lot, or concept. Searches shorter than three characters are ignored.
+- **Search** by customer, lot, concept, or payment number. Text searches shorter than three characters are ignored; payment-number searches such as `#12` are exact.
 - **Start date** and **end date** limit the list to a date range.
 - Click a sortable column header to change the order.
 
 ## Rows
 
-Each row shows the customer, concept with project and lot, due date, amount (including accrued interest or overpayment), status, and actions. Overdue rows highlight the due date and amount in red.
+Each row shows the payment number, customer, concept with project and lot, due date, amount (including accrued interest or overpayment), status, and actions. Overdue rows highlight the due date and amount in red.
 
-For a **submitted** payment, admins see **Approve** and **Reject**. **Approve** is disabled for a reservation whose contract has not been approved yet; the button explains the reason. Everyone sees **Review**, which opens the payment detail, and paid rows expose the receipt download when one exists.
+For a **submitted** payment, admins see **Approve** and **Reject**. For a **pending or overdue** payment, the Review window shows a **Will mark as paid** warning and an **Apply Payment** shortcut, which opens the amount confirmation dialog. **Apply** is disabled for a reservation whose contract has not been approved yet; the button explains the reason. Everyone sees **Review**, which opens the payment detail, and paid rows expose the receipt download when one exists.
 
 ## Related
 
