@@ -466,27 +466,23 @@ const Analytics = () => {
             caption={todayLabel}
           />
 
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
-            <div className="h-full xl:col-span-2">
-              <AvailabilityByProject
-                distribution={distribution}
-                todayLabel={todayLabel}
-                t={t}
-              />
-            </div>
-            <div className="h-full xl:col-span-3">
-              <MoraCard
-                amount={overdue.amount}
-                installments={overdue.installments}
-                clients={overdue.clients}
-                aging={overdue.aging}
-                previousMonthTotal={overdue.previousMonthTotal}
-                topClients={overdue.topClients}
-                compareLabel={previousMonthLabel}
-                t={t}
-                formatCurrency={money}
-              />
-            </div>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <AvailabilityByProject
+              distribution={distribution}
+              todayLabel={todayLabel}
+              t={t}
+            />
+            <MoraCard
+              amount={overdue.amount}
+              installments={overdue.installments}
+              clients={overdue.clients}
+              aging={overdue.aging}
+              previousMonthTotal={overdue.previousMonthTotal}
+              topClients={overdue.topClients}
+              compareLabel={previousMonthLabel}
+              t={t}
+              formatCurrency={money}
+            />
           </div>
 
           <ClosingInsight insight={closingInsight} t={t} />
