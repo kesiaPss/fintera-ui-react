@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bar } from "react-chartjs-2";
 import PropTypes from "prop-types";
@@ -13,12 +13,12 @@ const SELLER_BAR_COLORS = {
   leader: "#16A34A",
   rest: "#86EFAC",
   others: "#CBD5E1",
-  contracts: "rgb(29, 78, 216)",
+  contracts: "#2563EB",
 };
 
 const CalendarIcon = () => (
   <svg
-    className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-ink-3"
+    className="h-3 w-3 shrink-0 text-ink-3"
     fill="none"
     viewBox="0 0 24 24"
     stroke="currentColor"
@@ -33,9 +33,11 @@ const CalendarIcon = () => (
   </svg>
 );
 
-const ChevronIcon = () => (
+const ChevronIcon = ({ open = false }) => (
   <svg
-    className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-ink-3"
+    className={`h-3 w-3 shrink-0 text-ink-3 transition-transform ${
+      open ? "rotate-180" : ""
+    }`}
     fill="none"
     viewBox="0 0 24 24"
     stroke="currentColor"
@@ -44,6 +46,94 @@ const ChevronIcon = () => (
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
   </svg>
 );
+
+// Unit-testable but native selects render differently per browser (arrow,
+// baseline, option sheet), so the card-local month filter is a controlled
+// popover that matches the 07b frame exactly.
+const MonthFilter = ({ value, options, onChange, t }) => {
+  const [open, setOpen] = useState(false);
+  const wrapperRef = useRef(null);
+  const selected = options.find((option) => option.value === value);
+  const label = selected ? selected.label : t("analytics.allMonths");
+  const items = [{ value: "all", label: t("analytics.allMonths") }, ...options];
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handlePointer = (event) => {
+      if (!wrapperRef.current?.contains(event.target)) setOpen(false);
+    };
+    const handleKey = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointer);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointer);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrapperRef} className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t("analytics.sellerMonthFilter")}
+        onClick={() => setOpen((current) => !current)}
+        className="flex h-7 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-micro font-semibold text-ink-2 transition-colors hover:bg-surface-2"
+      >
+        <CalendarIcon />
+        <span className="whitespace-nowrap">{label}</span>
+        <ChevronIcon open={open} />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label={t("analytics.sellerMonthFilter")}
+          className="absolute right-0 top-[32px] z-40 max-h-64 min-w-40 overflow-y-auto rounded-control border border-line bg-surface p-1 shadow-pop"
+        >
+          {items.map((option) => {
+            const active = option.value === value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="menuitem"
+                aria-current={active ? "true" : undefined}
+                onClick={() => {
+                  setOpen(false);
+                  onChange(option.value);
+                }}
+                className={`flex w-full items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-left text-micro font-semibold transition-colors ${
+                  active
+                    ? "bg-surface-2 text-ink"
+                    : "text-ink-2 hover:bg-surface-2"
+                }`}
+              >
+                {option.label}
+                {active && (
+                  <span aria-hidden="true" className="text-brand-mid">
+                    ✓
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+MonthFilter.propTypes = {
+  value: PropTypes.string.isRequired,
+  options: PropTypes.arrayOf(
+    PropTypes.shape({ value: PropTypes.string, label: PropTypes.string })
+  ).isRequired,
+  onChange: PropTypes.func.isRequired,
+  t: PropTypes.func.isRequired,
+};
 
 const SellerPerformance = memo(
   ({
@@ -109,6 +199,9 @@ const SellerPerformance = memo(
               bottomLeft: 0,
               bottomRight: 0,
             },
+            // Higher order draws first (behind), so the line render below sits
+            // above the bars like the 07b frame.
+            order: 1,
             yAxisID: "y",
           },
           {
@@ -116,12 +209,16 @@ const SellerPerformance = memo(
             label: t("analytics.contractsApproved"),
             data: columns.map((seller) => seller.active_contracts),
             borderColor: SELLER_BAR_COLORS.contracts,
-            backgroundColor: "rgba(29, 78, 216, 0.15)",
+            backgroundColor: "rgba(37, 99, 235, 0.12)",
             borderWidth: 2,
-            pointRadius: 4,
-            pointHoverRadius: 6,
+            pointRadius: 3.5,
+            pointHoverRadius: 5,
+            pointBackgroundColor: "#FFFFFF",
+            pointBorderColor: SELLER_BAR_COLORS.contracts,
+            pointBorderWidth: 2,
             fill: false,
             tension: 0.4,
+            order: 0,
             yAxisID: "y1",
           },
         ],
@@ -163,23 +260,12 @@ const SellerPerformance = memo(
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative inline-flex items-center">
-              <CalendarIcon />
-              <select
-                aria-label={t("analytics.sellerMonthFilter")}
-                value={monthFilter}
-                onChange={(event) => setMonthFilter(event.target.value)}
-                className="h-7 w-[150px] appearance-none rounded-lg border border-line bg-surface pl-7 pr-6 text-micro font-semibold text-ink-2 outline-none"
-              >
-                <option value="all">{t("analytics.allMonths")}</option>
-                {monthOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronIcon />
-            </div>
+            <MonthFilter
+              value={monthFilter}
+              options={monthOptions}
+              onChange={setMonthFilter}
+              t={t}
+            />
             <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-brand-mid" />
               <span className="text-micro font-semibold text-ink-3">
