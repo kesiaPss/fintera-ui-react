@@ -1,6 +1,7 @@
 import { useState, useRef, memo, useEffect } from "react";
 import { parseISO, isBefore, startOfDay } from "date-fns";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
 import { paymentsApi } from "../api";
 import { formatStatus } from "../../../shared/utils/formatStatus";
@@ -9,6 +10,7 @@ import { useToast } from "../../../contexts/ToastContext";
 import { getDefaultCurrency } from "../../../shared/utils/formatSettings";
 import { formatCurrency, formatDate } from "../../../shared/utils/formatters";
 import { reservationApprovalBlocked } from "../utils/approval";
+import { contractSchedulePath, paymentContractGuid } from "../utils/contractLinks";
 import { Button, Chip, Dialog } from "@/shared/ui";
 
 // Pure helpers shared by the card view and the desktop table on the payments page
@@ -169,10 +171,13 @@ function PaymentItem({
   userRole,
   refreshPayments,
   onClick,
+  onViewPayment,
+  onOpenContract,
   _isMobileCard = false,
 }) {
   const { t } = useLocale();
   const { showToast } = useToast();
+  const contractGuid = paymentContractGuid(paymentInfo);
 
   const [showApproveModal, setShowApproveModal] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
@@ -328,6 +333,22 @@ function PaymentItem({
               .filter(Boolean)
               .join(" · ") || "—"}
           </p>
+          {contractGuid && (
+            <p className="mt-1 text-micro text-ink-3">
+              {t("payments.contract")}:{" "}
+              <button
+                type="button"
+                title={contractGuid}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onOpenContract?.(contractGuid);
+                }}
+                className="font-mono font-semibold text-brand-strong hover:underline"
+              >
+                {String(contractGuid).slice(0, 8)}
+              </button>
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-end justify-between gap-2 border-t border-line pt-3">
@@ -393,6 +414,18 @@ function PaymentItem({
                 }}
               >
                 {t("payments.receipt")}
+              </Button>
+            )}
+            {typeof onViewPayment === "function" && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onViewPayment();
+                }}
+              >
+                {t("payments.viewPayment")}
               </Button>
             )}
           </div>
@@ -795,8 +828,8 @@ export function PaymentDetailModal({
 
   const meta = getPaymentMeta(payment, t);
   const currency = payment.contract?.currency || getDefaultCurrency();
-  const reference =
-    payment.contract?.guid || payment.contract_guid || payment.guid;
+  const contractGuid = paymentContractGuid(payment);
+  const reference = contractGuid || payment.guid;
 
   const handleDownload = async () => {
     try {
@@ -934,7 +967,18 @@ export function PaymentDetailModal({
                   formatDate(payment.approved_at),
                   "text-brand-strong"
                 )}
-              {reference &&
+              {contractGuid &&
+                detailRow(
+                  t("payments.contract"),
+                  <Link
+                    to={contractSchedulePath(contractGuid)}
+                    className="font-mono text-brand-strong hover:underline"
+                  >
+                    {String(contractGuid).slice(0, 12)}
+                  </Link>
+                )}
+              {!contractGuid &&
+                reference &&
                 detailRow(t("contracts.id") || "ID", String(reference).slice(0, 12))}
               {payment.authorization_number &&
                 detailRow(t("payments.referenceNumber"), payment.authorization_number)}
@@ -983,6 +1027,8 @@ PaymentItem.propTypes = {
   userRole: PropTypes.string,
   refreshPayments: PropTypes.func,
   onClick: PropTypes.func,
+  onViewPayment: PropTypes.func,
+  onOpenContract: PropTypes.func,
   isMobileCard: PropTypes.bool,
 };
 

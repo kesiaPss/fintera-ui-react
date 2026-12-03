@@ -42,6 +42,15 @@ payments, edit mora (late fees), and inspect the ledger and notes.
   lot card with project, area, dimensions, unit, price, status and address.
   **View lot** opens `LotDetailsModal` from the contract without leaving the page.
 
+## Entry points
+
+- The contract detail page opens the schedule with `/contracts/:guid?tab=cronograma`.
+- On `/payments`, clicking a payment row (or a mobile card) navigates to that
+  URL, so the schedule opens directly. The table's **Contract** column and the
+  card's contract reference link to the contract detail instead.
+- Mobile cards keep the payment receipt and approval flow reachable through the
+  **Review** action.
+
 ## API
 
 Contract and payment calls live in `src/features/contracts/api.js`

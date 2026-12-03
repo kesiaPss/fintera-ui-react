@@ -1,4 +1,5 @@
 import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import * as matchers from "@testing-library/jest-dom/matchers";
 import PaymentItem, { PaymentDetailModal } from "./PaymentItem";
@@ -8,6 +9,8 @@ expect.extend(matchers);
 const translations = {
   "payments.approve": "Aprobar",
   "payments.reject": "Rechazar",
+  "payments.viewPayment": "Revisar",
+  "payments.contract": "Contrato",
   "payments.referenceNumber": "Número de referencia",
   "payments.payerAccount": "Cuenta de origen",
   "payments.reservationRequiresContract":
@@ -154,6 +157,73 @@ describe("PaymentItem receipt metadata", () => {
     expect(
       screen.queryByText(translations["payments.payerAccount"])
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("PaymentItem contract reference", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  const linkedPayment = {
+    ...basePayment,
+    contract: { status: "approved", guid: "contract-guid-1234" },
+  };
+
+  it("links the contract reference to the contract schedule tab", () => {
+    render(
+      <MemoryRouter>
+        <PaymentDetailModal payment={linkedPayment} onClose={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(translations["payments.contract"])).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "contract-gui" })).toHaveAttribute(
+      "href",
+      "/contracts/contract-guid-1234?tab=cronograma"
+    );
+  });
+
+  it("opens the contract from the mobile card without triggering the card action", () => {
+    const onClick = vi.fn();
+    const onOpenContract = vi.fn();
+
+    render(
+      <PaymentItem
+        paymentInfo={linkedPayment}
+        userRole="admin"
+        refreshPayments={vi.fn()}
+        isMobileCard
+        onClick={onClick}
+        onOpenContract={onOpenContract}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "contract" }));
+
+    expect(onOpenContract).toHaveBeenCalledWith("contract-guid-1234");
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("exposes a review button that opens the payment detail", () => {
+    const onClick = vi.fn();
+    const onViewPayment = vi.fn();
+
+    render(
+      <PaymentItem
+        paymentInfo={basePayment}
+        userRole="admin"
+        refreshPayments={vi.fn()}
+        isMobileCard
+        onClick={onClick}
+        onViewPayment={onViewPayment}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /revisar/i }));
+
+    expect(onViewPayment).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
   });
 });
 

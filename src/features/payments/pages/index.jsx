@@ -1,6 +1,6 @@
 import { useState, useContext, useMemo, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import useDebounce from "../../../hooks/useDebounce";
 import PaymentItem, {
   PaymentDetailModal,
@@ -26,6 +26,11 @@ import {
 } from "@/shared/ui";
 import { formatCurrency, formatDate } from "@/shared/utils/formatters";
 import { readPagination } from "@/shared/utils/pagination";
+import {
+  contractDetailPath,
+  contractSchedulePath,
+  paymentContractGuid,
+} from "../utils/contractLinks";
 
 const PER_PAGE = 20;
 
@@ -78,6 +83,7 @@ function Payments() {
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebounce(searchInput, 400);
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [status, setStatus] = useState(searchParams.get("status") || "");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -245,6 +251,27 @@ function Payments() {
         ),
       },
       {
+        key: "contract",
+        header: t("payments.contract"),
+        render: (payment) => {
+          const guid = paymentContractGuid(payment);
+          if (!guid) return <span className="text-ink-3">—</span>;
+          return (
+            <button
+              type="button"
+              title={guid}
+              onClick={(event) => {
+                event.stopPropagation();
+                navigate(contractDetailPath(guid));
+              }}
+              className="max-w-[12ch] truncate rounded-chip bg-surface-2 px-2 py-0.5 font-mono text-micro font-semibold text-brand-strong transition-colors hover:bg-brand-soft"
+            >
+              {String(guid).slice(0, 8)}
+            </button>
+          );
+        },
+      },
+      {
         key: "description",
         header: t("payments.concept"),
         sortable: true,
@@ -346,14 +373,20 @@ function Payments() {
                         ? t("payments.reservationRequiresContract")
                         : undefined
                     }
-                    onClick={() => setApprovalPayment(payment)}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setApprovalPayment(payment);
+                    }}
                   >
                     {t("payments.approve")}
                   </Button>
                   <Button
                     size="sm"
                     variant="danger"
-                    onClick={() => setRejectionPayment(payment)}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setRejectionPayment(payment);
+                    }}
                   >
                     {t("payments.reject")}
                   </Button>
@@ -362,7 +395,8 @@ function Payments() {
               <Button
                 size="sm"
                 variant="secondary"
-                onClick={() => {
+                onClick={(event) => {
+                  event.stopPropagation();
                   setSelectedPayment(payment);
                   setShowDetailModal(true);
                 }}
@@ -376,7 +410,7 @@ function Payments() {
         },
       },
     ],
-    [t, userRole]
+    [t, userRole, navigate]
   );
 
   // Approval state is edited inside ApproveModal; keep it page-level so the
@@ -606,6 +640,10 @@ function Payments() {
                     getRowKey={(payment) => payment.id}
                     sort={sort}
                     onSortChange={handleSortChange}
+                    onRowClick={(payment) => {
+                      const guid = paymentContractGuid(payment);
+                      if (guid) navigate(contractSchedulePath(guid));
+                    }}
                     empty={
                       <div className="p-5">
                         <EmptyState
@@ -624,10 +662,13 @@ function Payments() {
                         userRole={userRole}
                         refreshPayments={handleRefresh}
                         isMobileCard
-                        onClick={() => {
+                        onViewPayment={() => {
                           setSelectedPayment(payment);
                           setShowDetailModal(true);
                         }}
+                        onOpenContract={(guid) =>
+                          navigate(contractDetailPath(guid))
+                        }
                       />
                     )}
                   />
