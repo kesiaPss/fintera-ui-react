@@ -452,14 +452,17 @@ previous numbering.
   number, one action.
 - `MoraCard` data (implemented): `GET /payments/stats` returns a nested
   `overdue` object with `aging.days_30 / days_60 / days_90_plus` (amount +
-  installments + client counts, capital basis summing to `total_overdue`),
-  `previous_month_total` and `top_clients {count, share}`. `SellerPerformance`
-  reads `GET /analytics/sellers` with `start_date/end_date` honoring
-  `seller_id`, `total_sales` (contracted amount — not collected) and
-  `active_contracts` (approved in the window); the names stay for
-  compatibility. `Ver todos →` opens `/analytics/sellers`; growth's
-  `Ver todos →` opens `/analytics/growth` (both admin-only, fed by the same
-  endpoints without the top-N cap).
+  `previous_amount` at the previous month-end + installments + client counts,
+  capital basis summing to `total_overdue` and to `previous_month_total`),
+  `previous_month_total` and `top_clients {count, share}`. The card footer
+  pairs the total MoM delta with the 90+ bucket delta (`la mora +90 días
+  creció X%`) and omits that clause when `previous_amount` is absent.
+  `SellerPerformance` reads `GET /analytics/sellers` with
+  `start_date/end_date` honoring `seller_id`, `total_sales` (contracted
+  amount — not collected) and `active_contracts` (approved in the window); the
+  names stay for compatibility. `Ver todos →` opens `/analytics/sellers`;
+  growth's `Ver todos →` opens `/analytics/growth` (both admin-only, fed by the
+  same endpoints without the top-N cap).
 - `GrowthByProject` never grows with the number of projects: it lists the four
   with the highest growth, adds an aggregated `Otros N proyectos` row (weighted
   average, muted bar) and a `Ver todos →` link in the header that opens the full

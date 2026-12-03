@@ -1431,7 +1431,14 @@
     "rankGrowthColumn": "Crecimiento vs. año anterior",
     "rankLotsColumn": "Lotes disponibles / total",
     "rankEmptySellers": "Sin ventas contratadas en este periodo.",
-    "rankEmptyGrowth": "Aún no hay proyectos con datos de crecimiento."
+    "rankEmptyGrowth": "Aún no hay proyectos con datos de crecimiento.",
+    "periodThisYear": "Este año {year}",
+    "periodQuarterShort": "T{quarter} {year}",
+    "moraInstallmentsMeta": "{count} cuotas vencidas",
+    "moraClientsMeta": "{count} clientes",
+    "mora90Grew": "la mora +90 días creció {percent}%",
+    "mora90Fell": "la mora +90 días disminuyó {percent}%",
+    "viewClients": "Ver clientes"
   },
   "sellerDashboard": {
     "welcomeBack": "Bienvenido de nuevo",

@@ -212,8 +212,9 @@ neutral message instead.
 
 The analytics page SHALL surface a mora panel that breaks the overdue
 balance into aging buckets — 30 days, 60 days, 90+ days — each with amount,
-installment count and share of the total, plus the month-over-month delta,
-and SHALL link to the overdue payments filter.
+installment count and share of the total, plus the month-over-month delta
+and the 90+ bucket's own delta against its previous month-end value, and
+SHALL link to the overdue payments filter.
 
 #### Scenario: Mora card links out
 
@@ -225,3 +226,10 @@ and SHALL link to the overdue payments filter.
 - **WHEN** the API returns overdue aging data
 - **THEN** the panel shows the three buckets with amount, installments and
   share, and their sum reconciles with the total overdue amount
+
+#### Scenario: 90+ bucket delta
+
+- **WHEN** the API returns `previous_amount` for the 90+ bucket
+- **THEN** the footer states how much the +90-day overdue grew or fell
+  relative to the previous month-end, and omits that clause when the field
+  is absent
