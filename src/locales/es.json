@@ -704,6 +704,7 @@
     "amountDue": "Monto de la cuota",
     "totalToCredit": "Total a acreditar",
     "client": "Cliente",
+    "contract": "Contrato",
     "searchPlaceholder": "Buscar cliente, lote o concepto",
     "dueShort": "Vence",
     "amountShort": "Monto",

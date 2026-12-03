@@ -698,6 +698,7 @@
     "amountDue": "Installment amount",
     "totalToCredit": "Total to credit",
     "client": "Client",
+    "contract": "Contract",
     "searchPlaceholder": "Search client, lot or concept",
     "dueShort": "Due",
     "amountShort": "Amount",
