@@ -24,6 +24,7 @@ export { default as Pagination } from "./Pagination";
 export { default as ProjectSelect } from "./ProjectSelect";
 export { default as Toggle } from "./Toggle";
 export { default as SegmentedControl } from "./SegmentedControl";
+export { default as Slider } from "./Slider";
 export { default as Menu } from "./Menu";
 export { default as FileUpload } from "./FileUpload";
 export { default as Stepper } from "./Stepper";

@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as matchers from "@testing-library/jest-dom/matchers";
 import { MemoryRouter } from "react-router-dom";
@@ -9,6 +15,8 @@ import { sellerApi } from "../../../seller/api";
 import { usersApi } from "../../../users/api";
 
 expect.extend(matchers);
+
+const DRAFT_KEY = "fintera:reserve-draft:14:239";
 
 const getValue = (object, path) =>
   path.split(".").reduce((current, key) => current?.[key], object);
@@ -38,6 +46,10 @@ vi.mock("@/contexts/LocaleContext", () => ({
 
 vi.mock("@/contexts/ToastContext", () => ({
   useToast: () => ({ showToast: vi.fn() }),
+}));
+
+vi.mock("@/shared/editor/MessageEditor", () => ({
+  default: () => <div data-testid="message-editor" />,
 }));
 
 vi.mock("framer-motion", () => {
@@ -71,6 +83,7 @@ const lot = {
 };
 
 beforeEach(() => {
+  localStorage.clear();
   projectsApi.getLot.mockResolvedValue({ lot });
   projectsApi.get.mockResolvedValue({ project: { name: "Portal Mar de Plata" } });
   sellerApi.listSellers.mockResolvedValue({
@@ -81,6 +94,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.clearAllMocks();
 });
 
@@ -105,18 +119,18 @@ const fillClient = () => {
 };
 
 const completeAndSubmit = async () => {
-  fireEvent.click(screen.getByRole("button", { name: "Next" }));
-  await screen.findByText("Financing plan");
-  fireEvent.change(screen.getByLabelText(/Down Payment Amount/), {
-    target: { value: "150000" },
-  });
-  fireEvent.change(screen.getByLabelText(/Reservation Amount/), {
-    target: { value: "75000" },
-  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "Continue to financing" })
+  );
+  await screen.findByRole("heading", { name: "Financing plan" });
+  await waitFor(() =>
+    expect(screen.getByLabelText("Initial down payment").value).toBe("150000")
+  );
   fireEvent.click(
     screen.getByRole("button", { name: "Continue to documents" })
   );
-  fireEvent.click(screen.getByRole("button", { name: "Create Request" }));
+  await screen.findByRole("heading", { name: "Documents" });
+  fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
 };
 
 describe("Reserve page submit errors", () => {
@@ -154,5 +168,22 @@ describe("Reserve page submit errors", () => {
     await waitFor(() =>
       expect(screen.getByText("El lote ya no está disponible")).toBeInTheDocument()
     );
+  });
+
+  it("clears the saved draft after a successful create", async () => {
+    projectsApi.createContract.mockResolvedValue({ contract: { id: 1 } });
+    renderReserve();
+
+    await screen.findByText("Omoa · 12 sales");
+    fillClient();
+    fireEvent.click(screen.getAllByRole("button", { name: "Save draft" })[0]);
+    expect(localStorage.getItem(DRAFT_KEY)).not.toBeNull();
+
+    await completeAndSubmit();
+
+    await waitFor(() =>
+      expect(projectsApi.createContract).toHaveBeenCalledTimes(1)
+    );
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
   });
 });

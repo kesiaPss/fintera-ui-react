@@ -89,9 +89,9 @@ it while the record is pending.
 - **Admin Users:** `src/features/users/pages/index.jsx` shows the
   **HISTÓRICO** chip, the **Históricos** filter and a friendly **No email**
   label for placeholder accounts.
-- **Reservations:** `src/features/projects/pages/reserve/ReserveWizard.jsx`
-  searches the same `users` endpoint and marks historical results with the
-  **HISTÓRICO** chip.
+- **Reservations:** `ReserveWizard` owns the search state and
+  `ReserveStepClient.jsx` renders the same `users` endpoint results, marking
+  historical records with the **HISTÓRICO** chip.
 - **CSV:** `src/features/seller/utils/historicalCsv.js` and
   `src/features/seller/components/HistoricalImportSheet.jsx`. The template
   includes `tasa` and `comision`, mapped to `rate` and `commission_amount`.
