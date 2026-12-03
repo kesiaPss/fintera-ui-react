@@ -93,7 +93,12 @@ describe("MoraCard", () => {
         aging={{
           days_30: { amount: 1012834, installments: 4, clients: 3 },
           days_60: { amount: 615644, installments: 3, clients: 2 },
-          days_90_plus: { amount: 357470, installments: 5, clients: 3 },
+          days_90_plus: {
+            amount: 357470,
+            previous_amount: 319170,
+            installments: 5,
+            clients: 3,
+          },
         }}
         previousMonthTotal={1838000}
         topClients={{ count: 3, share: 62 }}
@@ -108,6 +113,27 @@ describe("MoraCard", () => {
       screen.getByText("analytics.moraConcentration")
     ).toBeInTheDocument();
     expect(screen.getByText("+8%")).toBeInTheDocument();
+    // 90+ went from 319,170 to 357,470 (+12%) and the clause uses the bucket delta.
+    expect(screen.getByText("analytics.mora90Grew")).toBeInTheDocument();
+  });
+
+  it("omits the 90+ clause when the bucket has no previous amount", () => {
+    render(
+      <MoraCard
+        amount={1000}
+        installments={2}
+        clients={1}
+        aging={{
+          days_30: { amount: 1000, installments: 2, clients: 1 },
+          days_60: { amount: 0, installments: 0, clients: 0 },
+          days_90_plus: { amount: 0, installments: 0, clients: 0 },
+        }}
+        t={t}
+        formatCurrency={formatCurrency}
+      />
+    );
+    expect(screen.queryByText("analytics.mora90Grew")).not.toBeInTheDocument();
+    expect(screen.queryByText("analytics.mora90Fell")).not.toBeInTheDocument();
   });
 
   it("falls back to totals when aging is absent", () => {
@@ -248,5 +274,6 @@ describe("buildClosingInsight", () => {
       <ClosingInsight insight={null} t={t} />
     );
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });

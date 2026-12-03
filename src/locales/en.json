@@ -1429,7 +1429,14 @@
     "rankGrowthColumn": "Growth vs. previous year",
     "rankLotsColumn": "Available / total lots",
     "rankEmptySellers": "No contracted sales in this period.",
-    "rankEmptyGrowth": "No projects with growth data yet."
+    "rankEmptyGrowth": "No projects with growth data yet.",
+    "periodThisYear": "This year {year}",
+    "periodQuarterShort": "Q{quarter} {year}",
+    "moraInstallmentsMeta": "{count} overdue installments",
+    "moraClientsMeta": "{count} clients",
+    "mora90Grew": "the +90-day overdue grew {percent}%",
+    "mora90Fell": "the +90-day overdue fell {percent}%",
+    "viewClients": "View clients"
   },
   "sellerDashboard": {
     "welcomeBack": "Welcome back",

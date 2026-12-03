@@ -139,9 +139,10 @@ describe("Analytics period orchestration", () => {
       expect(analyticsApi.getOverview).toHaveBeenCalledTimes(2)
     );
 
-    fireEvent.change(screen.getByLabelText(t("analytics.periodLabel")), {
-      target: { value: "month" },
-    });
+    fireEvent.click(screen.getByLabelText(t("analytics.periodLabel")));
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: t("analytics.periodMonth") })
+    );
 
     await waitFor(() =>
       expect(analyticsApi.getOverview).toHaveBeenCalledTimes(4)

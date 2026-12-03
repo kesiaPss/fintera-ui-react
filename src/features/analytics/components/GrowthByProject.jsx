@@ -90,19 +90,19 @@ const GrowthByProject = memo(({ performance, t }) => {
                   {row.name}
                 </span>
                 <div
-                  className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-2"
+                  className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-[5px] bg-track"
                   aria-hidden="true"
                 >
                   {showGrowth && (
                     <div
-                      className={`h-full rounded-full ${
-                        row.growth < 0
-                          ? row.isAggregate
+                      className={`h-full rounded-[5px] ${
+                        row.isAggregate
+                          ? row.growth < 0
                             ? "bg-danger/40"
-                            : "bg-danger"
-                          : row.isAggregate
-                            ? "bg-brand/40"
-                            : "bg-brand"
+                            : "bg-line-strong"
+                          : row.growth < 0
+                            ? "bg-danger"
+                            : "bg-brand-mid"
                       }`}
                       style={{
                         width: `${Math.min(Math.abs(row.growth), 100)}%`,
@@ -112,7 +112,7 @@ const GrowthByProject = memo(({ performance, t }) => {
                 </div>
                 <span
                   className={`w-16 shrink-0 text-right text-micro font-bold ${
-                    !showGrowth
+                    !showGrowth || row.isAggregate
                       ? "text-ink-3"
                       : row.growth < 0
                         ? "text-danger"

@@ -37,6 +37,7 @@
   --color-canvas: #f6f7f9;
   --color-surface: #ffffff;
   --color-surface-2: #f8fafc;
+  --color-track: #eef2f7;
   --color-line: #e5e9f0;
   --color-line-strong: #cbd5e1;
   --color-ink: #0f172a;
@@ -49,10 +50,24 @@
      than brand-soft. The dark value is provisional until the dark pass. */
   --color-brand-faint: #f0fdf4;
   --color-brand-faint-border: #bbf7d0;
+  /* Analytics charts: brand-light/muted are the softer green series, brand-mid
+     the emphasised one (e.g. the leading seller bar). */
+  --color-brand-light: #4ade80;
+  --color-brand-mid: #16a34a;
+  --color-brand-muted: #86efac;
   --color-danger: #b91c1c;
   --color-danger-soft: #fee2e2;
+  --color-danger-strong: #991b1b;
+  --color-danger-deep: #7f1d1d;
+  --color-danger-border: #fecaca;
+  --color-danger-faint: #fef2f2;
   --color-warning: #b45309;
   --color-warning-soft: #fef3c7;
+  --color-warning-base: #f59e0b;
+  --color-warning-strong: #92400e;
+  --color-warning-faint: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-orange-strong: #ea580c;
   --color-info: #1d4ed8;
   --color-info-soft: #dbeafe;
   --color-violet: #6d28d9;
@@ -122,6 +137,7 @@
     --color-canvas: #0b1220;
     --color-surface: #111827;
     --color-surface-2: #0f172a;
+    --color-track: #1f2937;
     --color-line: #1f2937;
     --color-line-strong: #334155;
     --color-ink: #f8fafc;
@@ -132,10 +148,22 @@
     --color-brand-soft: #052e16;
     --color-brand-faint: #052e16;
     --color-brand-faint-border: #14532d;
+    --color-brand-light: #4ade80;
+    --color-brand-mid: #16a34a;
+    --color-brand-muted: #166534;
     --color-danger: #fca5a5;
     --color-danger-soft: #450a0a;
+    --color-danger-strong: #fca5a5;
+    --color-danger-deep: #fecaca;
+    --color-danger-border: #7f1d1d;
+    --color-danger-faint: #450a0a;
     --color-warning: #fbbf24;
     --color-warning-soft: #451a03;
+    --color-warning-base: #fbbf24;
+    --color-warning-strong: #fcd34d;
+    --color-warning-faint: #422006;
+    --color-warning-border: #78350f;
+    --color-orange-strong: #fb923c;
     --color-info: #93c5fd;
     --color-info-soft: #172554;
     --color-violet: #c4b5fd;

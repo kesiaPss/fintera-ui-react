@@ -2,11 +2,48 @@ import { memo, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Bar } from "react-chartjs-2";
 import PropTypes from "prop-types";
-import { Select } from "@/shared/ui";
 import { formatLargeNumber } from "@/shared/utils/formatters";
 import ChartDataTable from "./ChartDataTable";
 
 const TOP_SELLERS = 10;
+
+// Bar series from the 07b frame: the leading seller is emphasised, the rest
+// share a softer green and the aggregate column is muted grey.
+const SELLER_BAR_COLORS = {
+  leader: "#16A34A",
+  rest: "#86EFAC",
+  others: "#CBD5E1",
+  contracts: "rgb(29, 78, 216)",
+};
+
+const CalendarIcon = () => (
+  <svg
+    className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-ink-3"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    aria-hidden="true"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+    />
+  </svg>
+);
+
+const ChevronIcon = () => (
+  <svg
+    className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-ink-3"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    aria-hidden="true"
+  >
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+  </svg>
+);
 
 const SellerPerformance = memo(
   ({
@@ -59,23 +96,26 @@ const SellerPerformance = memo(
             label: t("analytics.totalSales"),
             data: columns.map((seller) => seller.total_sales),
             backgroundColor: columns.map((seller) => {
-              if (seller.isOthers) return "rgba(100, 116, 139, 0.35)";
+              if (seller.isOthers) return SELLER_BAR_COLORS.others;
               if (Number(seller.total_sales) === maxAmount)
-                return "rgba(22, 163, 74, 0.9)";
-              return "rgba(22, 163, 74, 0.55)";
+                return SELLER_BAR_COLORS.leader;
+              return SELLER_BAR_COLORS.rest;
             }),
-            borderColor: columns.map((seller) =>
-              seller.isOthers ? "rgb(100, 116, 139)" : "rgb(22, 163, 74)"
-            ),
-            borderWidth: 1,
-            borderRadius: 6,
+            borderColor: "transparent",
+            borderWidth: 0,
+            borderRadius: {
+              topLeft: 4,
+              topRight: 4,
+              bottomLeft: 0,
+              bottomRight: 0,
+            },
             yAxisID: "y",
           },
           {
             type: "line",
             label: t("analytics.contractsApproved"),
             data: columns.map((seller) => seller.active_contracts),
-            borderColor: "rgb(29, 78, 216)",
+            borderColor: SELLER_BAR_COLORS.contracts,
             backgroundColor: "rgba(29, 78, 216, 0.15)",
             borderWidth: 2,
             pointRadius: 4,
@@ -122,14 +162,14 @@ const SellerPerformance = memo(
               {t("analytics.sellerPerformanceSubtitle")}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-1.5">
-              <span className="sr-only">{t("analytics.sellerMonthFilter")}</span>
-              <Select
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative inline-flex items-center">
+              <CalendarIcon />
+              <select
                 aria-label={t("analytics.sellerMonthFilter")}
                 value={monthFilter}
                 onChange={(event) => setMonthFilter(event.target.value)}
-                className="h-9 w-auto min-w-[150px] text-body"
+                className="h-7 w-[150px] appearance-none rounded-lg border border-line bg-surface pl-7 pr-6 text-micro font-semibold text-ink-2 outline-none"
               >
                 <option value="all">{t("analytics.allMonths")}</option>
                 {monthOptions.map((option) => (
@@ -137,17 +177,18 @@ const SellerPerformance = memo(
                     {option.label}
                   </option>
                 ))}
-              </Select>
-            </label>
-            <div className="flex items-center gap-1.5 rounded-control bg-surface-2 px-2.5 py-1.5">
-              <span className="h-2 w-2 rounded-full bg-brand" />
-              <span className="text-micro font-semibold text-ink-2">
+              </select>
+              <ChevronIcon />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-brand-mid" />
+              <span className="text-micro font-semibold text-ink-3">
                 {t("analytics.totalSales")}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 rounded-control bg-surface-2 px-2.5 py-1.5">
+            <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-info" />
-              <span className="text-micro font-semibold text-ink-2">
+              <span className="text-micro font-semibold text-ink-3">
                 {t("analytics.contractsApproved")}
               </span>
             </div>

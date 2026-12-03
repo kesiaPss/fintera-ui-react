@@ -6,10 +6,14 @@ const CATEGORY_META = [
   {
     key: "installments",
     labelKey: "analytics.mixInstallments",
-    color: "bg-brand-strong",
+    color: "bg-brand-light",
   },
-  { key: "late_interest", labelKey: "analytics.mixLateInterest", color: "bg-warning" },
-  { key: "other", labelKey: "analytics.mixOther", color: "bg-info" },
+  {
+    key: "late_interest",
+    labelKey: "analytics.mixLateInterest",
+    color: "bg-warning-base",
+  },
+  { key: "other", labelKey: "analytics.mixOther", color: "bg-line-strong" },
 ];
 
 const IncomeMixCard = memo(({ incomeMix, total, rangeLabel, t, formatCurrency }) => {
@@ -82,7 +86,7 @@ const IncomeMixCard = memo(({ incomeMix, total, rangeLabel, t, formatCurrency })
 
       <div
         aria-hidden="true"
-        className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-surface-2"
+        className="mt-3 flex h-7 w-full overflow-hidden rounded-lg bg-surface-2"
       >
         {categories.values.map((item) => (
           <div
@@ -114,7 +118,7 @@ const IncomeMixCard = memo(({ incomeMix, total, rangeLabel, t, formatCurrency })
       </ul>
 
       {insight && (
-        <p className="mt-4 border-t border-line pt-3 text-micro font-medium text-ink-3">
+        <p className="mt-4 rounded-lg bg-surface-2 px-3 py-2.5 text-micro font-medium text-ink-2">
           {insight}
         </p>
       )}
