@@ -186,7 +186,9 @@ function Contract() {
 
   const filters = useMemo(() => {
     const obj = {};
-    const trimmedTerm = searchTerm.trim();
+    // The contract number renders as "#125"; the "#" is display formatting,
+    // not part of the guid or the searchable id.
+    const trimmedTerm = searchTerm.trim().replace(/^#/, "");
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (trimmedTerm) {
       if (uuidRegex.test(trimmedTerm)) {

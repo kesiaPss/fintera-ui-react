@@ -376,6 +376,119 @@ describe("Seller workspace collections", () => {
       await screen.findByText("No pending balances")
     ).toBeInTheDocument();
   });
+
+  it("finds a collection by contract guid", async () => {
+    renderWorkspace("/vendedor/cobros");
+
+    await screen.findAllByText("Milton Perez");
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "contract-1" },
+    });
+
+    expect(
+      screen.getAllByText("Milton Perez").length
+    ).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "contract-3" },
+    });
+    expect(await screen.findByText("No results")).toBeInTheDocument();
+  });
+
+  it("finds a collection by the numeric contract id", async () => {
+    renderWorkspace("/vendedor/cobros");
+
+    await screen.findAllByText("Milton Perez");
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "16" },
+    });
+
+    expect(
+      screen.getAllByText("Milton Perez").length
+    ).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "17" },
+    });
+    expect(await screen.findByText("No results")).toBeInTheDocument();
+  });
+
+  it("finds a collection when the contract number is typed with the # prefix", async () => {
+    renderWorkspace("/vendedor/cobros");
+
+    await screen.findAllByText("Milton Perez");
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "#16" },
+    });
+
+    expect(
+      screen.getAllByText("Milton Perez").length
+    ).toBeGreaterThan(0);
+  });
+
+  it("matches only the exact contract number for numeric terms", async () => {
+    sellerApi.contracts.mockResolvedValue({
+      contracts: [
+        contracts[0],
+        {
+          ...contracts[0],
+          id: 116,
+          guid: "contract-116",
+          applicant_user_id: 12,
+          applicant_name: "Zulma Rivera",
+          lot_name: "Lote 116",
+          next_payment: {
+            ...contracts[0].next_payment,
+            due_date: "2026-11-01T00:00:00Z",
+          },
+        },
+      ],
+    });
+    renderWorkspace("/vendedor/cobros");
+
+    await screen.findAllByText("Zulma Rivera");
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "16" },
+    });
+
+    expect(
+      screen.getAllByText("Milton Perez").length
+    ).toBeGreaterThan(0);
+    expect(screen.queryAllByText("Zulma Rivera")).toHaveLength(0);
+  });
+
+  it("does not match lot numbers for numeric terms", async () => {
+    sellerApi.contracts.mockResolvedValue({
+      contracts: [
+        {
+          ...contracts[0],
+          id: 5,
+          guid: "contract-5",
+          applicant_user_id: 21,
+          applicant_name: "Numero Perez",
+        },
+        {
+          ...contracts[0],
+          id: 9,
+          guid: "contract-9",
+          applicant_user_id: 22,
+          applicant_name: "Lote Lopez",
+          lot_name: "Lote 005",
+        },
+      ],
+    });
+    renderWorkspace("/vendedor/cobros");
+
+    await screen.findAllByText("Lote Lopez");
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "5" },
+    });
+
+    expect(
+      screen.getAllByText("Numero Perez").length
+    ).toBeGreaterThan(0);
+    expect(screen.queryAllByText("Lote Lopez")).toHaveLength(0);
+  });
 });
 
 describe("Seller workspace documents", () => {
@@ -386,9 +499,9 @@ describe("Seller workspace documents", () => {
       screen.getByRole("heading", { level: 1, name: "Documents" })
     ).toBeInTheDocument();
     expect(
-      await screen.findByText("3 contracts with available documents")
+      await screen.findByText("3 registered contracts")
     ).toBeInTheDocument();
-    expect(screen.getByText("Contracts with documents")).toBeInTheDocument();
+    expect(screen.getByText("Registered contracts")).toBeInTheDocument();
     expect(screen.getByText("In review")).toBeInTheDocument();
     expect(screen.getAllByText("Submitted").length).toBeGreaterThan(0);
 
@@ -400,6 +513,72 @@ describe("Seller workspace documents", () => {
     fireEvent.click(downloads[0]);
 
     expect(reportsApi.downloadUserBalancePDF).toHaveBeenCalledWith(7);
+  });
+
+  it("finds a document by contract guid", async () => {
+    renderWorkspace("/vendedor/documentos");
+
+    await screen.findAllByRole("button", { name: "Download statement" });
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "contract-3" },
+    });
+
+    expect(
+      screen.getAllByText("Sergio Peralta").length
+    ).toBeGreaterThan(0);
+    expect(screen.queryAllByText("Milton Perez")).toHaveLength(0);
+  });
+
+  it("finds a document when the contract number is typed with the # prefix", async () => {
+    renderWorkspace("/vendedor/documentos");
+
+    await screen.findAllByRole("button", { name: "Download statement" });
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "#18" },
+    });
+
+    expect(
+      screen.getAllByText("Sergio Peralta").length
+    ).toBeGreaterThan(0);
+    expect(screen.queryAllByText("Milton Perez")).toHaveLength(0);
+  });
+
+  it("lists pending and cancelled contracts and finds them by number", async () => {
+    sellerApi.contracts.mockResolvedValue({
+      contracts: [
+        {
+          ...contracts[0],
+          id: 5,
+          guid: "contract-pending",
+          applicant_user_id: 21,
+          applicant_name: "Pending Paredes",
+          status: "pending",
+          next_payment: null,
+        },
+        {
+          ...contracts[0],
+          id: 6,
+          guid: "contract-cancelled",
+          applicant_user_id: 22,
+          applicant_name: "Cancelled Cruz",
+          status: "cancelled",
+          next_payment: null,
+        },
+      ],
+    });
+    renderWorkspace("/vendedor/documentos");
+
+    expect(await screen.findByText("Pending Paredes")).toBeInTheDocument();
+    expect(screen.getByText("Cancelled Cruz")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "5" },
+    });
+
+    expect(
+      screen.getAllByText("Pending Paredes").length
+    ).toBeGreaterThan(0);
+    expect(screen.queryAllByText("Cancelled Cruz")).toHaveLength(0);
   });
 });
 
