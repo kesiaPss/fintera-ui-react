@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
+import { Skeleton } from "@/shared/ui";
 
 const BUCKETS = [
   {
@@ -31,6 +32,7 @@ const MoraCard = memo(
     compareLabel,
     t,
     formatCurrency,
+    isLoading = false,
   }) => {
     const buckets = useMemo(() => {
       if (!aging) return null;
@@ -75,10 +77,31 @@ const MoraCard = memo(
       };
     }, [aging]);
 
+    if (isLoading) {
+      return (
+        <section
+          aria-label={t("analytics.moraTitle")}
+          className="card-hover flex h-full flex-col gap-3.5 rounded-xl border border-danger-border bg-danger-faint p-[18px]"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex flex-col gap-1.5">
+              <h3 className="text-body font-bold text-danger-strong">
+                {t("analytics.moraTitle")}
+              </h3>
+              <span className="inline-flex h-4 w-fit items-center rounded-[4px] border border-danger-border bg-surface px-[5px] text-[8px] font-bold uppercase leading-none tracking-wide text-warning">
+                {t("analytics.snapshotMarker")}
+              </span>
+            </div>
+          </div>
+          <Skeleton rows={10} />
+        </section>
+      );
+    }
+
     return (
       <section
         aria-label={t("analytics.moraTitle")}
-        className="flex h-full flex-col gap-3.5 rounded-xl border border-danger-border bg-danger-faint p-[18px]"
+        className="card-hover flex h-full flex-col gap-3.5 rounded-xl border border-danger-border bg-danger-faint p-[18px]"
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex flex-col gap-1.5">
@@ -234,6 +257,7 @@ MoraCard.propTypes = {
   compareLabel: PropTypes.string,
   t: PropTypes.func.isRequired,
   formatCurrency: PropTypes.func.isRequired,
+  isLoading: PropTypes.bool,
 };
 
 export default MoraCard;

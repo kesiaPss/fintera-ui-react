@@ -1,5 +1,6 @@
 import { memo, useMemo } from "react";
 import PropTypes from "prop-types";
+import { Skeleton } from "@/shared/ui";
 
 const CATEGORY_META = [
   { key: "down_payment", labelKey: "analytics.mixDownPayment", color: "bg-brand" },
@@ -16,7 +17,7 @@ const CATEGORY_META = [
   { key: "other", labelKey: "analytics.mixOther", color: "bg-line-strong" },
 ];
 
-const IncomeMixCard = memo(({ incomeMix, total, rangeLabel, t, formatCurrency }) => {
+const IncomeMixCard = memo(({ incomeMix, total, rangeLabel, t, formatCurrency, isLoading = false }) => {
   const categories = useMemo(() => {
     if (!incomeMix) return null;
     const values = CATEGORY_META.map((meta) => ({
@@ -45,12 +46,36 @@ const IncomeMixCard = memo(({ incomeMix, total, rangeLabel, t, formatCurrency })
     });
   }, [categories, t]);
 
+  if (isLoading) {
+    return (
+      <section
+        role="region"
+        aria-label={t("analytics.incomeMixTitle")}
+        className="card-hover rounded-card border border-line bg-surface p-5 hover:border-line-strong"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-title font-bold text-ink">
+            {t("analytics.incomeMixTitle")}
+          </h3>
+          {rangeLabel && (
+            <span className="text-micro font-medium text-ink-3">
+              {rangeLabel}
+            </span>
+          )}
+        </div>
+        <div className="mt-4">
+          <Skeleton rows={10} />
+        </div>
+      </section>
+    );
+  }
+
   if (!categories) {
     return (
       <section
         role="region"
         aria-label={t("analytics.incomeMixTitle")}
-        className="rounded-card border border-line bg-surface p-5"
+        className="card-hover rounded-card border border-line bg-surface p-5 hover:border-line-strong"
       >
         <h3 className="text-title font-bold text-ink">
           {t("analytics.incomeMixTitle")}
@@ -66,7 +91,7 @@ const IncomeMixCard = memo(({ incomeMix, total, rangeLabel, t, formatCurrency })
     <section
       role="region"
       aria-label={t("analytics.incomeMixTitle")}
-      className="rounded-card border border-line bg-surface p-5"
+      className="card-hover rounded-card border border-line bg-surface p-5 hover:border-line-strong"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-title font-bold text-ink">
@@ -139,6 +164,7 @@ IncomeMixCard.propTypes = {
   rangeLabel: PropTypes.string,
   t: PropTypes.func.isRequired,
   formatCurrency: PropTypes.func.isRequired,
+  isLoading: PropTypes.bool,
 };
 
 export default IncomeMixCard;

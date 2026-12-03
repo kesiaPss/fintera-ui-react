@@ -279,6 +279,17 @@
     background-size: 200% 100%;
     animation: ui-shimmer 1.4s linear infinite;
   }
+
+  /* Shared interactive surface used by Cards and analytics panels. */
+  .card-hover {
+    transition:
+      border-color 200ms ease-out,
+      box-shadow 200ms ease-out;
+  }
+
+  .card-hover:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
 }
 
 /* Custom animations for login page */

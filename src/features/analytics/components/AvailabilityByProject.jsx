@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
+import { Skeleton } from "@/shared/ui";
 
 const SEGMENTS = [
   { key: "available", labelKey: "analytics.available", color: "bg-surface-2" },
@@ -10,7 +11,7 @@ const SEGMENTS = [
 
 const LISTED_PROJECTS = 3;
 
-const AvailabilityByProject = memo(({ distribution, todayLabel, t }) => {
+const AvailabilityByProject = memo(({ distribution, todayLabel, t, isLoading = false }) => {
   const rows = useMemo(() => {
     const projects = Array.isArray(distribution?.projects)
       ? distribution.projects
@@ -71,20 +72,18 @@ const AvailabilityByProject = memo(({ distribution, todayLabel, t }) => {
     };
   }, [distribution]);
 
-  if (!distribution) {
+  if (isLoading || !distribution) {
     return (
       <section
         role="region"
         aria-label={t("analytics.availabilityTitle")}
-        className="rounded-card border border-line bg-surface p-5"
+        className="card-hover rounded-card border border-line bg-surface p-5 hover:border-line-strong"
       >
         <h3 className="text-title font-bold text-ink">
           {t("analytics.availabilityTitle")}
         </h3>
-        <div className="mt-4 flex flex-col gap-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-8 animate-pulse rounded-control bg-surface-2" />
-          ))}
+        <div className="mt-4">
+          <Skeleton rows={10} />
         </div>
       </section>
     );
@@ -94,7 +93,7 @@ const AvailabilityByProject = memo(({ distribution, todayLabel, t }) => {
     <section
       role="region"
       aria-label={t("analytics.availabilityTitle")}
-      className="rounded-card border border-line bg-surface p-5"
+      className="card-hover rounded-card border border-line bg-surface p-5 hover:border-line-strong"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-title font-bold text-ink">
@@ -216,6 +215,7 @@ AvailabilityByProject.propTypes = {
   distribution: PropTypes.object,
   todayLabel: PropTypes.string,
   t: PropTypes.func.isRequired,
+  isLoading: PropTypes.bool,
 };
 
 export default AvailabilityByProject;

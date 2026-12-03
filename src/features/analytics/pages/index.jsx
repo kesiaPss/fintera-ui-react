@@ -84,6 +84,7 @@ const Analytics = () => {
 
   const [periodLoading, setPeriodLoading] = useState(true);
   const [sellersLoading, setSellersLoading] = useState(true);
+  const [snapshotsLoading, setSnapshotsLoading] = useState(true);
 
   const projectParams = useMemo(
     () => (filterValue !== "All" ? { project_id: filterValue } : {}),
@@ -175,16 +176,21 @@ const Analytics = () => {
   // Snapshots: fetched once per project filter; the range never touches them.
   useEffect(() => {
     let cancelled = false;
+    setSnapshotsLoading(true);
     Promise.allSettled([
       analyticsApi.getDistribution(projectParams),
       paymentsApi.getStats(),
-    ]).then(([dist, stats]) => {
-      if (cancelled) return;
-      setDistribution(dist.status === "fulfilled" ? dist.value || null : null);
-      setPaymentsStats(
-        stats.status === "fulfilled" ? stats.value || null : null
-      );
-    });
+    ])
+      .then(([dist, stats]) => {
+        if (cancelled) return;
+        setDistribution(dist.status === "fulfilled" ? dist.value || null : null);
+        setPaymentsStats(
+          stats.status === "fulfilled" ? stats.value || null : null
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setSnapshotsLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -426,7 +432,11 @@ const Analytics = () => {
             })}
           />
 
-          <StatsGrid stats={statsForGrid} t={t} />
+          <StatsGrid
+            stats={statsForGrid}
+            t={t}
+            isLoading={periodLoading}
+          />
 
           <RevenueTrendChart
             trendData={trendData}
@@ -454,8 +464,13 @@ const Analytics = () => {
               rangeLabel={period.label}
               t={t}
               formatCurrency={money}
+              isLoading={periodLoading}
             />
-            <GrowthByProject performance={performance || []} t={t} />
+            <GrowthByProject
+              performance={performance || []}
+              t={t}
+              isLoading={periodLoading}
+            />
           </div>
         </section>
 
@@ -471,6 +486,7 @@ const Analytics = () => {
               distribution={distribution}
               todayLabel={todayLabel}
               t={t}
+              isLoading={snapshotsLoading}
             />
             <MoraCard
               amount={overdue.amount}
@@ -482,6 +498,7 @@ const Analytics = () => {
               compareLabel={previousMonthLabel}
               t={t}
               formatCurrency={money}
+              isLoading={snapshotsLoading}
             />
           </div>
 
