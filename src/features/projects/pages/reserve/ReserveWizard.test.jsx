@@ -60,6 +60,15 @@ const lot = {
   commissionRates: { direct: 5, bank: 4, cash: 3 },
 };
 
+// Intl renders `style: "currency"` with a non-breaking space between the code
+// and the amount, while testing-library normalizes element text to regular
+// spaces. Build the expected string the way the DOM exposes it.
+const fmt = (value) =>
+  `HNL ${Number(value).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
 const fillClient = () => {
   fireEvent.click(screen.getByRole("radio", { name: "New" }));
   fireEvent.change(screen.getByLabelText(/Full Name/), {
@@ -73,13 +82,17 @@ const fillClient = () => {
   });
 };
 
-const completeAndSubmit = async () => {
-  fireEvent.change(screen.getByLabelText(/Reservation Amount/), {
-    target: { value: "15000" },
-  });
+const fillFinancing = (prima = "150000", reserve = "75000") => {
   fireEvent.change(screen.getByLabelText(/Down Payment Amount/), {
-    target: { value: "0" },
+    target: { value: prima },
   });
+  fireEvent.change(screen.getByLabelText(/Reservation Amount/), {
+    target: { value: reserve },
+  });
+};
+
+const completeAndSubmit = async () => {
+  fillFinancing();
   fireEvent.click(
     screen.getByRole("button", { name: "Continue to documents" })
   );
@@ -255,5 +268,70 @@ describe("ReserveWizard seller question", () => {
     expect(
       screen.getByLabelText(/Down Payment Amount \(USD\)/)
     ).toBeInTheDocument();
+  });
+});
+
+describe("ReserveWizard financing rules", () => {
+  const reachFinancing = async () => {
+    render(<ReserveWizard lot={lot} currency="HNL" onSubmit={vi.fn()} />);
+    expect(await screen.findByText("Omoa · 12 sales")).toBeInTheDocument();
+    fillClient();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Financing plan")).toBeInTheDocument();
+  };
+
+  it("finances the price minus the prima and shows the prima balance", async () => {
+    await reachFinancing();
+    fillFinancing("300000", "150000");
+
+    // financed = 750000 − 300000; prima balance = 300000 − 150000;
+    // monthly = 450000 / 12. The reserve is not subtracted again.
+    expect(screen.getAllByText(fmt(450000)).length).toBeGreaterThan(0);
+    expect(screen.getByText(t("reservations.primaBalance"))).toBeInTheDocument();
+    expect(screen.getAllByText(fmt(150000)).length).toBeGreaterThan(0);
+    expect(screen.getByText(fmt(37500))).toBeInTheDocument();
+  });
+
+  it("blocks a reservation below the configured percentage of the prima", async () => {
+    await reachFinancing();
+    fillFinancing("300000", "100000");
+    fireEvent.click(screen.getByRole("button", { name: "Continue to documents" }));
+
+    expect(
+      screen.getByText(
+        t("reservations.minReserveAmount", {
+          amount: 150000,
+          currency: "HNL",
+          percent: 50,
+        })
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText("Financing plan")).toBeInTheDocument();
+  });
+
+  it("blocks a reservation greater than the prima", async () => {
+    await reachFinancing();
+    fillFinancing("200000", "300000");
+    fireEvent.click(screen.getByRole("button", { name: "Continue to documents" }));
+
+    expect(screen.getByText(t("reservations.reserveExceedsPrima"))).toBeInTheDocument();
+  });
+
+  it("clamps the payment term and the prima to the configured ranges", async () => {
+    await reachFinancing();
+
+    const term = screen.getByLabelText(/Payment Term/);
+    fireEvent.change(term, { target: { value: "30" } });
+    fireEvent.blur(term);
+    expect(term).toHaveValue(24);
+
+    const prima = screen.getByLabelText(/Down Payment Amount/);
+    fireEvent.change(prima, { target: { value: "700000" } });
+    fireEvent.blur(prima);
+    expect(prima).toHaveValue(600000);
+
+    fireEvent.change(prima, { target: { value: "1000" } });
+    fireEvent.blur(prima);
+    expect(prima).toHaveValue(150000);
   });
 });

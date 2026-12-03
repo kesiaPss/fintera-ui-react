@@ -43,16 +43,29 @@ function PaymentScheduleModal({ contract, open, onClose, onPaymentSuccess }) {
     const price = Number(currentContract.amount || 0);
     const reserve = Number(currentContract.reserve_amount || 0);
     const financingType = currentContract.financing_type?.toLowerCase();
+    const isDirect = financingType !== "cash" && financingType !== "bank";
 
+    // The reserve is an advance applied to the prima, and down_payment stores
+    // the total prima, so the financed amount never subtracts the reserve too.
     const downPayment =
-      financingType === "cash" || financingType === "bank"
-        ? 0
-        : Number(currentContract.down_payment || 0);
+      isDirect ? Number(currentContract.down_payment || 0) : 0;
     const term = Number(currentContract.payment_term || 0);
-    const financed = Math.max(price - (reserve + downPayment), 0);
+    const financed = isDirect
+      ? Math.max(price - downPayment, 0)
+      : Math.max(price - reserve, 0);
+    const primaBalance = Math.max(downPayment - reserve, 0);
     const monthly = term ? financed / term : 0;
     const interestRate = Number(currentContract.interest_rate || 0);
-    return { price, reserve, downPayment, financed, term, monthly, interestRate };
+    return {
+      price,
+      reserve,
+      downPayment,
+      primaBalance,
+      financed,
+      term,
+      monthly,
+      interestRate,
+    };
   }, [currentContract]);
 
   const activeMonths = useMemo(() => {

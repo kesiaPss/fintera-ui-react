@@ -8,7 +8,9 @@ Settings area. Personal account settings remain separate.
 | Route | Purpose |
 | --- | --- |
 | `/settings` | Redirects to `/settings/general` |
-| `/settings/general` | Application name and browser-tab preview |
+| `/settings/general` | Application name, support contacts, legal details, locale and timezone |
+| `/settings/finance` | Currency, prima/reserva percentages, payment-term range, hold hours and due windows |
+| `/settings/notifications` | Customer email notifications and reminder settings |
 | `/settings/branding` | Light/dark logos, guidance, and live previews |
 | `/settings/user/:userId` | Personal account settings, unchanged |
 
@@ -26,13 +28,20 @@ nested cards:
   updates `app_name` through `brandingApi.update()` and previews the browser
   tab. The preview shows the bundled favicon (`/pwa-64x64.png`): the browser
   icon is not derived from the 4:1 wordmark.
-- **Support and reservations** — support WhatsApp/email, hold hours, minimum
-  reservation amount, and reservation/down-payment due windows.
+- **Support** — support WhatsApp/email.
 - **Legal and contact** — legal name, tax ID, address, website, terms
   effective date, and the Spanish/English terms content.
-- **Notifications** — email notifications, overdue reminders, and upcoming
-  reminder lead time.
-- **Regional** — default currency, locale, and timezone.
+- **Regional** — default locale and timezone.
+
+`/settings/finance` (`src/features/branding/pages/finance.jsx`, rendered by
+`FinanceSettingsForm`) owns the money rules: default currency, prima min/max
+percent of the lot price, reservation minimum percent of the prima, payment-term
+min/max, reservation hold hours, and the reservation/down-payment due windows.
+The down-payment windows must be at least the reservation window.
+
+`/settings/notifications` (`src/features/branding/pages/notifications.jsx`) owns
+**Notifications** — email notifications, overdue reminders, and upcoming
+reminder lead time.
 
 The terms content uses a reusable Quill editor
 (`src/shared/editor/RichTextEditor.jsx`) with bold, italic, underline, H2/H3,
@@ -68,12 +77,21 @@ the same settings context.
 | Group | Fields |
 | --- | --- |
 | Support/legal | `support_whatsapp`, `support_email`, `legal_name`, `legal_tax_id`, `legal_address`, `website`, `terms_effective_date` |
-| Reservations | `reservation_hold_hours`, `reservation_min_amount`, `reservation_due_days`, `down_payment_due_days`, `down_payment_due_days_with_reservation` |
+| Finance | `default_currency`, `down_payment_min_percent`, `down_payment_max_percent`, `reservation_min_percent`, `payment_term_min`, `payment_term_max`, `reservation_hold_hours`, `reservation_due_days`, `down_payment_due_days`, `down_payment_due_days_with_reservation` |
 | Notifications | `email_notifications_enabled`, `upcoming_reminder_days`, `overdue_reminders_enabled` |
-| Regional | `default_currency`, `default_locale`, `timezone` |
+| Regional | `default_locale`, `timezone` |
 
-Defaults preserve the previous behavior: 48 hold hours, 5,000 minimum reserve,
-7/14/21 due days, one upcoming reminder day, notifications enabled, HNL, `es`,
+`reservation_min_amount` is deprecated: the reservation minimum is now
+`reservation_min_percent` (default 50) of the prima. The canonical financing rule
+is `saldo de prima = prima − reserva`, `monto financiado = precio − prima`,
+`cuota = monto financiado / plazo` — the reservation is an advance applied to the
+prima and is never subtracted again. The reservation wizard, the payment
+schedule modal/summary and the contract detail all follow it (bank/cash keep
+treating the prima as zero).
+
+Defaults preserve the previous behavior: 48 hold hours, 50% minimum reserve of
+the prima, 7/14/21 due days, prima 20–80% of the price, terms 3–24 months, one
+upcoming reminder day, notifications enabled, HNL, `es`,
 and `America/Tegucigalpa`. Empty contact/legal values fall back to the current
 hardcoded details: `support@omegatech.dev`, `+50431848112`, “Omegatech S. de
 R.L.” and `https://omegatech.dev/`.
@@ -151,9 +169,9 @@ uses `aria-live`, and the upload zone is keyboard operable.
 
 New strings use `settings.admin.*`, `branding.general.*`,
 `branding.brandIdentity.*`, `branding.supportReservations.*`,
-`branding.legal.*`, `branding.notifications.*`, `branding.regional.*`,
-`branding.guidance.*`, `branding.preview.*`, and `branding.upload.*` keys in
-`src/locales/en.json` and `src/locales/es.json`.
+`branding.finance.*`, `branding.legal.*`, `branding.notifications.*`,
+`branding.regional.*`, `branding.guidance.*`, `branding.preview.*`, and
+`branding.upload.*` keys in `src/locales/en.json` and `src/locales/es.json`.
 
 ## Tests
 
@@ -164,6 +182,7 @@ New strings use `settings.admin.*`, `branding.general.*`,
 - `src/features/branding/components/BrandIdentityForm.integration.test.jsx`
 - `src/contexts/BrandingContext.test.jsx`
 - `src/features/settings/components/GeneralSettingsForm.test.jsx`
+- `src/features/settings/components/FinanceSettingsForm.test.jsx`
 - `src/shared/editor/RichTextEditor.test.jsx`
 - `src/shared/editor/termsTemplate.test.js`
 - `src/shared/utils/brandTokens.test.js`

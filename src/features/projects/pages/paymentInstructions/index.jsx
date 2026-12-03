@@ -38,27 +38,10 @@ const TYPE_KEYS = {
   checking: "paymentInstructions.typeChecking",
 };
 
-const CURRENCY_SYMBOLS = {
-  HNL: "L",
-  USD: "$",
-};
-
 function maskAccountNumber(value) {
   const digits = String(value || "").replace(/\s+/g, "");
   if (!digits) return "****";
   return `**** ${digits.slice(-4)}`;
-}
-
-function formatAmount(value, currency) {
-  if (value === null || value === undefined || value === "") return "—";
-  const amount = Number(value);
-  if (Number.isNaN(amount)) return "—";
-  const formatted = amount.toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  const symbol = CURRENCY_SYMBOLS[currency] || currency;
-  return symbol ? `${symbol} ${formatted}` : formatted;
 }
 
 export default function PaymentInstructionsPage() {
@@ -79,9 +62,9 @@ export default function PaymentInstructionsPage() {
 
   const defaultCurrency =
     generalSettings.default_currency || getDefaultCurrency();
-  const reservationAmount = resolveSettingsNumber(
-    generalSettings.reservation_min_amount,
-    DEFAULT_GENERAL_SETTINGS.reservation_min_amount
+  const minReservePercent = resolveSettingsNumber(
+    generalSettings.reservation_min_percent,
+    DEFAULT_GENERAL_SETTINGS.reservation_min_percent
   );
 
   const load = useCallback(async () => {
@@ -508,10 +491,9 @@ export default function PaymentInstructionsPage() {
                       {t("paymentInstructions.reservationAmount")}
                     </span>
                     <span className="text-body font-bold tabular-nums text-ink">
-                      {formatAmount(
-                        reservationAmount,
-                        accountCurrency(defaultAccount)
-                      )}
+                      {t("paymentInstructions.reservationPercentValue", {
+                        percent: minReservePercent,
+                      })}
                     </span>
                   </div>
 

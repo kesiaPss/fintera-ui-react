@@ -107,11 +107,11 @@ const fillClient = () => {
 const completeAndSubmit = async () => {
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   await screen.findByText("Financing plan");
-  fireEvent.change(screen.getByLabelText(/Reservation Amount/), {
-    target: { value: "15000" },
-  });
   fireEvent.change(screen.getByLabelText(/Down Payment Amount/), {
-    target: { value: "0" },
+    target: { value: "150000" },
+  });
+  fireEvent.change(screen.getByLabelText(/Reservation Amount/), {
+    target: { value: "75000" },
   });
   fireEvent.click(
     screen.getByRole("button", { name: "Continue to documents" })

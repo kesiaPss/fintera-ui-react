@@ -32,9 +32,14 @@ const baseSettings = {
   support_email: "soporte@fintera.test",
   reservation_hold_hours: 48,
   reservation_min_amount: 5000,
+  reservation_min_percent: 50,
   reservation_due_days: 7,
   down_payment_due_days: 14,
   down_payment_due_days_with_reservation: 21,
+  down_payment_min_percent: 20,
+  down_payment_max_percent: 80,
+  payment_term_min: 3,
+  payment_term_max: 24,
   legal_name: "Fintera S.A.",
   legal_tax_id: "0801-1990-12345",
   legal_address: "Tegucigalpa",
@@ -63,25 +68,23 @@ beforeEach(() => {
 });
 
 describe("General settings sections", () => {
-  it("loads support and reservation values", () => {
+  it("loads the support channel values", () => {
     render(<GeneralSettingsForm />);
 
     expect(screen.getByLabelText("branding.supportReservations.whatsApp")).toHaveValue(
       "+50499998888"
     );
-    expect(screen.getByLabelText("branding.supportReservations.minAmount")).toHaveValue(
-      5000
+    expect(screen.getByLabelText("branding.supportReservations.email")).toHaveValue(
+      "soporte@fintera.test"
     );
+    expect(screen.queryByText("branding.supportReservations.minAmount")).toBeNull();
   });
 
-  it("saves only the support and reservation fields", async () => {
+  it("saves only the support fields", async () => {
     const { container } = render(<GeneralSettingsForm />);
 
     fireEvent.change(screen.getByLabelText("branding.supportReservations.whatsApp"), {
       target: { value: "+50488887777" },
-    });
-    fireEvent.change(screen.getByLabelText("branding.supportReservations.minAmount"), {
-      target: { value: "7500" },
     });
     fireEvent.submit(container.querySelector("form"));
 
@@ -89,11 +92,6 @@ describe("General settings sections", () => {
       expect(update).toHaveBeenCalledWith({
         support_whatsapp: "+50488887777",
         support_email: "soporte@fintera.test",
-        reservation_hold_hours: 48,
-        reservation_min_amount: 7500,
-        reservation_due_days: 7,
-        down_payment_due_days: 14,
-        down_payment_due_days_with_reservation: 21,
       });
     });
     expect(showToast).toHaveBeenCalledWith(
@@ -102,14 +100,14 @@ describe("General settings sections", () => {
     );
   });
 
-  it("blocks invalid support and reservation values inline", () => {
+  it("blocks invalid support values inline", () => {
     const { container } = render(<GeneralSettingsForm />);
 
     fireEvent.change(screen.getByLabelText("branding.supportReservations.whatsApp"), {
       target: { value: "abc" },
     });
-    fireEvent.change(screen.getByLabelText("branding.supportReservations.minAmount"), {
-      target: { value: "-1" },
+    fireEvent.change(screen.getByLabelText("branding.supportReservations.email"), {
+      target: { value: "not-an-email" },
     });
     fireEvent.submit(container.querySelector("form"));
 
@@ -118,26 +116,11 @@ describe("General settings sections", () => {
       screen.getAllByText("branding.supportReservations.errorWhatsApp").length
     ).toBeGreaterThan(0);
     expect(
-      screen.getAllByText("branding.supportReservations.errorMinAmount").length
+      screen.getAllByText("branding.supportReservations.errorEmail").length
     ).toBeGreaterThan(0);
   });
 
-  it("blocks a down payment window shorter than the reservation window", () => {
-    const { container } = render(<GeneralSettingsForm />);
-
-    fireEvent.change(
-      screen.getByLabelText("branding.supportReservations.downPaymentDueDays"),
-      { target: { value: "3" } }
-    );
-    fireEvent.submit(container.querySelector("form"));
-
-    expect(update).not.toHaveBeenCalled();
-    expect(
-      screen.getAllByText("branding.supportReservations.errorDueOrder").length
-    ).toBeGreaterThan(0);
-  });
-
-  it("discards support and reservation changes", async () => {
+  it("discards support changes", async () => {
     render(<GeneralSettingsForm />);
 
     const whatsapp = screen.getByLabelText("branding.supportReservations.whatsApp");
@@ -244,12 +227,11 @@ describe("General settings sections", () => {
     });
   });
 
-  it("saves regional defaults", async () => {
+  it("saves regional defaults without the currency", async () => {
     const { container } = render(<RegionalSettingsForm />);
 
-    fireEvent.change(screen.getByLabelText("branding.regional.currency"), {
-      target: { value: "USD" },
-    });
+    expect(screen.queryByText("branding.regional.currency")).toBeNull();
+
     fireEvent.change(screen.getByLabelText("branding.regional.locale"), {
       target: { value: "en" },
     });
@@ -257,7 +239,6 @@ describe("General settings sections", () => {
 
     await waitFor(() => {
       expect(update).toHaveBeenCalledWith({
-        default_currency: "USD",
         default_locale: "en",
         timezone: "America/Tegucigalpa",
       });

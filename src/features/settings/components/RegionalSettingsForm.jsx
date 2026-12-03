@@ -15,9 +15,8 @@ import {
   settingsLabelClass,
 } from "./settingsFormStyles";
 
-const FIELDS = ["default_currency", "default_locale", "timezone"];
+const FIELDS = ["default_locale", "timezone"];
 
-const CURRENCIES = ["HNL", "USD", "EUR"];
 const LOCALES = [
   { value: "es", label: "Español (es)" },
   { value: "en", label: "English (en)" },
@@ -60,13 +59,9 @@ function RegionalSettingsForm() {
 
   const submitDraft = async () => {
     const nextErrors = {};
-    const currency = String(draft.default_currency || "").trim().toUpperCase();
     const locale = String(draft.default_locale || "").trim();
     const timezone = String(draft.timezone || "").trim();
 
-    if (!/^[A-Z]{3}$/.test(currency)) {
-      nextErrors.default_currency = t("branding.regional.errorCurrency");
-    }
     if (!["es", "en"].includes(locale)) {
       nextErrors.default_locale = t("branding.regional.errorLocale");
     }
@@ -82,7 +77,7 @@ function RegionalSettingsForm() {
     setErrors({});
     setSaving(true);
     try {
-      await save({ default_currency: currency, default_locale: locale, timezone });
+      await save({ default_locale: locale, timezone });
       showToast(t("branding.regional.saved"), "success");
     } catch (requestError) {
       showToast(requestError?.message || t("branding.regional.error"), "error");
@@ -103,10 +98,6 @@ function RegionalSettingsForm() {
     }
   };
 
-  const currencyOptions =
-    draft.default_currency && !CURRENCIES.includes(draft.default_currency)
-      ? [draft.default_currency, ...CURRENCIES]
-      : CURRENCIES;
   const localeOptions =
     draft.default_locale && !LOCALES.some((item) => item.value === draft.default_locale)
       ? [{ value: draft.default_locale, label: draft.default_locale }, ...LOCALES]
@@ -129,34 +120,6 @@ function RegionalSettingsForm() {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className={settingsGridWideClass}>
-            <div>
-              <label htmlFor="default-currency" className={settingsLabelClass}>
-                {t("branding.regional.currency")}
-              </label>
-              <select
-                id="default-currency"
-                className={inputClass(errors.default_currency)}
-                value={draft.default_currency || "HNL"}
-                onChange={(event) => updateField("default_currency", event.target.value)}
-                aria-invalid={Boolean(errors.default_currency)}
-                aria-describedby="default-currency-help default-currency-error"
-              >
-                {currencyOptions.map((currency) => (
-                  <option key={currency} value={currency}>
-                    {currency}
-                  </option>
-                ))}
-              </select>
-              <p id="default-currency-help" className={settingsHelperClass}>
-                {t("branding.regional.currencyHint")}
-              </p>
-              {errors.default_currency && (
-                <p id="default-currency-error" role="alert" className={settingsErrorClass}>
-                  {errors.default_currency}
-                </p>
-              )}
-            </div>
-
             <div>
               <label htmlFor="default-locale" className={settingsLabelClass}>
                 {t("branding.regional.locale")}
