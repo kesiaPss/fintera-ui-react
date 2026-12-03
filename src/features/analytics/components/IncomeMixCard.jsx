@@ -40,8 +40,8 @@ const IncomeMixCard = memo(({ incomeMix, total, rangeLabel, t, formatCurrency })
     const topTwoShare = sorted[0].share + sorted[1].share;
     const interest = categories.values.find((v) => v.key === "late_interest");
     return t("analytics.mixInsight", {
-      share: topTwoShare.toFixed(0),
-      interestShare: interest ? interest.share.toFixed(0) : "0",
+      share: topTwoShare.toFixed(1),
+      interestShare: interest ? interest.share.toFixed(1) : "0.0",
     });
   }, [categories, t]);
 
@@ -111,7 +111,7 @@ const IncomeMixCard = memo(({ incomeMix, total, rangeLabel, t, formatCurrency })
               {formatCurrency(item.amount)}
             </span>
             <span className="w-12 shrink-0 text-right text-micro font-semibold tabular-nums text-ink-3">
-              {item.share.toFixed(0)}%
+              {item.share.toFixed(1)}%
             </span>
           </li>
         ))}

@@ -15,7 +15,15 @@ vi.mock("react-router-dom", async (importOriginal) => {
 });
 
 vi.mock("react-chartjs-2", () => ({
-  Bar: ({ data }) => <div data-testid="chart">{data.labels.join("|")}</div>,
+  Bar: ({ data }) => (
+    <div
+      data-testid="chart"
+      data-bar-order={data.datasets[0]?.order}
+      data-line-order={data.datasets[1]?.order}
+    >
+      {data.labels.join("|")}
+    </div>
+  ),
 }));
 vi.mock("./ChartDataTable", () => ({ default: () => null }));
 vi.mock("@/shared/ui", () => ({
@@ -74,14 +82,22 @@ describe("SellerPerformance", () => {
   it("exposes a card-local month filter and a link to the full ranking", () => {
     const onMonthChange = vi.fn();
     renderCard(makeSellers(3), onMonthChange);
-    fireEvent.change(
-      screen.getByLabelText("analytics.sellerMonthFilter"),
-      { target: { value: "0" } }
-    );
+    fireEvent.click(screen.getByLabelText("analytics.sellerMonthFilter"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "January" }));
     expect(onMonthChange).toHaveBeenCalledWith("0");
     expect(screen.getByText("analytics.viewAll")).toBeInTheDocument();
     expect(
       screen.getByText("analytics.sellerLocalFilterNotice")
     ).toBeInTheDocument();
+  });
+
+  it("draws the approved line above the bars", () => {
+    renderCard(makeSellers(3));
+    const chart = screen.getByTestId("chart");
+    // Chart.js draws lower order values last, so the line (0) sits on top of
+    // the bars (1).
+    expect(Number(chart.getAttribute("data-bar-order"))).toBeGreaterThan(
+      Number(chart.getAttribute("data-line-order"))
+    );
   });
 });

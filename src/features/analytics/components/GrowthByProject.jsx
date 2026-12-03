@@ -23,8 +23,11 @@ const GrowthByProject = memo(({ performance, t }) => {
     );
 
     const comparable = list.filter((row) => row.hasPrevious);
-    if (comparable.length <= LISTED_PROJECTS) return list;
+    if (list.length <= LISTED_PROJECTS) return list;
 
+    // Rank only projects with a previous window, but collapse the remainder of
+    // the full list so the card always shows "some projects + Otros" once it
+    // has more than four, even if fewer than four are comparable.
     const sorted = [...comparable].sort((a, b) => b.growth - a.growth);
     const listed = sorted.slice(0, LISTED_PROJECTS);
     const rest = list.filter((row) => !listed.includes(row));

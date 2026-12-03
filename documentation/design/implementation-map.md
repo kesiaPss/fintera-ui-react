@@ -388,10 +388,10 @@ previous numbering.
   charts are not read as duplicates: one answers *when* the money moves, the
   other *who* produced it.
 - **Local drill-down in `SellerPerformance`:** the card owns a `Todos los meses`
-  select (calendar icon) that narrows only that chart to one month inside the
-  selected year; the subtitle says `filtro propio de esta gráfica` so it is never
-  mistaken for the global range. Everything else on the page keeps the header
-  range.
+  popover control (calendar icon, 28px) that narrows only that chart to one
+  month inside the selected year; the subtitle says `filtro propio de esta
+  gráfica` so it is never mistaken for the global range. Everything else on the
+  page keeps the header range.
 - **`07c - Alternativas · Ventas vendedores`** (frame `l0Ja7`) is an evaluation
   board, not a product screen: it puts four options side by side — `A` horizontal
   ranking, `B` scatter (monto vs. contratos), `C` sales vs. target bullets, `D`
@@ -430,8 +430,9 @@ previous numbering.
   lives in `Composición de los ingresos`.
 - `IncomeMixCard` answers **what the money is made of**: a 100%
   stacked bar over the collected total with `Prima inicial`, `Cuotas de
-  financiamiento`, `Intereses por mora` and `Otros`, each with amount and share,
-  plus an insight line. It complements the trend (when) and the seller ranking
+  financiamiento`, `Intereses por mora` and `Otros`, each with amount and a
+  share shown with one decimal (`0.2%`), plus an insight line that uses the
+  same precision. It complements the trend (when) and the seller ranking
   (who) with composition, so no surface repeats another's question.
 - `SellerPerformance` is a **full-width combo chart**: one bar per seller
   (monto contratado, left axis `0`–`400M`, leader highlighted) and a solid blue
@@ -466,8 +467,10 @@ previous numbering.
 - `GrowthByProject` never grows with the number of projects: it lists the four
   with the highest growth, adds an aggregated `Otros N proyectos` row (weighted
   average, muted bar) and a `Ver todos →` link in the header that opens the full
-  ranking (`/analytics/growth`). The scale stays comparable because every row —
-  including the aggregate — uses the same `%` axis; no inner scroll.
+  ranking (`/analytics/growth`). Projects without previous-year data are folded
+  into `Otros`, so the card keeps the same shape even when fewer than four are
+  comparable. The scale stays comparable because every row — including the
+  aggregate — uses the same `%` axis; no inner scroll.
 - Remove the stuck `Cargando…` and the duplicated section headings.
 - Landing and product analytics are handled by **PostHog**. Do not build
   first-party visit tracking or a landing dashboard in the app.

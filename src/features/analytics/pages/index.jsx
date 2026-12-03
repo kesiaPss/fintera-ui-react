@@ -308,6 +308,7 @@ const Analytics = () => {
           position: "right",
           grid: { drawOnChartArea: false },
           border: { display: false },
+          beginAtZero: true,
           ticks: {
             color: "rgba(71, 85, 105, 0.85)",
             precision: 0,
