@@ -13,6 +13,8 @@ When you approve a payment:
 
 By default the approved amount is the installment plus its interest. You can lower or raise it; any excess above the obligation is treated as a capital repayment. Approving a **capital repayment** payment applies the whole amount to pending installments.
 
+Admins can also apply a pending or overdue payment directly from its **Review** window using **Apply Payment**. The warning explains that the action will mark the payment as paid before the amount confirmation opens.
+
 A **reservation** payment cannot be approved until the contract itself is approved. The Approve button stays disabled in that case.
 
 ## Reject

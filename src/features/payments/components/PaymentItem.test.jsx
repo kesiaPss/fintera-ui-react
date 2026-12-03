@@ -2,15 +2,23 @@ import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/re
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import * as matchers from "@testing-library/jest-dom/matchers";
-import PaymentItem, { PaymentDetailModal } from "./PaymentItem";
+import PaymentItem, {
+  ApproveModal,
+  PaymentDetailModal,
+} from "./PaymentItem";
 
 expect.extend(matchers);
 
 const translations = {
   "payments.approve": "Aprobar",
+  "payments.approvePayment": "Aprobar Pago",
   "payments.reject": "Rechazar",
   "payments.viewPayment": "Revisar",
   "payments.contract": "Contrato",
+  "payments.paymentNumber": "Pago #{id}",
+  "payments.applyPayment": "Aplicar Pago",
+  "payments.applyWillMarkPaid": "Esto marcará el pago como pagado.",
+  "payments.willMarkAsPaid": "Se marcará como pagado",
   "payments.referenceNumber": "Número de referencia",
   "payments.payerAccount": "Cuenta de origen",
   "payments.reservationRequiresContract":
@@ -224,6 +232,151 @@ describe("PaymentItem contract reference", () => {
 
     expect(onViewPayment).toHaveBeenCalledTimes(1);
     expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+describe("PaymentItem payment number", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("shows the payment ID on the mobile card", () => {
+    renderItem(basePayment);
+
+    expect(screen.getByText("#11")).toBeInTheDocument();
+  });
+});
+
+describe("PaymentDetailModal apply shortcut", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  const pendingPayment = {
+    ...basePayment,
+    status: "pending",
+    payment_type: "installment",
+    contract_status: "approved",
+  };
+
+  it("shows the warning and applies a pending payment for admins", () => {
+    const onApply = vi.fn();
+
+    render(
+      <MemoryRouter>
+        <PaymentDetailModal
+          payment={pendingPayment}
+          userRole="admin"
+          onClose={vi.fn()}
+          onApply={onApply}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(translations["payments.willMarkAsPaid"])).toBeInTheDocument();
+    const applyButton = screen.getByRole("button", {
+      name: translations["payments.applyPayment"],
+    });
+    expect(applyButton).toBeEnabled();
+
+    fireEvent.click(applyButton);
+    expect(onApply).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps submitted payments on the approval flow", () => {
+    render(
+      <MemoryRouter>
+        <PaymentDetailModal
+          payment={{ ...basePayment, contract: { status: "approved" } }}
+          userRole="admin"
+          onClose={vi.fn()}
+          onApprove={vi.fn()}
+          onReject={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.queryByText(translations["payments.willMarkAsPaid"])
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: translations["payments.applyPayment"],
+      })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: translations["payments.approvePayment"] })
+    ).toBeEnabled();
+  });
+
+  it("does not expose the shortcut for non-admin users", () => {
+    render(
+      <MemoryRouter>
+        <PaymentDetailModal
+          payment={pendingPayment}
+          userRole="seller"
+          onClose={vi.fn()}
+          onApply={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.queryByText(translations["payments.willMarkAsPaid"])
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: translations["payments.applyPayment"],
+      })
+    ).not.toBeInTheDocument();
+  });
+
+  it("disables applying a reservation whose contract is not approved", () => {
+    render(
+      <MemoryRouter>
+        <PaymentDetailModal
+          payment={{ ...pendingPayment, payment_type: "reservation", contract_status: "pending" }}
+          userRole="admin"
+          onClose={vi.fn()}
+          onApply={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByRole("button", { name: translations["payments.applyPayment"] })
+    ).toBeDisabled();
+  });
+});
+
+describe("ApproveModal apply mode", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("uses apply copy and warns that the payment becomes paid", () => {
+    render(
+      <ApproveModal
+        paymentInfo={{ id: 11, description: "Cuota", status: "pending" }}
+        onClose={vi.fn()}
+        handleApprove={vi.fn()}
+        approveLoading={false}
+        approvalResult={null}
+        editAmount={5000}
+        setEditAmount={vi.fn()}
+        editInterest={0}
+        setEditInterest={vi.fn()}
+        t={(key) => translations[key] ?? key}
+        hasReceipt={false}
+        handleDownloadReceipt={vi.fn()}
+        mode="apply"
+      />
+    );
+
+    expect(screen.getByText(translations["payments.applyWillMarkPaid"])).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: translations["payments.applyPayment"] })
+    ).toBeInTheDocument();
   });
 });
 

@@ -13,6 +13,8 @@ Cuando apruebas un pago:
 
 Por defecto, el monto aprobado es la cuota más su interés. Puedes bajarlo o subirlo; cualquier excedente sobre la obligación se trata como abono a capital. Aprobar un pago de tipo **abono a capital** aplica el monto completo a las cuotas pendientes.
 
+Los administradores también pueden aplicar un pago pendiente o vencido desde su ventana **Revisar** usando **Aplicar Pago**. La advertencia explica que la acción marcará el pago como pagado antes de abrir la confirmación del monto.
+
 Un pago de **reserva** no se puede aprobar hasta que el contrato esté aprobado. En ese caso, el botón Aprobar permanece deshabilitado.
 
 ## Rechazar
