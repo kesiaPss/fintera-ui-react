@@ -188,6 +188,12 @@ const PaymentSummary = ({
             {t("contracts.financed")}:{" "}
             <strong className="text-ink">{fmt(summary?.financed)}</strong>
           </span>
+          {Number(summary?.downPayment || 0) > 0 && (
+            <span className="inline-flex items-center gap-2 text-ink-3">
+              {t("contracts.primaBalance")}:{" "}
+              <strong className="text-ink">{fmt(summary?.primaBalance)}</strong>
+            </span>
+          )}
         </div>
       </Card>
     </div>

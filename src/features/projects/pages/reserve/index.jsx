@@ -17,9 +17,25 @@ function Reserve() {
   const { t } = useLocale();
   const { settings: generalSettings } = useGeneralSettings();
   const { id, lot_id } = useParams();
-  const minReserveAmount = resolveSettingsNumber(
-    generalSettings.reservation_min_amount,
-    DEFAULT_GENERAL_SETTINGS.reservation_min_amount
+  const minReservePercent = resolveSettingsNumber(
+    generalSettings.reservation_min_percent,
+    DEFAULT_GENERAL_SETTINGS.reservation_min_percent
+  );
+  const downPaymentMinPercent = resolveSettingsNumber(
+    generalSettings.down_payment_min_percent,
+    DEFAULT_GENERAL_SETTINGS.down_payment_min_percent
+  );
+  const downPaymentMaxPercent = resolveSettingsNumber(
+    generalSettings.down_payment_max_percent,
+    DEFAULT_GENERAL_SETTINGS.down_payment_max_percent
+  );
+  const paymentTermMin = resolveSettingsNumber(
+    generalSettings.payment_term_min,
+    DEFAULT_GENERAL_SETTINGS.payment_term_min
+  );
+  const paymentTermMax = resolveSettingsNumber(
+    generalSettings.payment_term_max,
+    DEFAULT_GENERAL_SETTINGS.payment_term_max
   );
   const defaultCurrency =
     generalSettings.default_currency || getDefaultCurrency();
@@ -419,7 +435,11 @@ function Reserve() {
                 cash: projectCommissionRateCash,
               },
             }}
-            minReserveAmount={minReserveAmount}
+            minReservePercent={minReservePercent}
+            downPaymentMinPercent={downPaymentMinPercent}
+            downPaymentMaxPercent={downPaymentMaxPercent}
+            paymentTermMin={paymentTermMin}
+            paymentTermMax={paymentTermMax}
             currency={defaultCurrency}
             submitting={formSubmitting}
             submitError={error}

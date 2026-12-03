@@ -63,7 +63,8 @@ const translations = {
   "paymentInstructions.saveInstructions": "Guardar instrucciones",
   "paymentInstructions.previewTitle": "Vista previa del cliente",
   "paymentInstructions.previewEmpty": "Agrega una cuenta predeterminada.",
-  "paymentInstructions.reservationAmount": "Monto de la reserva",
+  "paymentInstructions.reservationAmount": "Reserva mínima",
+  "paymentInstructions.reservationPercentValue": "{percent}% de la prima",
   "paymentInstructions.uploadReceipt": "Subir comprobante",
   "paymentInstructions.uploadReceiptHint": "Sube tu comprobante después de transferir.",
   "paymentInstructions.accountSheetNote":
@@ -103,7 +104,7 @@ vi.mock("@/contexts/LocaleContext", () => ({
 vi.mock("@/contexts/generalSettings", async (importOriginal) => ({
   ...(await importOriginal()),
   useGeneralSettings: () => ({
-    settings: { default_currency: "HNL", reservation_min_amount: 15000 },
+    settings: { default_currency: "HNL", reservation_min_percent: 50 },
   }),
 }));
 
@@ -203,12 +204,12 @@ describe("PaymentInstructionsPage", () => {
     expect(projectsApi.listPaymentInstructions).toHaveBeenCalledWith("1");
   });
 
-  it("shows the customer preview with the default account and reservation amount", async () => {
+  it("shows the customer preview with the default account and the reservation percentage", async () => {
     renderPage();
 
     expect(await screen.findByText("Vista previa del cliente")).toBeInTheDocument();
-    expect(screen.getByText("Monto de la reserva")).toBeInTheDocument();
-    expect(screen.getByText("L 15,000.00")).toBeInTheDocument();
+    expect(screen.getByText("Reserva mínima")).toBeInTheDocument();
+    expect(screen.getByText("50% de la prima")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Subir comprobante" })).toBeDisabled();
   });
 

@@ -10,8 +10,13 @@ import CreditScoreCard from "../../../contracts/components/CreditScoreCard";
 import { sellerApi } from "../../../seller/api";
 import { normalizeSellerList, sellerName } from "../../../seller/utils/assignment";
 import { readPagination } from "@/shared/utils/pagination";
+import { DEFAULT_GENERAL_SETTINGS } from "@/contexts/generalSettings";
 import { formatBytes } from "../../components/media/mediaFiles";
-import { validateClient, validateReserveAmount } from "./reserveRules";
+import {
+  minimumReserveAmount,
+  validateClient,
+  validateReserveAmount,
+} from "./reserveRules";
 import SellerQuestion from "./SellerQuestion";
 import {
   Banner,
@@ -32,7 +37,11 @@ const STEPS = (t) => [
 
 function ReserveWizard({
   lot,
-  minReserveAmount,
+  minReservePercent = DEFAULT_GENERAL_SETTINGS.reservation_min_percent,
+  downPaymentMinPercent = DEFAULT_GENERAL_SETTINGS.down_payment_min_percent,
+  downPaymentMaxPercent = DEFAULT_GENERAL_SETTINGS.down_payment_max_percent,
+  paymentTermMin = DEFAULT_GENERAL_SETTINGS.payment_term_min,
+  paymentTermMax = DEFAULT_GENERAL_SETTINGS.payment_term_max,
   currency,
   submitting = false,
   submitError = null,
@@ -262,26 +271,36 @@ function ReserveWizard({
   };
 
   // ===== Real-time financial calculations (derived) =====
+  // The reserve is an advance applied to the prima, and the prima (the
+  // contract's down_payment) is the total down payment: financed = price − prima.
   const {
     numericReserve,
     numericDownPayment,
+    numericPrimaBalance,
     financedAmount,
     monthlyPayment,
   } = useMemo(() => {
     const price = Number(lot.price) || 0;
     const reserveNum = parseFloat(reserveAmount) || 0;
     const downNum = parseFloat(downPayment) || 0;
-    const initial = reserveNum + downNum;
+    const isDirect = financingType === "direct";
 
-    const financed = price ? Math.max(price - initial, 0) : null;
+    const primaBalance = Math.max(downNum - reserveNum, 0);
+    // Bank and cash keep the previous behavior: the prima is ignored and the
+    // remaining balance is the price minus the reserve.
+    const financed = price
+      ? Math.max(price - (isDirect ? downNum : reserveNum), 0)
+      : null;
 
     const months =
       parseInt(paymentTerm, 10) > 0 ? parseInt(paymentTerm, 10) : null;
-    const monthly = financed !== null && months ? financed / months : null;
+    const monthly =
+      isDirect && financed !== null && months ? financed / months : null;
 
     return {
       numericReserve: reserveNum,
       numericDownPayment: downNum,
+      numericPrimaBalance: primaBalance,
       financedAmount: financed,
       monthlyPayment: monthly,
     };
@@ -290,7 +309,27 @@ function ReserveWizard({
     reserveAmount,
     downPayment,
     paymentTerm,
+    financingType,
   ]);
+
+  const lotPrice = Number(lot.price) || 0;
+  const primaMinPercent = Math.max(
+    Number(downPaymentMinPercent) || DEFAULT_GENERAL_SETTINGS.down_payment_min_percent,
+    0
+  );
+  const primaMaxPercent = Math.min(
+    Number(downPaymentMaxPercent) || DEFAULT_GENERAL_SETTINGS.down_payment_max_percent,
+    100
+  );
+  const minPrimaAmount = (lotPrice * primaMinPercent) / 100;
+  const maxPrimaAmount = (lotPrice * primaMaxPercent) / 100;
+  const minReserveForPrima = minimumReserveAmount(numericDownPayment, minReservePercent);
+
+  const clampNumber = (value, min, max) => {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return value;
+    return String(Math.min(Math.max(num, min), max));
+  };
 
   const formatCurrency = (v) => {
     if (v === null || v === undefined || isNaN(v)) return "—";
@@ -332,18 +371,40 @@ function ReserveWizard({
     const next = {};
     const amountError = validateReserveAmount(
       reserveAmount,
-      minReserveAmount,
+      financingType === "direct" ? numericDownPayment : 0,
+      minReservePercent,
       t,
       currency
     );
     if (amountError) next.reserveAmount = amountError;
 
     if (financingType === "direct") {
-      if (!paymentTerm || Number(paymentTerm) <= 0) {
+      const term = Number(paymentTerm);
+      if (!term || term <= 0) {
         next.paymentTerm = t("reservations.paymentTermRequired");
+      } else if (term < paymentTermMin || term > paymentTermMax) {
+        next.paymentTerm = t("reservations.paymentTermRange", {
+          min: paymentTermMin,
+          max: paymentTermMax,
+        });
       }
       if (downPayment === "" || downPayment === null || Number(downPayment) < 0) {
         next.downPayment = t("reservations.downPaymentRequired");
+      } else if (lotPrice) {
+        const prima = Number(downPayment);
+        if (prima < minPrimaAmount) {
+          next.downPayment = t("reservations.downPaymentBelowMin", {
+            amount: minPrimaAmount,
+            percent: downPaymentMinPercent,
+            currency,
+          });
+        } else if (prima > maxPrimaAmount) {
+          next.downPayment = t("reservations.downPaymentAboveMax", {
+            amount: maxPrimaAmount,
+            percent: downPaymentMaxPercent,
+            currency,
+          });
+        }
       }
     } else if (financingType === "bank" || financingType === "cash") {
       if (!maxPaymentDate || !maxPaymentDate.trim()) {
@@ -782,7 +843,10 @@ function ReserveWizard({
                     label={t("reservations.paymentTerm")}
                     required
                     error={errors.paymentTerm}
-                    hint={t("reservations.estimatedInstallment")}
+                    hint={t("reservations.paymentTermHint", {
+                      min: paymentTermMin,
+                      max: paymentTermMax,
+                    })}
                   >
                     <Input
                       type="number"
@@ -791,8 +855,14 @@ function ReserveWizard({
                         setPaymentTerm(e.target.value);
                         clearFieldError("paymentTerm");
                       }}
+                      onBlur={() =>
+                        setPaymentTerm((current) =>
+                          clampNumber(current, paymentTermMin, paymentTermMax)
+                        )
+                      }
                       required
-                      min={1}
+                      min={paymentTermMin}
+                      max={paymentTermMax}
                       invalid={!!errors.paymentTerm}
                     />
                   </Field>
@@ -825,12 +895,17 @@ function ReserveWizard({
                     required
                     error={errors.reserveAmount}
                     hint={
-                      minReserveAmount > 0
-                        ? t("reservations.minReserveHint", {
-                            amount: minReserveAmount,
-                            currency,
-                          })
-                        : undefined
+                      financingType !== "direct"
+                        ? undefined
+                        : numericDownPayment > 0
+                          ? t("reservations.minReserveHint", {
+                              amount: minReserveForPrima,
+                              percent: minReservePercent,
+                              currency,
+                            })
+                          : t("reservations.minReservePercentHint", {
+                              percent: minReservePercent,
+                            })
                     }
                   >
                     <Input
@@ -841,7 +916,12 @@ function ReserveWizard({
                         clearFieldError("reserveAmount");
                       }}
                       required
-                      min={minReserveAmount || 1}
+                      min={1}
+                      max={
+                        financingType === "direct" && numericDownPayment > 0
+                          ? numericDownPayment
+                          : undefined
+                      }
                       invalid={!!errors.reserveAmount}
                     />
                   </Field>
@@ -851,6 +931,14 @@ function ReserveWizard({
                       label={t("reservations.downPayment", { currency })}
                       required
                       error={errors.downPayment}
+                      hint={
+                        lotPrice
+                          ? t("reservations.downPaymentRangeHint", {
+                              min: downPaymentMinPercent,
+                              max: downPaymentMaxPercent,
+                            })
+                          : undefined
+                      }
                     >
                       <Input
                         type="number"
@@ -859,9 +947,21 @@ function ReserveWizard({
                           setDownPayment(e.target.value);
                           clearFieldError("downPayment");
                         }}
+                        onBlur={() =>
+                          setDownPayment((current) =>
+                            current === "" || current === null || !lotPrice
+                              ? current
+                              : clampNumber(
+                                  current,
+                                  minPrimaAmount,
+                                  maxPrimaAmount
+                                )
+                          )
+                        }
                         placeholder={t("reservations.requiredForDirect")}
                         required
-                        min={0}
+                        min={lotPrice ? minPrimaAmount : undefined}
+                        max={lotPrice ? maxPrimaAmount : undefined}
                         invalid={!!errors.downPayment}
                       />
                     </Field>
@@ -1077,6 +1177,15 @@ function ReserveWizard({
               </div>
             )}
 
+            {financingType === "direct" && numericDownPayment > 0 && (
+              <div className="flex items-center justify-between gap-3 text-label">
+                <span className="text-ink-3">{t("reservations.primaBalance")}</span>
+                <span className="font-bold tabular-nums text-ink">
+                  {formatCurrency(numericPrimaBalance)}
+                </span>
+              </div>
+            )}
+
             <div className="border-t border-line pt-3">
               <p className="text-micro font-bold uppercase tracking-wide text-ink-3">
                 {financingType === "bank" || financingType === "cash"
@@ -1193,7 +1302,11 @@ ReserveWizard.propTypes = {
       cash: PropTypes.number,
     }),
   }).isRequired,
-  minReserveAmount: PropTypes.number,
+  minReservePercent: PropTypes.number,
+  downPaymentMinPercent: PropTypes.number,
+  downPaymentMaxPercent: PropTypes.number,
+  paymentTermMin: PropTypes.number,
+  paymentTermMax: PropTypes.number,
   currency: PropTypes.string,
   submitting: PropTypes.bool,
   submitError: PropTypes.string,

@@ -28,6 +28,37 @@ const icons = {
       <path d="M5 17l4.5-4.5 3 3L16 12l3 5H5z" fill="currentColor" opacity=".35" />
     </svg>
   ),
+  finance: (
+    <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
+      <rect
+        x="3"
+        y="6"
+        width="18"
+        height="12"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M6 9.5v5M18 9.5v5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  ),
+  bell: (
+    <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
+      <path
+        d="M6 9.5a6 6 0 1112 0c0 3.2.8 4.7 1.6 5.6.4.5 0 1.4-.7 1.4H5.1c-.7 0-1.1-.9-.7-1.4C5.2 14.2 6 12.7 6 9.5z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10 19.5a2.2 2.2 0 004 0"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
   profile: (
     <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
       <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.6" />
@@ -137,6 +168,16 @@ function SettingsNav({ showOrganization = false, ariaLabel }) {
                 to: "/settings/general",
                 label: t("settings.admin.general"),
                 icon: icons.general,
+              },
+              {
+                to: "/settings/finance",
+                label: t("settings.admin.finance"),
+                icon: icons.finance,
+              },
+              {
+                to: "/settings/notifications",
+                label: t("settings.admin.notifications"),
+                icon: icons.bell,
               },
               {
                 to: "/settings/branding",

@@ -19,10 +19,17 @@ export const DEFAULT_GENERAL_SETTINGS = {
   terms_content_es: "",
   terms_content_en: "",
   reservation_hold_hours: 48,
+  // Deprecated: reservations are now validated as a percentage of the prima.
+  // The key is kept so cached and legacy payloads stay numeric.
   reservation_min_amount: 5000,
+  reservation_min_percent: 50,
   reservation_due_days: 7,
   down_payment_due_days: 14,
   down_payment_due_days_with_reservation: 21,
+  down_payment_min_percent: 20,
+  down_payment_max_percent: 80,
+  payment_term_min: 3,
+  payment_term_max: 24,
   email_notifications_enabled: true,
   upcoming_reminder_days: 1,
   overdue_reminders_enabled: true,
@@ -34,9 +41,14 @@ export const DEFAULT_GENERAL_SETTINGS = {
 const NUMBER_FIELDS = [
   "reservation_hold_hours",
   "reservation_min_amount",
+  "reservation_min_percent",
   "reservation_due_days",
   "down_payment_due_days",
   "down_payment_due_days_with_reservation",
+  "down_payment_min_percent",
+  "down_payment_max_percent",
+  "payment_term_min",
+  "payment_term_max",
   "upcoming_reminder_days",
 ];
 

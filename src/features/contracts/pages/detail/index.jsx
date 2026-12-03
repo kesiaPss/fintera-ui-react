@@ -515,6 +515,18 @@ function ContractDetail() {
   // The API exposes balance as paid - total: negative means an outstanding
   // debt, positive means the client overpaid (credit in their favor).
   const balance = Number(contract.balance ?? paid - total);
+  // The reserve is an advance applied to the prima; down_payment stores the
+  // total prima, so financed = amount − prima (bank/cash ignore the prima).
+  const isDirectFinancing = !["cash", "bank"].includes(
+    String(contract.financing_type || "").toLowerCase()
+  );
+  const primaTotal = isDirectFinancing ? Number(contract.down_payment || 0) : 0;
+  const primaBalance = Math.max(primaTotal - Number(contract.reserve_amount || 0), 0);
+  const financedAmount = Math.max(
+    Number(total || 0) -
+      (isDirectFinancing ? primaTotal : Number(contract.reserve_amount || 0)),
+    0
+  );
   const hasCredit = balance > 0;
   const rawNote = contract.note ?? contract.notes ?? "";
   const noteContent = typeof rawNote === "string" ? rawNote : "";
@@ -1035,6 +1047,24 @@ function ContractDetail() {
                       {money(contract.down_payment)}
                     </dd>
                   </div>
+                  {isDirectFinancing && primaTotal > 0 && (
+                    <>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-ink-3">
+                          {t("contracts.primaBalance")}
+                        </dt>
+                        <dd className="font-bold text-ink">
+                          {money(primaBalance)}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-ink-3">{t("contracts.financed")}</dt>
+                        <dd className="font-bold text-ink">
+                          {money(financedAmount)}
+                        </dd>
+                      </div>
+                    </>
+                  )}
                 </dl>
               </Card>
 

@@ -1,7 +1,6 @@
 import AppNameForm from "../components/AppNameForm";
 import GeneralSettingsForm from "../../settings/components/GeneralSettingsForm";
 import LegalSettingsForm from "../../settings/components/LegalSettingsForm";
-import NotificationSettingsForm from "../../settings/components/NotificationSettingsForm";
 import RegionalSettingsForm from "../../settings/components/RegionalSettingsForm";
 
 function General() {
@@ -11,7 +10,6 @@ function General() {
         <AppNameForm />
         <GeneralSettingsForm />
         <LegalSettingsForm />
-        <NotificationSettingsForm />
         <RegionalSettingsForm />
       </div>
     </div>

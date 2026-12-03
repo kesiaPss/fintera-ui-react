@@ -224,6 +224,11 @@ describe("normalizeGeneralSettings", () => {
     const normalized = normalizeGeneralSettings({
       support_email: "  help@acme.test ",
       reservation_min_amount: "7500",
+      reservation_min_percent: "60",
+      down_payment_min_percent: "25",
+      down_payment_max_percent: "75",
+      payment_term_min: "6",
+      payment_term_max: "48",
       email_notifications_enabled: "false",
       overdue_reminders_enabled: 0,
       default_currency: "usd",
@@ -231,9 +236,24 @@ describe("normalizeGeneralSettings", () => {
 
     expect(normalized.support_email).toBe("help@acme.test");
     expect(normalized.reservation_min_amount).toBe(7500);
+    expect(normalized.reservation_min_percent).toBe(60);
+    expect(normalized.down_payment_min_percent).toBe(25);
+    expect(normalized.down_payment_max_percent).toBe(75);
+    expect(normalized.payment_term_min).toBe(6);
+    expect(normalized.payment_term_max).toBe(48);
     expect(normalized.email_notifications_enabled).toBe(false);
     expect(normalized.overdue_reminders_enabled).toBe(false);
     expect(normalized.default_currency).toBe("USD");
+  });
+
+  it("keeps the new finance defaults when the API omits them", () => {
+    const normalized = normalizeGeneralSettings({});
+
+    expect(normalized.reservation_min_percent).toBe(50);
+    expect(normalized.down_payment_min_percent).toBe(20);
+    expect(normalized.down_payment_max_percent).toBe(80);
+    expect(normalized.payment_term_min).toBe(3);
+    expect(normalized.payment_term_max).toBe(24);
   });
 
   it("strips the capability flag from the settings", () => {
