@@ -2208,7 +2208,8 @@
       "capital_repayment": "Abono a capital",
       "force_change_password": "Forzar cambio de contraseña",
       "update_picture": "Actualizar foto",
-      "toggle_status": "Cambiar estado"
+      "toggle_status": "Cambiar estado",
+      "assign_none": "Asignar ninguno"
     },
     "models": {
       "Contract": "Contrato",
@@ -2251,7 +2252,8 @@
       "capital_repayment": "aplicó un abono a capital",
       "force_change_password": "forzó un cambio de contraseña",
       "update_picture": "actualizó la foto",
-      "toggle_status": "cambió el estado"
+      "toggle_status": "cambió el estado",
+      "assign_none": "asignó ninguno"
     },
     "entityPhrases": {
       "Contract": "el contrato",
