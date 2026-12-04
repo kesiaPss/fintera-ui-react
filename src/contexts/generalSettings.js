@@ -35,7 +35,6 @@ export const DEFAULT_GENERAL_SETTINGS = {
   overdue_reminders_enabled: true,
   require_identity_document: true,
   require_tax_document: true,
-  require_income_proof: false,
   default_currency: "HNL",
   default_locale: "es",
   timezone: "America/Tegucigalpa",
@@ -60,7 +59,6 @@ const BOOLEAN_FIELDS = [
   "overdue_reminders_enabled",
   "require_identity_document",
   "require_tax_document",
-  "require_income_proof",
 ];
 
 const toBoolean = (value, fallback) => {

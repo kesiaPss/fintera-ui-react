@@ -1313,8 +1313,7 @@
       "optionalBadge": "Optional",
       "documentsRequired": {
         "identity": "Upload the client identity document to create the reservation.",
-        "rtn": "Upload the RTN document to create the reservation.",
-        "income": "Attach proof of income to create the reservation."
+        "rtn": "Upload the RTN document to create the reservation."
       },
       "uploadReceipt": "Upload receipt",
       "receiptTooLarge": "The file exceeds the {size} MB limit.",
@@ -2760,8 +2759,6 @@
       "requireIdentityHint": "Sellers must attach the client's DNI or passport before creating a reservation.",
       "requireTax": "Require tax (RTN) document",
       "requireTaxHint": "The RTN document must be attached before creating a reservation.",
-      "requireIncome": "Require proof of income",
-      "requireIncomeHint": "At least one income document must be attached before creating a reservation.",
       "errorCurrency": "Use a supported three-letter currency code",
       "errorPercent": "Enter a percentage between 0 and 100",
       "errorTerm": "Enter a term between 1 and 360 months",
