@@ -33,6 +33,9 @@ export const DEFAULT_GENERAL_SETTINGS = {
   email_notifications_enabled: true,
   upcoming_reminder_days: 1,
   overdue_reminders_enabled: true,
+  require_identity_document: true,
+  require_tax_document: true,
+  require_income_proof: false,
   default_currency: "HNL",
   default_locale: "es",
   timezone: "America/Tegucigalpa",
@@ -55,6 +58,9 @@ const NUMBER_FIELDS = [
 const BOOLEAN_FIELDS = [
   "email_notifications_enabled",
   "overdue_reminders_enabled",
+  "require_identity_document",
+  "require_tax_document",
+  "require_income_proof",
 ];
 
 const toBoolean = (value, fallback) => {

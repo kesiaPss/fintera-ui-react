@@ -11,6 +11,8 @@ const Editor = forwardRef(
       onSelectionChange,
       toolbarOptions,
       wrapperClass,
+      placeholder = "Type Your Message....",
+      value,
     },
     ref
   ) => {
@@ -34,7 +36,7 @@ const Editor = forwardRef(
         modules: {
           toolbar: toolbarOptions,
         },
-        placeholder: "Type Your Message....",
+        placeholder,
       });
 
       ref.current = quill;
@@ -55,7 +57,17 @@ const Editor = forwardRef(
         ref.current = null;
         container.innerHTML = "";
       };
-    }, [ref, toolbarOptions]);
+    }, [ref, toolbarOptions, placeholder]);
+
+    useEffect(() => {
+      const quill = ref.current;
+      if (!quill || value === undefined) return;
+      const next = value || "";
+      if (!next && !quill.getText().trim()) return;
+      if (quill.root.innerHTML !== next) {
+        quill.clipboard.dangerouslyPasteHTML(next, "silent");
+      }
+    }, [ref, value]);
 
     return <div className={wrapperClass} ref={containerRef}></div>;
   }

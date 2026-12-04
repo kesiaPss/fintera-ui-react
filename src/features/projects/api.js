@@ -1,6 +1,14 @@
 import { apiClient } from "../../lib/apiClient";
 import { fetchQuery } from "../../shared/api/queryCache";
 
+// Public pricing preview used by the reservation wizard. 400 responses carry
+// the pricing error codes (e.g. DOWN_PAYMENT_BELOW_MINIMUM) plus min/max
+// details, exposed through apiClient's `code` and `body` fields.
+export const financingPreviewAPI = {
+    preview: (params, options = {}) =>
+        apiClient.get("/api/v1/public/financing/preview", { ...options, params }),
+};
+
 export const projectsApi = {
     list: (params) => {
         const query = new URLSearchParams(params).toString();

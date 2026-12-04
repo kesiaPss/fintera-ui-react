@@ -227,8 +227,8 @@ previous numbering.
 | --- | --- | --- | --- | --- |
 | 01 | `/` | A | `features/dashboard/pages/index.jsx` | `AdminDashboard`, `AttentionCard`, `CollectionsTable`, `MonthSummary`, `RecentActivity` |
 | 01b | *(states of 01)* | A | same | `EmptyState`, `ErrorState`, `Skeleton`, `NotificationsPopover`, focus/hover states |
-| 02 | `/projects/:id/lots/:lot_id/contracts/create` | AO | `features/projects/pages/reserve/index.jsx` | `ReserveWizard`, `StepLotClient`, `StepPlan`, `StepDocuments`, `SummaryRail`, `reserveRules.js` |
-| 02b | *(steps 1 & 3 of 02)* | AO | same | `StepLotClient`, `StepDocuments`, `SubmitStates` (loading/success/error) |
+| 02 | `/projects/:id/lots/:lot_id/contracts/create` | AO | `features/projects/pages/reserve/index.jsx` | `ReserveWizard`, `ReserveStepClient`, `ReserveStepFinancing`, `ReserveStepDocuments`, `ReserveRail`, `useReserveDraft`, `reserveRules.js` |
+| 02b | *(steps 1 & 3 of 02)* | AO | same | `ReserveStepClient`, `ReserveStepDocuments`, `SubmitStates` (loading/success/error) |
 | 03 | `/contracts/:guid` *(new)* | A | `features/contracts/pages/ContractDetail.jsx` *(new)* | `ContractHeader`, `ContractKpis`, `ContractTabs`, `StatusBanner` |
 | 03b | *(tab states of 03)* | A | same | `CronogramaTab`, `ApproveDialog`, `RationaleCard` |
 | M1 | *(mobile of 01)* | A | same | 1-col attention cards, bottom nav, `CobrosList` |
@@ -291,13 +291,22 @@ previous numbering.
 
 ### 02 — Reservation wizard
 
-- Split the 1,123-line page into `ReserveWizard` + 3 steps + `SummaryRail` +
-  `useReserveForm` (state, derived totals, submit).
-- Step 1 owns lot + client and **validates the client** (`applicant_user_id` or
-  the new-user fields). Today `handleSubmit` never validates it.
-- Step 2 keeps live totals; field errors replace `errors.join(". ")`.
-- Step 3 collects documents; submit is disabled until required docs exist.
-- Success navigates to the lot list with a toast that links to the contract.
+- `ReserveWizard` orchestrates three extracted steps (`ReserveStepClient`,
+  `ReserveStepFinancing`, `ReserveStepDocuments`), the sticky `ReserveRail`,
+  shared `Slider`, and `useReserveDraft` (debounced `localStorage` autosave).
+- The rail shows live numbers from the admin policy: price, current reserve,
+  prima percentage, balance, installments, the hold notice and the contextual
+  primary action. All values come from `useGeneralSettings()`.
+- Step 1 owns the fixed lot + client and **validates the client**
+  (`applicant_user_id` or the new-user fields). Admins keep `SellerQuestion`;
+  sellers see their own assignment card.
+- Step 2 uses branded sliders for reserve, term and prima, defaults the prima to
+  `down_payment_min_percent`, and renders the payment plan from the live values.
+- Step 3 collects identity, proof of income/RTN and a deferred reservation
+  receipt; submit stays available because the remaining files can be completed
+  after creation.
+- Drafts restore on mount, re-clamp to the current policy, and are cleared after
+  a successful create. Success navigates to the lot list with a success toast.
 
 ### 03 — Contract detail
 - Convert the modal into a **route** `/contracts/:guid` (deep-linkable, kills the

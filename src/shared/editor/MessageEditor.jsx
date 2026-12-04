@@ -5,7 +5,7 @@ import Quill from "quill";
 const Delta = Quill.import("delta");
 const TOOLBAR_OPTIONS = [["bold", "italic", "underline"], ["image"]];
 
-const MessageEditor = ({ onTextChange }) => {
+const MessageEditor = ({ onTextChange, placeholder, value }) => {
   const defaultValue = useMemo(() => new Delta(), []);
   const quillRef = useRef();
 
@@ -24,6 +24,8 @@ const MessageEditor = ({ onTextChange }) => {
         onTextChange={handleTextChange}
         toolbarOptions={TOOLBAR_OPTIONS}
         wrapperClass="quill-wrapper"
+        placeholder={placeholder}
+        value={value}
       />
     </div>
   );

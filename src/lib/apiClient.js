@@ -145,6 +145,9 @@ export async function request(endpoint, { body, invalidate, ...customConfig } = 
             // so callers can branch without matching on message text.
             code: data.code ?? null,
             errors: data.errors,
+            // Raw body, so callers can read detail fields (e.g. pricing
+            // min/max, missing document kinds) without enumerating them here.
+            body: data,
         };
         return Promise.reject(error);
     }
