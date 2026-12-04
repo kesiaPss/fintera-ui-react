@@ -96,6 +96,19 @@ const matchesSearch = (term, values) =>
       String(value).toLowerCase().includes(term)
   );
 
+// A numeric term targets the contract number: "5" matches only contract
+// id 5, never "Lote 005" or #156. Any other term matches by substring.
+const matchesContractNumberOrFields = (contract, term) =>
+  /^\d+$/.test(term)
+    ? String(contract.id) === term
+    : matchesSearch(term, [
+        contract.guid,
+        contract.id,
+        contract.applicant_name,
+        contract.project_name,
+        contract.lot_name,
+      ]);
+
 function SellerWorkspace() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -391,7 +404,9 @@ function SellerWorkspace() {
     return [...map.values()].sort((a, b) => b.amount - a.amount);
   }, [contracts, historicalClients, t]);
 
-  const searchTerm = search.trim().toLowerCase();
+  // The contract number renders as "#56"; the "#" is display formatting,
+  // not part of the guid or the searchable id.
+  const searchTerm = search.trim().replace(/^#/, "").toLowerCase();
 
   const filteredClients = useMemo(
     () =>
@@ -431,34 +446,19 @@ function SellerWorkspace() {
   const collections = useMemo(
     () =>
       allCollections.filter((contract) =>
-        matchesSearch(searchTerm, [
-          contract.applicant_name,
-          contract.project_name,
-          contract.lot_name,
-        ])
+        matchesContractNumberOrFields(contract, searchTerm)
       ),
     [allCollections, searchTerm]
   );
 
-  const allDocuments = useMemo(
-    () =>
-      contracts.filter(
-        (contract) =>
-          ACTIVE_STATUSES.includes(contract.status) ||
-          contract.status === "submitted"
-      ),
-    [contracts]
-  );
+  // The documents tab is the seller's complete contract list, so pending,
+  // cancelled and rejected contracts stay searchable by number.
+  const allDocuments = useMemo(() => contracts, [contracts]);
 
   const documents = useMemo(
     () =>
       allDocuments.filter((contract) =>
-        matchesSearch(searchTerm, [
-          contract.id,
-          contract.applicant_name,
-          contract.project_name,
-          contract.lot_name,
-        ])
+        matchesContractNumberOrFields(contract, searchTerm)
       ),
     [allDocuments, searchTerm]
   );

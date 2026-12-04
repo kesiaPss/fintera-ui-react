@@ -230,3 +230,39 @@ describe("Contracts list seller filter", () => {
     );
   });
 });
+
+describe("Contracts list search normalization", () => {
+  it("sends the contract number without the leading #", async () => {
+    renderPage();
+
+    const search = await screen.findByRole("searchbox", {
+      name: "contracts.searchPlaceholder",
+    });
+    fireEvent.change(search, { target: { value: "#125" } });
+
+    await waitFor(() =>
+      expect(contractsApi.list).toHaveBeenCalledWith(
+        expect.objectContaining({ search_term: "125" })
+      )
+    );
+  });
+
+  it("detects a pasted guid even with the leading #", async () => {
+    renderPage();
+
+    const search = await screen.findByRole("searchbox", {
+      name: "contracts.searchPlaceholder",
+    });
+    fireEvent.change(search, {
+      target: { value: "#ab00d37c-c2bc-41c8-a848-717d1cf23181" },
+    });
+
+    await waitFor(() =>
+      expect(contractsApi.list).toHaveBeenCalledWith(
+        expect.objectContaining({
+          guid: "ab00d37c-c2bc-41c8-a848-717d1cf23181",
+        })
+      )
+    );
+  });
+});
