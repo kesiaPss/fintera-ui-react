@@ -54,6 +54,7 @@ export const paymentLateFee = (payment) => {
     "penalty_amount",
     "overdue_interest",
     "late_interest",
+    "interest_amount",
     "mora",
   ];
   for (const key of keys) {

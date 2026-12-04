@@ -142,7 +142,7 @@ const SellerDashboard = ({ user }) => {
   const loadReservations = useCallback(async () => {
     setReservationsLoading(true);
     try {
-      const data = await sellerApi.getReferralReservations();
+      const data = await sellerApi.getReferralReservations({ all: 1 });
       setReservations(referralReservations(data));
     } catch {
       setReservations([]);
@@ -242,10 +242,14 @@ const SellerDashboard = ({ user }) => {
         key: "collections",
         label: t("sellerHome.kpiCollections"),
         value: formatCurrency(collectionsToday),
-        caption: t("sellerHome.kpiCollectionsCaption", {
-          clients: pendingClients,
-          overdue: overdueCount,
-        }),
+        caption: [
+          pendingClients === 1
+            ? t("sellerHome.kpiClientsOne", { count: pendingClients })
+            : t("sellerHome.kpiClientsMany", { count: pendingClients }),
+          overdueCount === 1
+            ? t("sellerHome.kpiOverdueOne", { count: overdueCount })
+            : t("sellerHome.kpiOverdueMany", { count: overdueCount }),
+        ].join(" · "),
         tone: "ink",
       },
     ],
@@ -293,7 +297,10 @@ const SellerDashboard = ({ user }) => {
       formData.append("amount", String(payload.amount));
       formData.append("method", payload.method || "transfer");
       formData.append("payment_date", payload.paymentDate || "");
-      if (payload.reference) formData.append("reference", payload.reference);
+      if (payload.reference) {
+        formData.append("reference", payload.reference);
+        formData.append("authorization_number", payload.reference);
+      }
       if (payload.note) formData.append("note", payload.note);
       await paymentsApi.uploadReceipt(paymentId, formData);
 
@@ -435,27 +442,22 @@ const SellerDashboard = ({ user }) => {
                 ? Array.from({ length: 4 }).map((_, index) => (
                     <KpiSkeleton key={index} />
                   ))
-                : kpis.map((kpi, index) => (
-                    <KpiCard key={kpi.key} index={index} {...kpi} />
-                  ))}
+                : kpis.map((kpi, index) => {
+                    const { key: kpiKey, ...kpiProps } = kpi;
+                    return (
+                      <KpiCard key={kpiKey} index={index} {...kpiProps} />
+                    );
+                  })}
             </div>
           </section>
 
-          <SellerDayList
-            rows={dayRows}
-            loading={contractsLoading}
-            onRegister={openCollect}
-            onWhatsApp={sendReminder}
-          />
-
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="lg:col-span-2">
-              <SellerLinkRow
-                referral={referral}
-                sellerName={referral?.seller_name || currentUser?.full_name}
-                loading={referralLoading}
-                error={referralError}
-                onRetry={loadReferral}
+              <SellerDayList
+                rows={dayRows}
+                loading={contractsLoading}
+                onRegister={openCollect}
+                onWhatsApp={sendReminder}
               />
             </div>
             <SellerCommissionCard
@@ -465,6 +467,14 @@ const SellerDashboard = ({ user }) => {
               onToggleHidden={toggleAccumulated}
             />
           </div>
+
+          <SellerLinkRow
+            referral={referral}
+            sellerName={referral?.seller_name || currentUser?.full_name}
+            loading={referralLoading}
+            error={referralError}
+            onRetry={loadReferral}
+          />
 
           <SellerRecentReservations
             rows={reservations.slice(0, 4)}

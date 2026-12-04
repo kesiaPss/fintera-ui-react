@@ -61,7 +61,7 @@ function RegisterCollectionPanel({
   }, [open, payment?.id]);
 
   const received = Number(amount || 0);
-  const balanceAfter = Number(contract?.balance || 0) - received;
+  const balanceAfter = Math.abs(Number(contract?.balance || 0)) - received;
 
   const clientName =
     contract?.applicant_name || row?.applicant_name || t("seller.unnamedClient");

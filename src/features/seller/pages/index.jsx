@@ -285,7 +285,10 @@ function SellerWorkspace() {
       formData.append("amount", String(payload.amount));
       formData.append("method", payload.method || "transfer");
       formData.append("payment_date", payload.paymentDate || "");
-      if (payload.reference) formData.append("reference", payload.reference);
+      if (payload.reference) {
+        formData.append("reference", payload.reference);
+        formData.append("authorization_number", payload.reference);
+      }
       if (payload.note) formData.append("note", payload.note);
       await paymentsApi.uploadReceipt(paymentId, formData);
 

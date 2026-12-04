@@ -3281,7 +3281,6 @@
   },
   "sellerHome": {
     "dayTitle": "Your day",
-    "dayPending": "{count} pending",
     "dayView": "View collections →",
     "dayEmptyTitle": "No collections today",
     "dayEmptyDescription": "When your clients have installments due today, they will appear here with amount and actions.",
@@ -3299,7 +3298,6 @@
     "kpiCommission": "COMMISSION THIS MONTH",
     "kpiClients": "ACTIVE CLIENTS",
     "kpiCollections": "COLLECTIONS TODAY",
-    "kpiCollectionsCaption": "{clients} clients · {overdue} overdue",
     "kpiClientsCaption": "{count} new this month",
     "registerCollection": "Register collection",
     "newReservation": "New reservation",
@@ -3375,6 +3373,12 @@
       "rejected": "Rejected",
       "cancelled": "Cancelled",
       "canceled": "Cancelled"
-    }
+    },
+    "dayPendingOne": "1 pending",
+    "dayPendingMany": "{count} pending",
+    "kpiClientsOne": "{count} client",
+    "kpiClientsMany": "{count} clients",
+    "kpiOverdueOne": "{count} overdue",
+    "kpiOverdueMany": "{count} overdue"
   }
 }

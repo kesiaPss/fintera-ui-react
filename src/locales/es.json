@@ -3283,7 +3283,6 @@
   },
   "sellerHome": {
     "dayTitle": "Tu día",
-    "dayPending": "{count} pendientes",
     "dayView": "Ver cobros →",
     "dayEmptyTitle": "Sin cobros para hoy",
     "dayEmptyDescription": "Cuando tus clientes tengan cuotas por cobrar hoy, aparecerán aquí con monto y acciones.",
@@ -3301,7 +3300,6 @@
     "kpiCommission": "COMISIÓN DEL MES",
     "kpiClients": "CLIENTES ACTIVOS",
     "kpiCollections": "COBROS DE HOY",
-    "kpiCollectionsCaption": "{clients} clientes · {overdue} vencidos",
     "kpiClientsCaption": "{count} nuevos este mes",
     "registerCollection": "Registrar cobro",
     "newReservation": "Nueva reserva",
@@ -3377,6 +3375,12 @@
       "rejected": "Rechazada",
       "cancelled": "Cancelada",
       "canceled": "Cancelada"
-    }
+    },
+    "dayPendingOne": "1 pendiente",
+    "dayPendingMany": "{count} pendientes",
+    "kpiClientsOne": "{count} cliente",
+    "kpiClientsMany": "{count} clientes",
+    "kpiOverdueOne": "{count} vencido",
+    "kpiOverdueMany": "{count} vencidos"
   }
 }

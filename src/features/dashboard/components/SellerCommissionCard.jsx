@@ -14,12 +14,10 @@ function EyeIcon({ off = false, className = "h-4 w-4" }) {
         viewBox="0 0 24 24"
         aria-hidden="true"
       >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M3 3l18 18M10.6 10.7a2 2 0 002.7 2.7M9.9 5.2A9.8 9.8 0 0112 5c5 0 8.6 4.2 9.8 7- .5 1.2-1.4 2.7-2.8 4M6.1 6.2C4 7.7 2.7 9.8 2.2 12c1.2 2.8 4.8 7 9.8 7 1.3 0 2.5-.3 3.6-.8"
-        />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.88 9.88a3 3 0 104.24 4.24" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.73 5.08A10.43 10.43 0 0112 5c7 0 10 7 10 7a13.16 13.16 0 01-1.67 2.68" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6.61 6.61A13.526 13.526 0 002 12s3 7 10 7a9.74 9.74 0 005.39-1.61" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2 2l20 20" />
       </svg>
     );
   }
