@@ -6,31 +6,10 @@ import { motion } from "framer-motion";
 import { useLocale } from "@/contexts/LocaleContext";
 import AuthContext from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
-
-// helper formatters (minimal, preserve digits and insert dashes)
-function formatCedula(raw) {
-  const d = String(raw || "").replace(/\D/g, "");
-  const g1 = d.slice(0, 4);
-  const g2 = d.slice(4, 8);
-  const g3 = d.slice(8, 13);
-  let out = g1;
-  if (g2) out += `-${g2}`;
-  if (g3) out += `-${g3}`;
-  return out;
-}
-
-function formatRTN(raw) {
-  const d = String(raw || "").replace(/\D/g, "");
-  const g1 = d.slice(0, 4);
-  const g2 = d.slice(4, 8);
-  const g3 = d.slice(8, 13);
-  const g4 = d.slice(13, 14);
-  let out = g1;
-  if (g2) out += `-${g2}`;
-  if (g3) out += `-${g3}`;
-  if (g4) out += `-${g4}`;
-  return out;
-}
+import {
+  formatIdentity,
+  formatRTN,
+} from "@/shared/utils/identity";
 
 // Defined outside so the component identity is stable and inputs don't lose focus on re-render
 function InputField({ label, name, value, onChange, type = "text", readOnly = false, icon }) {
@@ -93,7 +72,7 @@ function PersonalInfoForm({ userId }) {
         const userData = data.user || data;
         setUser({
           ...userData,
-          identity: formatCedula(userData.identity),
+          identity: formatIdentity(userData.identity),
           rtn: formatRTN(userData.rtn),
           locale: userData.locale || locale,
         });
@@ -119,7 +98,7 @@ function PersonalInfoForm({ userId }) {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     let v = value;
-    if (name === "identity") v = formatCedula(value);
+    if (name === "identity") v = formatIdentity(value);
     if (name === "rtn") v = formatRTN(value);
     setUser((prevUser) => ({
       ...prevUser,
@@ -192,7 +171,7 @@ function PersonalInfoForm({ userId }) {
         setUser((u) => ({
           ...u,
           ...finalUser,
-          identity: formatCedula(finalUser.identity),
+          identity: formatIdentity(finalUser.identity),
           rtn: formatRTN(finalUser.rtn),
         }));
 

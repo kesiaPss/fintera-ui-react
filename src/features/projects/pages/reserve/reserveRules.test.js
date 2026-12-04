@@ -185,10 +185,8 @@ describe("validateRequiredDocuments", () => {
         {
           requireIdentity: false,
           requireTax: false,
-          requireIncome: false,
           dniDocument: null,
           rtnDocument: null,
-          documents: [],
         },
         previewT
       )
@@ -201,17 +199,14 @@ describe("validateRequiredDocuments", () => {
         {
           requireIdentity: true,
           requireTax: true,
-          requireIncome: true,
           dniDocument: null,
           rtnDocument: null,
-          documents: [],
         },
         previewT
       )
     ).toEqual({
       dniDocument: "reservations.sellerWizard.documentsRequired.identity",
       rtnDocument: "reservations.sellerWizard.documentsRequired.rtn",
-      documents: "reservations.sellerWizard.documentsRequired.income",
     });
   });
 
@@ -221,10 +216,8 @@ describe("validateRequiredDocuments", () => {
         {
           requireIdentity: true,
           requireTax: true,
-          requireIncome: true,
           dniDocument: { name: "dni.png" },
           rtnDocument: { name: "rtn.pdf" },
-          documents: [{ name: "income.pdf" }],
         },
         previewT
       )

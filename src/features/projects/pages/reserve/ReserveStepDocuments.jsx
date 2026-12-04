@@ -1,6 +1,7 @@
 import PropTypes from "prop-types";
 import { useLocale } from "@/contexts/LocaleContext";
-import { Card, Chip } from "@/shared/ui";
+import { useToast } from "@/contexts/ToastContext";
+import { Button, Card, Chip } from "@/shared/ui";
 import { formatBytes } from "../../components/media/mediaFiles";
 import ReserveStepFooter from "./ReserveStepFooter";
 import {
@@ -16,6 +17,11 @@ import { formatCurrency } from "./reserveMath";
 const ACCEPT =
   "application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif";
 const RECEIPT_ACCEPT = "application/pdf,image/jpeg,image/png";
+
+const TYPE_KEYS = {
+  savings: "paymentInstructions.typeSavings",
+  checking: "paymentInstructions.typeChecking",
+};
 
 function UploadAction({
   id,
@@ -81,9 +87,6 @@ DocumentError.propTypes = {
 };
 
 function ReserveStepDocuments({
-  documents,
-  onAddDocuments,
-  onRemoveDocument,
   dniDocument,
   onIdentityFileChange,
   onRemoveIdentity,
@@ -93,6 +96,7 @@ function ReserveStepDocuments({
   reservationReceipt,
   onReceiptFileChange,
   onRemoveReceipt,
+  paymentAccounts = [],
   requirements = {},
   errors = {},
   reserve,
@@ -101,17 +105,46 @@ function ReserveStepDocuments({
   holdHours,
 }) {
   const { t } = useLocale();
+  const { showToast } = useToast();
   // Only required documents count toward the progress, so optional uploads
   // never block the reservation.
-  const requiredTotal = [
-    requirements.identity,
-    requirements.tax,
-    requirements.income,
-  ].filter(Boolean).length;
+  const requiredTotal = [requirements.identity, requirements.tax].filter(
+    Boolean
+  ).length;
   const completedRequired =
     (requirements.identity && dniDocument ? 1 : 0) +
-    (requirements.tax && rtnDocument ? 1 : 0) +
-    (requirements.income && documents.length > 0 ? 1 : 0);
+    (requirements.tax && rtnDocument ? 1 : 0);
+
+  const buildShareText = (account) =>
+    [
+      `${t("paymentInstructions.bankName")}: ${account.bank_name || "—"}`,
+      account.beneficiary_name
+        ? `${t("paymentInstructions.holder")}: ${account.beneficiary_name}`
+        : "",
+      `${t("paymentInstructions.number")}: ${account.account_number || "—"}`,
+      `${t("paymentInstructions.accountType")}: ${
+        t(TYPE_KEYS[account.account_type] || "paymentInstructions.typeSavings")
+      }`,
+      `${t("projects.currency")}: ${account.currency || currency}`,
+      Number(reserve) > 0
+        ? `${t("reservations.sellerWizard.reserveDocTitle")}: ${formatCurrency(
+            reserve,
+            currency
+          )}`
+        : "",
+      account.notes || "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+  const handleCopyAccount = async (account) => {
+    try {
+      await navigator.clipboard.writeText(buildShareText(account));
+      showToast(t("common.copiedToClipboard"), "success");
+    } catch {
+      showToast(t("reservations.sellerWizard.copyAccountError"), "error");
+    }
+  };
 
   return (
     <Card bodyClassName="flex flex-col gap-[18px] p-6">
@@ -192,83 +225,42 @@ function ReserveStepDocuments({
           </span>
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-label font-semibold text-ink">
-              {t("reservations.sellerWizard.incomeDocTitle")}
-              <RequirementBadge required={Boolean(requirements.income)} />
+              {t("reservations.sellerWizard.rtnDocTitle")}
+              <RequirementBadge required={Boolean(requirements.tax)} />
             </p>
             <p className="text-micro font-medium text-ink-3">
-              {t("reservations.sellerWizard.incomeDocDescription")}
+              {t("reservations.sellerWizard.rtnDocDescription")}
             </p>
-            {documents.length > 0 && (
-              <ul className="mt-1 flex flex-col gap-0.5">
-                {documents.map((document, index) => (
-                  <li
-                    key={`${document.name}-${document.size}-${index}`}
-                    className="flex items-center gap-2 text-micro text-ink-3"
-                  >
-                    <span className="min-w-0 truncate">{document.name}</span>
-                    <span className="shrink-0">
-                      {formatBytes(document.size)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveDocument(index)}
-                      aria-label={t("common.delete")}
-                      title={t("common.delete")}
-                      className="shrink-0 text-ink-3 hover:text-danger"
-                    >
-                      ×
-                    </button>
-                  </li>
-                ))}
-              </ul>
+            {rtnDocument && (
+              <p className="truncate text-micro font-medium text-ink-3">
+                {rtnDocument.name} · {formatBytes(rtnDocument.size)}
+              </p>
             )}
-            <DocumentError message={errors.documents} />
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              {rtnDocument ? (
-                <span className="flex items-center gap-1.5 text-micro font-medium text-ink-3">
-                  <span className="max-w-[150px] truncate">
-                    {t("reservations.sellerWizard.rtnFile", {
-                      name: rtnDocument.name,
-                    })}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={onRemoveRtn}
-                    aria-label={t("common.delete")}
-                    title={t("common.delete")}
-                    className="text-ink-3 hover:text-danger"
-                  >
-                    ×
-                  </button>
-                </span>
-              ) : (
-                <UploadAction
-                  id="reservation-rtn-upload"
-                  label={t("reservations.sellerWizard.uploadRtn")}
-                  ariaLabel={t("reservations.sellerWizard.uploadRtn")}
-                  onFiles={onRtnFileChange}
-                />
-              )}
-              <RequirementBadge required={Boolean(requirements.tax)} />
-            </div>
             <DocumentError message={errors.rtnDocument} />
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            {documents.length > 0 ? (
-              <span className="max-w-[150px] truncate text-micro font-semibold text-ink-2">
-                {documents.length === 1
-                  ? documents[0].name
-                  : t("reservations.filesSelected", {
-                      count: documents.length,
-                    })}
-              </span>
+            {rtnDocument ? (
+              <>
+                <Chip tone="success" className="gap-1">
+                  <CheckIcon className="h-3 w-3" />
+                  {t("reservations.sellerWizard.ready")}
+                </Chip>
+                <button
+                  type="button"
+                  onClick={onRemoveRtn}
+                  aria-label={t("common.remove")}
+                  title={t("common.remove")}
+                  className="text-micro font-semibold text-ink-3 underline hover:text-danger"
+                >
+                  {t("common.remove")}
+                </button>
+              </>
             ) : (
               <UploadAction
-                id="reservation-income-upload"
-                label={t("reservations.sellerWizard.upload")}
-                ariaLabel={t("reservations.sellerWizard.incomeDocTitle")}
-                multiple
-                onFiles={onAddDocuments}
+                id="reservation-rtn-upload"
+                label={t("reservations.sellerWizard.uploadRtn")}
+                ariaLabel={t("reservations.sellerWizard.rtnDocTitle")}
+                onFiles={onRtnFileChange}
               />
             )}
           </div>
@@ -335,6 +327,65 @@ function ReserveStepDocuments({
         </p>
       </section>
 
+      <section className="flex flex-col gap-2.5 border-t border-line pt-5">
+        <p className="text-label font-bold text-ink-2">
+          {t("reservations.sellerWizard.paymentAccountsTitle")}
+        </p>
+        <p className="text-micro font-medium text-ink-3">
+          {t("reservations.sellerWizard.paymentAccountsSubtitle")}
+        </p>
+        {paymentAccounts.length === 0 ? (
+          <p className="text-micro text-ink-3">
+            {t("reservations.sellerWizard.noPaymentAccounts")}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-2.5">
+            {paymentAccounts.map((account) => (
+              <li
+                key={account.id}
+                className="flex flex-wrap items-center gap-3 rounded-control border border-line bg-surface px-3.5 py-3"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-info-soft text-info">
+                  <FileTextIcon />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2 text-label font-semibold text-ink">
+                    {account.bank_name || "—"}
+                    {account.is_default && (
+                      <Chip tone="success">
+                        {t("paymentInstructions.defaultAccount")}
+                      </Chip>
+                    )}
+                  </p>
+                  <p className="truncate text-micro font-medium text-ink-3">
+                    {[
+                      t(
+                        TYPE_KEYS[account.account_type] ||
+                          "paymentInstructions.typeSavings"
+                      ),
+                      account.account_number || "—",
+                      account.currency || currency,
+                    ].join(" · ")}
+                  </p>
+                  {account.beneficiary_name && (
+                    <p className="truncate text-micro text-ink-3">
+                      {account.beneficiary_name}
+                    </p>
+                  )}
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleCopyAccount(account)}
+                >
+                  {t("reservations.sellerWizard.copyAccount")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section className="flex flex-col gap-2 border-t border-line pt-4">
         <p className="text-label font-bold text-ink-2">
           {t("reservations.sellerWizard.signatureTitle")}
@@ -361,9 +412,6 @@ function ReserveStepDocuments({
 }
 
 ReserveStepDocuments.propTypes = {
-  documents: PropTypes.array.isRequired,
-  onAddDocuments: PropTypes.func.isRequired,
-  onRemoveDocument: PropTypes.func.isRequired,
   dniDocument: PropTypes.object,
   onIdentityFileChange: PropTypes.func.isRequired,
   onRemoveIdentity: PropTypes.func.isRequired,
@@ -373,10 +421,10 @@ ReserveStepDocuments.propTypes = {
   reservationReceipt: PropTypes.object,
   onReceiptFileChange: PropTypes.func.isRequired,
   onRemoveReceipt: PropTypes.func.isRequired,
+  paymentAccounts: PropTypes.array,
   requirements: PropTypes.shape({
     identity: PropTypes.bool,
     tax: PropTypes.bool,
-    income: PropTypes.bool,
   }),
   errors: PropTypes.object,
   reserve: PropTypes.number,

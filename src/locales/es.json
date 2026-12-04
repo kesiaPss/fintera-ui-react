@@ -1292,12 +1292,11 @@
       "documentsProgress": "{completed} de {total} completado",
       "identityDocTitle": "Identidad del cliente",
       "identityDocDescription": "DNI o pasaporte, ambas caras",
-      "incomeDocTitle": "Comprobante de ingresos",
-      "incomeDocDescription": "Últimos 3 meses de estados de cuenta",
+      "rtnDocTitle": "RTN del cliente",
+      "rtnDocDescription": "Documento del RTN emitido por el SAR",
       "reserveDocTitle": "Comprobante de la reserva",
       "reserveDocDescription": "Transferencia por {amount}",
       "reserveDocNote": "Sube el comprobante de la transferencia ahora, o desde el pago de reserva más tarde.",
-      "rtnFile": "RTN: {name}",
       "documentsHint": "PDF, JPG o PNG · máximo 10 MB por archivo. Puedes completar lo que falte después.",
       "requiredBadge": "Obligatorio",
       "optionalBadge": "Opcional",
@@ -1313,7 +1312,12 @@
       "upload": "Subir",
       "uploadRtn": "Subir RTN",
       "uploadReceipt": "Subir comprobante",
-      "receiptTooLarge": "El archivo supera el límite de {size} MB."
+      "receiptTooLarge": "El archivo supera el límite de {size} MB.",
+      "paymentAccountsTitle": "Datos para transferir",
+      "paymentAccountsSubtitle": "Copia y comparte estos datos con tu cliente para el pago de la reserva.",
+      "copyAccount": "Copiar datos",
+      "copyAccountError": "No pudimos copiar los datos",
+      "noPaymentAccounts": "Este proyecto aún no tiene cuentas configuradas."
     }
   },
   "header": {

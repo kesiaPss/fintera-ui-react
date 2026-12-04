@@ -52,7 +52,6 @@ function Reserve() {
     generalSettings.require_identity_document
   );
   const requireTaxDocument = Boolean(generalSettings.require_tax_document);
-  const requireIncomeProof = Boolean(generalSettings.require_income_proof);
 
   const [error, setError] = useState(null);
   const [formSubmitting, setFormSubmitting] = useState(false);
@@ -73,6 +72,7 @@ function Reserve() {
   const [projectCommissionRateDirect, setProjectCommissionRateDirect] = useState(0);
   const [projectCommissionRateBank, setProjectCommissionRateBank] = useState(0);
   const [projectCommissionRateCash, setProjectCommissionRateCash] = useState(0);
+  const [paymentAccounts, setPaymentAccounts] = useState([]);
   const [headerLoading, setHeaderLoading] = useState(true);
   const [generatedGuid, setGeneratedGuid] = useState("");
 
@@ -92,15 +92,24 @@ function Reserve() {
       }
       setHeaderLoading(true);
       try {
-        const [lotDataRaw, projDataRaw] = await Promise.all([
+        const [lotDataRaw, projDataRaw, instructionsRaw] = await Promise.all([
           projectsApi.getLot(id, lot_id),
           projectsApi.get(id),
+          projectsApi
+            .listPaymentInstructionsCached(id)
+            .catch(() => ({ payment_instructions: [] })),
         ]);
 
         if (cancelled) return;
 
         const lotData = lotDataRaw.lot || lotDataRaw.data || lotDataRaw || {};
         const projData = projDataRaw.project || projDataRaw.data || projDataRaw || {};
+        const accounts = instructionsRaw?.payment_instructions || [];
+        setPaymentAccounts(
+          [...accounts].sort(
+            (a, b) => Number(b.is_default) - Number(a.is_default)
+          )
+        );
 
         setLotName(lotData.name || t("reservations.lotNumber", { id: lot_id }));
         const effective =
@@ -170,8 +179,8 @@ function Reserve() {
     }
     formData.append("user[full_name]", payload.user.full_name);
     formData.append("user[phone]", payload.user.phone);
-    formData.append("user[identity]", payload.user.identity);
-    formData.append("user[rtn]", payload.user.rtn);
+    formData.append("user[identity]", payload.user.identity.replace(/\D/g, ""));
+    formData.append("user[rtn]", payload.user.rtn.replace(/\D/g, ""));
     formData.append("user[email]", payload.user.email);
 
     if (payload.dniDocument) {
@@ -180,9 +189,6 @@ function Reserve() {
     if (payload.rtnDocument) {
       formData.append("rtn_document", payload.rtnDocument);
     }
-    payload.documents.forEach((doc, index) => {
-      formData.append(`documents[${index}]`, doc);
-    });
 
     try {
       const contract = await projectsApi.createContract(id, lot_id, formData);
@@ -221,7 +227,6 @@ function Reserve() {
         const fieldByDocument = {
           dni: "dniDocument",
           rtn: "rtnDocument",
-          income: "documents",
         };
         const messageByDocument = {
           dni: t("reservations.sellerWizard.documentsRequired.identity"),
@@ -229,12 +234,24 @@ function Reserve() {
           income: t("reservations.sellerWizard.documentsRequired.income"),
         };
         const documentErrors = {};
+        let incomeRequiredByApi = false;
         missing.forEach((document) => {
+          if (document === "income") {
+            incomeRequiredByApi = true;
+            return;
+          }
           const field = fieldByDocument[document];
           if (field) documentErrors[field] = messageByDocument[document];
         });
         if (Object.keys(documentErrors).length) {
+          if (incomeRequiredByApi) {
+            setError(messageByDocument.income);
+          }
           return { documentErrors };
+        }
+        if (incomeRequiredByApi) {
+          setError(messageByDocument.income);
+          return false;
         }
         setError(err.message || t("reservations.errorCreatingContract"));
       } else {
@@ -307,7 +324,6 @@ function Reserve() {
               downPaymentDueDays={downPaymentDueDays}
               requireIdentityDocument={requireIdentityDocument}
               requireTaxDocument={requireTaxDocument}
-              requireIncomeProof={requireIncomeProof}
               currency={defaultCurrency}
               submitting={formSubmitting}
               submitError={error}
@@ -315,6 +331,7 @@ function Reserve() {
               onDraftSaved={() =>
                 showToast(t("reservations.sellerWizard.draftSaved"), "success")
               }
+              paymentAccounts={paymentAccounts}
             />
           </motion.div>
         )}

@@ -13,35 +13,18 @@ import {
 } from "@/shared/ui";
 import { formatDate } from "../../../shared/utils/formatters";
 import {
+  formatIdentity,
+  formatRTN,
+} from "../../../shared/utils/identity";
+import {
   getAvatarColor,
   getFullImageUrl,
   getInitials,
 } from "../../../shared/utils/avatarUtils";
 import SellerScorePanel from "./SellerScorePanel";
 
-export function formatCedula(raw) {
-  const d = raw.replace(/\D/g, "");
-  const g1 = d.slice(0, 4);
-  const g2 = d.slice(4, 8);
-  const g3 = d.slice(8, 13);
-  let out = g1;
-  if (g2) out += `-${g2}`;
-  if (g3) out += `-${g3}`;
-  return out;
-}
-
-export function formatRTN(raw) {
-  const d = raw.replace(/\D/g, "");
-  const g1 = d.slice(0, 4);
-  const g2 = d.slice(4, 8);
-  const g3 = d.slice(8, 13);
-  const g4 = d.slice(13, 14);
-  let out = g1;
-  if (g2) out += `-${g2}`;
-  if (g3) out += `-${g3}`;
-  if (g4) out += `-${g4}`;
-  return out;
-}
+// Kept for the edit page, which formats the loaded user with these helpers.
+export { formatIdentity as formatCedula, formatRTN };
 
 const EMPTY_FORM = {
   full_name: "",
@@ -178,7 +161,7 @@ function UserForm({
     const { name, value } = e.target;
     let v = value;
     if (name === "identity") {
-      v = formatCedula(value);
+      v = formatIdentity(value);
     } else if (name === "rtn") {
       v = formatRTN(value);
     }
