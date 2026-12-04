@@ -23,7 +23,6 @@ const translations = {
   "common.copyError": "No pudimos copiar",
   "common.loadError": "Algo salió mal",
   "sellerDashboard.summaryTitle": "Resumen",
-  "sellerDashboard.stats.sixMonthTotal": "Acumulado 6 meses: {amount}",
   "sellerDashboard.loadErrorTitle": "No pudimos cargar tu día",
   "sellerDashboard.loadErrorDescription": "Revisa tu conexión e intenta de nuevo.",
   "sellerHome.dayTitle": "Tu día",
@@ -42,6 +41,8 @@ const translations = {
   "sellerHome.register": "Registrar",
   "sellerHome.whatsapp": "WhatsApp",
   "sellerHome.kpiSales": "VENTAS DEL MES",
+  "sellerHome.kpiSalesVsPrevious": "{percent}% vs. mes anterior",
+  "sellerHome.kpiClientsActiveThisMonth": "{count} activos este mes",
   "sellerHome.kpiCommission": "COMISIÓN DEL MES",
   "sellerHome.kpiClients": "CLIENTES ACTIVOS",
   "sellerHome.kpiCollections": "COBROS DE HOY",
@@ -118,6 +119,7 @@ const translations = {
   "seller.reference": "Referencia",
   "seller.referencePlaceholder": "TRX-90411",
   "seller.receipt": "Comprobante",
+  "seller.collectionReceipt": "Comprobante de la transferencia",
   "seller.receiptRequired": "Adjunta el comprobante",
   "seller.note": "Nota (opcional)",
   "seller.notePlaceholder": "Nota",
@@ -128,6 +130,7 @@ const translations = {
   "seller.collectionSubmitted": "Comprobante enviado. El cobro queda en revisión.",
   "seller.overduePayment": "Vencida",
   "seller.unnamedClient": "Sin nombre",
+  "seller.installmentOf": "Cuota {index} de {total}",
   "origin.referral": "Enlace",
   "origin.direct": "Directo",
   "origin.historical": "Histórico",
@@ -165,7 +168,7 @@ vi.mock("@/features/payments/api", () => ({
 }));
 
 vi.mock("@/features/projects/api", () => ({
-  projectsApi: { listPaymentInstructionsCached: vi.fn() },
+  projectsApi: { getPublicPaymentInstructions: vi.fn() },
 }));
 
 vi.mock("@/contexts/ToastContext", () => ({
@@ -199,11 +202,13 @@ const contracts = [
   {
     guid: "c-1",
     id: 1,
+    created_at: new Date().toISOString(),
     applicant_name: "Milton Perez",
     applicant_phone: "+504 9999-8888",
     project_name: "Portal Mar de Plata",
     lot_name: "Lote 3",
     project_id: 7,
+    project_guid: "project-guid-7",
     balance: 300000,
     status: "approved",
     next_payment: {
@@ -218,11 +223,13 @@ const contracts = [
   {
     guid: "c-2",
     id: 2,
+    created_at: new Date().toISOString(),
     applicant_name: "Sergio Peralta",
     applicant_phone: "+504 8888-7777",
     project_name: "Portal Mar de Oro",
     lot_name: "Lote 12",
     project_id: 7,
+    project_guid: "project-guid-7",
     balance: 298800,
     status: "approved",
     next_payment: {
@@ -238,6 +245,7 @@ const contracts = [
   {
     guid: "c-3",
     id: 3,
+    created_at: new Date().toISOString(),
     applicant_name: "Alexander Remon",
     project_name: "Mar de Plata",
     lot_name: "Lote 9",
@@ -308,7 +316,7 @@ beforeEach(() => {
   sellerApi.contracts.mockReset();
   sellerApi.getReferralReservations.mockReset();
   paymentsApi.uploadReceipt.mockReset();
-  projectsApi.listPaymentInstructionsCached.mockReset();
+  projectsApi.getPublicPaymentInstructions.mockReset();
   showToast.mockReset();
 
   dashboardApi.getSellerStats.mockResolvedValue(sellerStats);
@@ -318,7 +326,7 @@ beforeEach(() => {
     reservations,
   });
   paymentsApi.uploadReceipt.mockResolvedValue({});
-  projectsApi.listPaymentInstructionsCached.mockResolvedValue({
+  projectsApi.getPublicPaymentInstructions.mockResolvedValue({
     payment_instructions: [
       {
         bank_name: "Banco Atlántida",
@@ -359,8 +367,10 @@ describe("SellerDashboard", () => {
 
     expect(screen.getByText("VENTAS DEL MES")).toBeInTheDocument();
     expect(screen.getByText("L 320,000")).toBeInTheDocument();
+    expect(screen.getByText("+191% vs. mes anterior")).toBeInTheDocument();
     expect(screen.getByText("COMISIÓN DEL MES")).toBeInTheDocument();
     expect(screen.getByText("CLIENTES ACTIVOS")).toBeInTheDocument();
+    expect(screen.getByText("3 activos este mes")).toBeInTheDocument();
     expect(screen.getByText("COBROS DE HOY")).toBeInTheDocument();
 
     expect(screen.getByText("Tu día")).toBeInTheDocument();

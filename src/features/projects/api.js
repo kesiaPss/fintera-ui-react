@@ -52,6 +52,8 @@ export const projectsApi = {
 
     // Project payment instructions (bank accounts)
     listPaymentInstructions: (projectId) => apiClient.get(`/api/v1/projects/${projectId}/payment-instructions`),
+    getPublicPaymentInstructions: (projectGuid) =>
+        apiClient.get(`/api/v1/public/projects/${projectGuid}/payment-instructions`),
     // Instruction writes derive the /api/v1/projects prefix, so cached lists
     // invalidate on any project mutation.
     listPaymentInstructionsCached: (projectId) =>

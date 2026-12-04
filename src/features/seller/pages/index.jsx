@@ -312,16 +312,16 @@ function SellerWorkspace() {
     const row = target?.row;
     if (!payment) return;
 
-    const projectId =
-      contract?.project_id ??
+    const projectGuid =
       contract?.project_guid ??
-      contract?.project?.id ??
+      contract?.project?.guid ??
+      contract?.lot?.project?.guid ??
       null;
     let accounts = [];
-    if (projectId) {
+    if (projectGuid) {
       try {
         const response =
-          await projectsApi.listPaymentInstructionsCached(projectId);
+          await projectsApi.getPublicPaymentInstructions(projectGuid);
         accounts = response?.payment_instructions || response?.data || [];
       } catch {
         accounts = [];
