@@ -1,7 +1,14 @@
-import { createContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { createContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { jwtDecode } from "jwt-decode";
 import { authApi } from "../features/auth/api";
 import { setAuthToken } from "../lib/apiClient";
+import { purgeApiCache } from "../lib/apiCache";
+import { clearQueryCache } from "../shared/api/queryCache";
+
+// Stashed admin session while impersonating. sessionStorage (not localStorage)
+// so closing the tab discards it: the impersonated login must not resurrect an
+// admin session in a later browser run.
+export const IMPERSONATION_STORAGE_KEY = "impersonator_session";
 
 // Shape of context data
 const AuthContext = createContext({
@@ -9,10 +16,13 @@ const AuthContext = createContext({
   token: null,
   loading: true,
   error: null,
+  impersonating: false,
   login: () => { },
   logout: () => { },
   refresh: () => { },
-  setUser: () => { }
+  setUser: () => { },
+  impersonate: async () => ({ success: false }),
+  stopImpersonating: async () => ({ success: false })
 });
 
 export const AuthProvider = ({ children }) => {
@@ -21,6 +31,20 @@ export const AuthProvider = ({ children }) => {
   const [refreshToken, setRefreshToken] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Hydrate from the stash so a reload mid-impersonation keeps the banner.
+  const [impersonating, setImpersonating] = useState(() => {
+    try {
+      return Boolean(window.sessionStorage.getItem(IMPERSONATION_STORAGE_KEY));
+    } catch {
+      return false;
+    }
+  });
+  // Guards the 401-restore path against re-entrancy (a burst of parallel 401s
+  // must restore once) and against restoring again after it already failed.
+  const impersonationRestoredRef = useRef(false);
+  // The 401 effect is registered before stopImpersonating exists; this ref
+  // keeps its handler current without re-subscribing on every identity change.
+  const stopImpersonatingRef = useRef(null);
 
   const isTokenExpired = useCallback((accessToken) => {
     try {
@@ -37,6 +61,10 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     localStorage.removeItem('refresh_token');
+    // Signing out while impersonating ends both sessions.
+    window.sessionStorage.removeItem(IMPERSONATION_STORAGE_KEY);
+    setImpersonating(false);
+    impersonationRestoredRef.current = false;
     setAuthToken(null);
     setUser(null);
     setToken(null);
@@ -45,10 +73,19 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    const handleUnauthorized = () => logout();
+    const handleUnauthorized = () => {
+      if (impersonating) {
+        if (impersonationRestoredRef.current) return;
+        impersonationRestoredRef.current = true;
+        window.dispatchEvent(new CustomEvent('impersonation:auto-restored'));
+        stopImpersonatingRef.current?.();
+        return;
+      }
+      logout();
+    };
     window.addEventListener('auth:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('auth:unauthorized', handleUnauthorized);
-  }, [logout]);
+  }, [impersonating, logout]);
 
   const refresh = useCallback(async (storedRefreshToken) => {
     if (!storedRefreshToken) {
@@ -200,16 +237,126 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  const publishSession = useCallback(({ token: nextToken, user: nextUser, refreshToken: nextRefresh }) => {
+    localStorage.setItem('token', nextToken);
+    localStorage.setItem('user', JSON.stringify(nextUser));
+    if (nextRefresh) {
+      localStorage.setItem('refresh_token', nextRefresh);
+      setRefreshToken(nextRefresh);
+    } else {
+      // Never leave a foreign refresh token behind: an expired impersonated
+      // access token must not refresh into the admin's session.
+      localStorage.removeItem('refresh_token');
+      setRefreshToken(null);
+    }
+    setAuthToken(nextToken);
+    setToken(nextToken);
+    setUser(nextUser);
+  }, []);
+
+  const impersonate = useCallback(async (userId) => {
+    if (!userId) return { success: false, error: 'users.impersonationFailed' };
+    try {
+      const data = await authApi.impersonate(userId);
+      if (!data?.token || !data?.user) {
+        return { success: false, error: 'users.impersonationFailed' };
+      }
+      // Stash only after the server approved the swap, so a rejected request
+      // leaves no partial state.
+      window.sessionStorage.setItem(
+        IMPERSONATION_STORAGE_KEY,
+        JSON.stringify({
+          token: localStorage.getItem('token'),
+          refresh_token: localStorage.getItem('refresh_token'),
+          user: localStorage.getItem('user'),
+        })
+      );
+      // Every cached read is identity-scoped; drop both cache layers.
+      clearQueryCache();
+      purgeApiCache();
+      publishSession({
+        token: data.token,
+        user: data.user,
+        refreshToken: data.refresh_token,
+      });
+      setError(null);
+      setImpersonating(true);
+      impersonationRestoredRef.current = false;
+      return { success: true, user: data.user };
+    } catch (err) {
+      console.error('Impersonation error:', err);
+      return {
+        success: false,
+        error: err?.message || 'users.impersonationFailed',
+        status: err?.status ?? null,
+      };
+    }
+  }, [publishSession]);
+
+  const stopImpersonating = useCallback(async () => {
+    const raw = window.sessionStorage.getItem(IMPERSONATION_STORAGE_KEY);
+    window.sessionStorage.removeItem(IMPERSONATION_STORAGE_KEY);
+    clearQueryCache();
+    purgeApiCache();
+    setImpersonating(false);
+    // impersonationRestoredRef is deliberately NOT reset here: this function
+    // is the path the guard protects, and a 401 burst during the restore must
+    // not re-enter it. It resets on the next impersonate().
+
+    let adminSession = null;
+    if (raw) {
+      try {
+        adminSession = JSON.parse(raw);
+      } catch {
+        adminSession = null;
+      }
+    }
+    if (!adminSession?.token || !adminSession?.user) {
+      logout();
+      return { success: false };
+    }
+
+    let adminUser;
+    try {
+      adminUser = JSON.parse(adminSession.user);
+    } catch {
+      adminUser = null;
+    }
+    if (!adminUser) {
+      logout();
+      return { success: false };
+    }
+
+    publishSession({
+      token: adminSession.token,
+      user: adminUser,
+      refreshToken: adminSession.refresh_token,
+    });
+
+    // The stash may predate the admin token's expiry; refresh before the UI
+    // serves requests that would otherwise 401 into a full logout.
+    if (isTokenExpired(adminSession.token)) {
+      const refreshed = await refresh(adminSession.refresh_token);
+      return { success: refreshed };
+    }
+    return { success: true };
+  }, [isTokenExpired, logout, publishSession, refresh]);
+
+  stopImpersonatingRef.current = stopImpersonating;
+
   const value = useMemo(() => ({
     user,
     token,
     setUser,
     loading,
     error,
+    impersonating,
     login,
     logout,
-    refresh: () => refresh(refreshToken)
-  }), [user, token, loading, error, login, logout, refresh, refreshToken]);
+    refresh: () => refresh(refreshToken),
+    impersonate,
+    stopImpersonating
+  }), [user, token, loading, error, impersonating, login, logout, refresh, refreshToken, impersonate, stopImpersonating]);
 
   return (
     <AuthContext.Provider

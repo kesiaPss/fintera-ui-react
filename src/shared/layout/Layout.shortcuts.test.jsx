@@ -30,6 +30,10 @@ vi.mock("../../contexts/LocaleContext", () => ({
   useLocale: () => ({ t: (key) => key, locale: "en" }),
 }));
 
+vi.mock("../../contexts/ToastContext", () => ({
+  useToast: () => ({ showToast: vi.fn() }),
+}));
+
 function LocationProbe() {
   const { pathname } = useLocation();
   return <span data-testid="pathname">{pathname}</span>;

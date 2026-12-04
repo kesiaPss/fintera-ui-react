@@ -9,18 +9,25 @@ import { useKeyboardShortcuts } from "./useKeyboardShortcuts";
 
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import AuthContext from "../../contexts/AuthContext";
+import { useLocale } from "../../contexts/LocaleContext";
+import { useToast } from "../../contexts/ToastContext";
 
 import { ThemeContext } from "../../contexts/ThemeContext";
 
 function Layout({ bg, overlay, children }) {
   const navigate = useNavigate();
   const location = useLocation();
+  // Frame 06 keeps the admin's impersonation banner visible on every shell
+  // page; both the restore action and its auto-restore notice surface here.
+  const { user, logout, impersonating, stopImpersonating } =
+    useContext(AuthContext);
+  const { t } = useLocale();
+  const { showToast } = useToast();
   // Settings keeps its own nested AnimatePresence, so it only fades once per
   // section instead of remounting on every settings tab.
   const pageKey = location.pathname.startsWith("/settings")
     ? "/settings"
     : location.pathname;
-  const { user, logout } = useContext(AuthContext);
   const [sidebar, setSidebar] = useState(
     typeof window !== "undefined" && window.innerWidth > 1024
   );
@@ -42,6 +49,22 @@ function Layout({ bg, overlay, children }) {
     await logout();
     navigate("/signin");
   };
+
+  const handleStopImpersonating = async () => {
+    const result = await stopImpersonating();
+    if (result?.success) {
+      showToast(t("impersonation.returned"), "success");
+      navigate("/users");
+    }
+  };
+
+  useEffect(() => {
+    const handleAutoRestored = () =>
+      showToast(t("impersonation.expired"), "info");
+    window.addEventListener("impersonation:auto-restored", handleAutoRestored);
+    return () =>
+      window.removeEventListener("impersonation:auto-restored", handleAutoRestored);
+  }, [showToast, t]);
 
   // On phones the sidebar is an off-canvas drawer; any navigation should
   // dismiss it. On desktop it stays docked and open.
@@ -88,6 +111,25 @@ function Layout({ bg, overlay, children }) {
               bg || ""
             }`}
           >
+            {user && impersonating && (
+              <div
+                role="status"
+                className="sticky top-0 z-[80] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-warning/40 bg-warning-soft px-4 py-2"
+              >
+                <p className="text-label font-semibold text-warning">
+                  {t("impersonation.banner", {
+                    name: user.full_name || user.email || "",
+                  })}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleStopImpersonating}
+                  className="text-label font-bold text-brand hover:underline"
+                >
+                  {t("impersonation.return")}
+                </button>
+              </div>
+            )}
             <HeaderOne
               handleSidebar={() => setSidebar(!sidebar)}
               sidebarOpen={sidebar}

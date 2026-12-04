@@ -1,4 +1,4 @@
-import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import * as matchers from "@testing-library/jest-dom/matchers";
@@ -31,11 +31,25 @@ vi.mock("./BottomNav", () => ({
   default: () => <nav>BottomNav</nav>,
 }));
 
+vi.mock("../../contexts/LocaleContext", () => ({
+  useLocale: () => ({
+    t: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key),
+    locale: "en",
+  }),
+}));
+
+const showToastMock = vi.hoisted(() => vi.fn());
+vi.mock("../../contexts/ToastContext", () => ({
+  useToast: () => ({ showToast: showToastMock }),
+}));
+
 const user = { id: 1, role: "admin", full_name: "Admin" };
 
-const renderLayout = () =>
+const renderLayout = (authOverrides = {}) =>
   render(
-    <AuthContext.Provider value={{ user, logout: vi.fn() }}>
+    <AuthContext.Provider
+      value={{ user, logout: vi.fn(), ...authOverrides }}
+    >
       <BrowserRouter>
         <Layout>
           <div>Content</div>
@@ -69,6 +83,41 @@ describe("Layout shell", () => {
     expect(container.querySelector(".body-wrapper")).toHaveClass(
       "bg-canvas",
       "min-h-screen"
+    );
+  });
+
+  it("shows the impersonation banner and returns to admin", async () => {
+    const stopImpersonating = vi.fn().mockResolvedValue({ success: true });
+    renderLayout({ impersonating: true, stopImpersonating });
+
+    expect(
+      screen.getByText('impersonation.banner:{"name":"Admin"}')
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("impersonation.return"));
+
+    expect(stopImpersonating).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(showToastMock).toHaveBeenCalledWith(
+        "impersonation.returned",
+        "success"
+      )
+    );
+  });
+
+  it("renders no banner when not impersonating", () => {
+    renderLayout();
+    expect(screen.queryByText(/^impersonation\.banner/)).toBeNull();
+  });
+
+  it("notices the user when a 401 auto-restored the admin session", () => {
+    renderLayout({ impersonating: false });
+
+    window.dispatchEvent(new CustomEvent("impersonation:auto-restored"));
+
+    expect(showToastMock).toHaveBeenCalledWith(
+      "impersonation.expired",
+      "info"
     );
   });
 });

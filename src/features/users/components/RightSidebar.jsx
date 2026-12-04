@@ -98,6 +98,7 @@ function RightSidebar({
   onClose,
   onToggleStatus,
   onResend,
+  onImpersonate,
   onDelete,
   showActions = true,
 }) {
@@ -504,6 +505,15 @@ function RightSidebar({
           >
             {t("users.resetPassword")}
           </Link>
+          {onImpersonate && (
+            <button
+              type="button"
+              onClick={() => onImpersonate(user)}
+              className="flex h-10 w-full items-center justify-center rounded-control border border-line-strong bg-surface text-label font-semibold text-ink-2 transition-colors hover:bg-surface-2"
+            >
+              {t("users.loginAs")}
+            </button>
+          )}
           <div className="flex items-center justify-center gap-3 pt-1">
             <button
               type="button"

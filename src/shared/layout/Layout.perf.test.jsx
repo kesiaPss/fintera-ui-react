@@ -20,6 +20,14 @@ vi.mock('./BottomNav', () => ({
   default: () => <nav>BottomNav</nav>,
 }));
 
+vi.mock('../../contexts/LocaleContext', () => ({
+  useLocale: () => ({ t: (key) => key, locale: 'en' }),
+}));
+
+vi.mock('../../contexts/ToastContext', () => ({
+  useToast: () => ({ showToast: vi.fn() }),
+}));
+
 describe('Layout Performance', () => {
   const mockUser = { name: 'Test User' };
   const mockLogout = vi.fn();
