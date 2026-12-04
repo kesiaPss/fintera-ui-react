@@ -141,6 +141,51 @@ export const sellerMonthSales = (stats) => {
   return Number.isFinite(last) ? last : null;
 };
 
+export const sellerPreviousMonthSales = (stats) => {
+  const explicit = firstNumber(stats, [
+    "previous_month_sales",
+    "sales_previous_month",
+  ]);
+  if (explicit !== null) return explicit;
+  const values = Array.isArray(stats?.chart_data?.data)
+    ? stats.chart_data.data
+    : [];
+  if (values.length < 2) return null;
+  const previous = Number(values[values.length - 2]);
+  return Number.isFinite(previous) ? previous : null;
+};
+
+export const salesVariationPercent = (current, previous) => {
+  if (!Number.isFinite(current) || !Number.isFinite(previous)) return null;
+  if (previous <= 0) return null;
+  return Math.round(((current - previous) / previous) * 100);
+};
+
+const clientKey = (contract) =>
+  contract?.applicant_user_id
+    ? `user-${contract.applicant_user_id}`
+    : contract?.applicant_name
+      ? `name-${contract.applicant_name}`
+      : contract?.applicant_identity
+        ? `identity-${contract.applicant_identity}`
+        : null;
+
+// Clients with a contract created in the target month; the KPI caption wants
+// "X active this month".
+export const newClientsThisMonth = (contracts, now = new Date()) => {
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const keys = new Set();
+  for (const contract of contracts) {
+    const created = contract?.created_at ? new Date(contract.created_at) : null;
+    if (!created || Number.isNaN(created.getTime())) continue;
+    if (created < monthStart || created >= monthEnd) continue;
+    const key = clientKey(contract);
+    if (key) keys.add(key);
+  }
+  return keys.size;
+};
+
 export const commissionSummary = (stats) => {
   const pending = firstNumber(stats, ["pending_commission"]) ?? 0;
   const paid =

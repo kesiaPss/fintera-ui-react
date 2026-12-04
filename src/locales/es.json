@@ -1582,9 +1582,7 @@
     "viewClients": "Ver clientes"
   },
   "sellerDashboard": {
-    "stats": {
-      "sixMonthTotal": "Acumulado 6 meses: {amount}"
-    },
+    "stats": {},
     "summaryTitle": "Resumen",
     "loadErrorTitle": "No pudimos cargar tu día",
     "loadErrorDescription": "Revisa tu conexión e intenta de nuevo."
@@ -3383,6 +3381,8 @@
     "kpiClientsOne": "{count} cliente",
     "kpiClientsMany": "{count} clientes",
     "kpiOverdueOne": "{count} vencido",
-    "kpiOverdueMany": "{count} vencidos"
+    "kpiOverdueMany": "{count} vencidos",
+    "kpiSalesVsPrevious": "{percent}% vs. mes anterior",
+    "kpiClientsActiveThisMonth": "{count} activos este mes"
   }
 }

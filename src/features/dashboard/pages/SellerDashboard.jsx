@@ -23,7 +23,10 @@ import {
   commissionSummary,
   contractsFromPayload,
   dayRowsFromContracts,
+  newClientsThisMonth,
+  salesVariationPercent,
   sellerMonthSales,
+  sellerPreviousMonthSales,
   todayCollectionsTotal,
 } from "../utils/sellerHome";
 import SellerDayList from "../components/SellerDayList";
@@ -191,6 +194,19 @@ const SellerDashboard = ({ user }) => {
     [contracts]
   );
   const monthSales = useMemo(() => sellerMonthSales(stats), [stats]);
+  const previousMonthSales = useMemo(
+    () => sellerPreviousMonthSales(stats),
+    [stats]
+  );
+  const salesVariation = useMemo(
+    () => salesVariationPercent(monthSales, previousMonthSales),
+    [monthSales, previousMonthSales]
+  );
+  const newClients = useMemo(() => {
+    const explicit = Number(stats?.new_clients_this_month);
+    if (Number.isFinite(explicit)) return explicit;
+    return newClientsThisMonth(contracts);
+  }, [contracts, stats?.new_clients_this_month]);
   const commission = useMemo(() => commissionSummary(stats), [stats]);
   const collectionsToday = useMemo(
     () => todayCollectionsTotal(dayRows),
@@ -221,8 +237,11 @@ const SellerDashboard = ({ user }) => {
         key: "sales",
         label: t("sellerHome.kpiSales"),
         value: monthSales === null ? "—" : formatCurrency(monthSales),
-        caption: t("sellerDashboard.stats.sixMonthTotal", {
-          amount: formatCurrency(stats?.total_sales_value),
+        caption: t("sellerHome.kpiSalesVsPrevious", {
+          percent:
+            salesVariation === null
+              ? "—"
+              : `${salesVariation > 0 ? "+" : ""}${salesVariation}`,
         }),
         tone: "ink",
       },
@@ -236,6 +255,9 @@ const SellerDashboard = ({ user }) => {
         key: "clients",
         label: t("sellerHome.kpiClients"),
         value: activeClients,
+        caption: t("sellerHome.kpiClientsActiveThisMonth", {
+          count: newClients,
+        }),
         tone: "ink",
       },
       {
@@ -258,9 +280,10 @@ const SellerDashboard = ({ user }) => {
       collectionsToday,
       commission.month,
       monthSales,
+      newClients,
       overdueCount,
       pendingClients,
-      stats?.total_sales_value,
+      salesVariation,
       t,
     ]
   );

@@ -1580,9 +1580,7 @@
     "viewClients": "View clients"
   },
   "sellerDashboard": {
-    "stats": {
-      "sixMonthTotal": "6-month total: {amount}"
-    },
+    "stats": {},
     "summaryTitle": "Summary",
     "loadErrorTitle": "We couldn't load your day",
     "loadErrorDescription": "Check your connection and try again."
@@ -3381,6 +3379,8 @@
     "kpiClientsOne": "{count} client",
     "kpiClientsMany": "{count} clients",
     "kpiOverdueOne": "{count} overdue",
-    "kpiOverdueMany": "{count} overdue"
+    "kpiOverdueMany": "{count} overdue",
+    "kpiSalesVsPrevious": "{percent}% vs. last month",
+    "kpiClientsActiveThisMonth": "{count} active this month"
   }
 }
