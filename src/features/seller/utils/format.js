@@ -47,6 +47,24 @@ export const nextPaymentOf = (row) => {
   };
 };
 
+export const paymentLateFee = (payment) => {
+  const keys = [
+    "late_fee",
+    "late_fee_amount",
+    "penalty_amount",
+    "overdue_interest",
+    "late_interest",
+    "mora",
+  ];
+  for (const key of keys) {
+    const value = payment?.[key];
+    if (value === undefined || value === null || value === "") continue;
+    const numeric = Number(value);
+    if (Number.isFinite(numeric)) return numeric;
+  }
+  return 0;
+};
+
 export const isPaymentOverdue = (payment) => {
   if (!payment) return false;
   if (payment.status === "overdue") return true;

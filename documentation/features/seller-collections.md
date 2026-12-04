@@ -41,9 +41,15 @@ sync.
   type label and due date below it, and `Saldo: …` as secondary context.
 - Rows are sorted by the next due date so urgent collections come first.
 - The heading totals the next installments, not the contract balances.
-- **Cobrar** opens `RegisterCollectionDialog` directly with the row's
-  `next_payment`; it does not fetch the contract detail per row. The dialog uses
+- **Cobrar** opens `RegisterCollectionPanel` directly with the row's
+  `next_payment`; it does not fetch the contract detail per row. The panel uses
   the same `payment.id` for the receipt upload.
+- The panel is a right-side sheet with the expected amounts (installment plus
+  late interest), the received amount (prefilled with the total, a lower amount
+  registers a partial payment), transfer-only method, payment date, reference,
+  receipt and an optional note. It shows the installment it applies to and the
+  balance after the payment, and offers a WhatsApp reminder action that opens
+  the composed message directly in WhatsApp (no in-app preview).
 - If there is no pending payment, the row shows **Sin cuota pendiente** and the
   collect action is disabled.
 - After a successful upload the list reloads so the next installment advances.
@@ -54,4 +60,4 @@ sync.
   `internal/repository/contract_repository_test.go` (batched query),
   `internal/handlers/contract_handler_test.go` (list payload).
 - UI: `src/features/seller/pages/index.test.jsx`,
-  `src/features/seller/components/RegisterCollectionDialog.jsx`.
+  `src/features/seller/components/RegisterCollectionPanel.jsx`.

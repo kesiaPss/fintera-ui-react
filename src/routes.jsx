@@ -15,7 +15,6 @@ const ContractDetail = lazy(() => import("./features/contracts/pages/detail"));
 const Payments = lazy(() => import("./features/payments/pages"));
 const Commissions = lazy(() => import("./features/commissions/pages"));
 const SellerWorkspace = lazy(() => import("./features/seller/pages"));
-const SellerReferral = lazy(() => import("./features/seller/pages/referral"));
 const SellerHistoricalClient = lazy(
   () => import("./features/seller/pages/clients/historical")
 );
@@ -90,11 +89,7 @@ export const appRoutes = [
         },
         {
           path: "/vendedor/enlace",
-          element: (
-            <SellerRoute>
-              <SellerReferral />
-            </SellerRoute>
-          ),
+          element: <Navigate to="/" replace />,
         },
         {
           path: "/vendedor/clientes/historicos",
