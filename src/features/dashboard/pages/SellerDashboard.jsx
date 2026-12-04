@@ -318,10 +318,10 @@ const SellerDashboard = ({ user }) => {
   const sendReminder = async (row) => {
     if (!row?.payment) return;
     let accounts = [];
-    if (row.projectId) {
+    if (row.projectGuid) {
       try {
-        const response = await projectsApi.listPaymentInstructionsCached(
-          row.projectId
+        const response = await projectsApi.getPublicPaymentInstructions(
+          row.projectGuid
         );
         accounts = response?.payment_instructions || response?.data || [];
       } catch {
@@ -375,6 +375,11 @@ const SellerDashboard = ({ user }) => {
         contract?.project_id ??
         contract?.project_guid ??
         contract?.project?.id ??
+        null,
+      projectGuid:
+        contract?.project_guid ??
+        contract?.project?.guid ??
+        contract?.lot?.project?.guid ??
         null,
     });
   };

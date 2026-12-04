@@ -145,7 +145,7 @@ function SellerDayList({
                           .join(" · ")}
                       </p>
                       {row.lateFee > 0 && (
-                        <span className="rounded bg-danger-soft px-1 py-0.5 text-[10px] font-bold text-danger">
+                        <span className="shrink-0 whitespace-nowrap rounded bg-danger-soft px-1 py-0.5 text-[10px] font-bold text-danger">
                           {t("sellerHome.mora", {
                             amount: money(row.lateFee),
                           })}

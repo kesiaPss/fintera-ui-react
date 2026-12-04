@@ -45,6 +45,12 @@ const contractProjectId = (contract) =>
   contract?.project?.guid ??
   null;
 
+const contractProjectGuid = (contract) =>
+  contract?.project_guid ??
+  contract?.project?.guid ??
+  contract?.lot?.project?.guid ??
+  null;
+
 export const dayRowsFromContracts = (contracts, now = new Date()) => {
   const today = startOfDay(now);
   if (!today) return [];
@@ -96,6 +102,7 @@ export const dayRowsFromContracts = (contracts, now = new Date()) => {
       projectName: contract.project_name || "",
       lotName: contract.lot_name || contract.lot_label || "",
       projectId: contractProjectId(contract),
+      projectGuid: contractProjectGuid(contract),
       payment,
       contract,
       installmentLabel:

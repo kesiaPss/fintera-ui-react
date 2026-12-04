@@ -118,6 +118,7 @@ const translations = {
   "seller.reference": "Referencia",
   "seller.referencePlaceholder": "TRX-90411",
   "seller.receipt": "Comprobante",
+  "seller.collectionReceipt": "Comprobante de la transferencia",
   "seller.receiptRequired": "Adjunta el comprobante",
   "seller.note": "Nota (opcional)",
   "seller.notePlaceholder": "Nota",
@@ -128,6 +129,7 @@ const translations = {
   "seller.collectionSubmitted": "Comprobante enviado. El cobro queda en revisión.",
   "seller.overduePayment": "Vencida",
   "seller.unnamedClient": "Sin nombre",
+  "seller.installmentOf": "Cuota {index} de {total}",
   "origin.referral": "Enlace",
   "origin.direct": "Directo",
   "origin.historical": "Histórico",
@@ -165,7 +167,7 @@ vi.mock("@/features/payments/api", () => ({
 }));
 
 vi.mock("@/features/projects/api", () => ({
-  projectsApi: { listPaymentInstructionsCached: vi.fn() },
+  projectsApi: { getPublicPaymentInstructions: vi.fn() },
 }));
 
 vi.mock("@/contexts/ToastContext", () => ({
@@ -204,6 +206,7 @@ const contracts = [
     project_name: "Portal Mar de Plata",
     lot_name: "Lote 3",
     project_id: 7,
+    project_guid: "project-guid-7",
     balance: 300000,
     status: "approved",
     next_payment: {
@@ -223,6 +226,7 @@ const contracts = [
     project_name: "Portal Mar de Oro",
     lot_name: "Lote 12",
     project_id: 7,
+    project_guid: "project-guid-7",
     balance: 298800,
     status: "approved",
     next_payment: {
@@ -308,7 +312,7 @@ beforeEach(() => {
   sellerApi.contracts.mockReset();
   sellerApi.getReferralReservations.mockReset();
   paymentsApi.uploadReceipt.mockReset();
-  projectsApi.listPaymentInstructionsCached.mockReset();
+  projectsApi.getPublicPaymentInstructions.mockReset();
   showToast.mockReset();
 
   dashboardApi.getSellerStats.mockResolvedValue(sellerStats);
@@ -318,7 +322,7 @@ beforeEach(() => {
     reservations,
   });
   paymentsApi.uploadReceipt.mockResolvedValue({});
-  projectsApi.listPaymentInstructionsCached.mockResolvedValue({
+  projectsApi.getPublicPaymentInstructions.mockResolvedValue({
     payment_instructions: [
       {
         bank_name: "Banco Atlántida",
