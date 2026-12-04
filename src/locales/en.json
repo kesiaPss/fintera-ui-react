@@ -2274,7 +2274,8 @@
       "capital_repayment": "Capital repayment",
       "force_change_password": "Force password change",
       "update_picture": "Update photo",
-      "toggle_status": "Change status"
+      "toggle_status": "Change status",
+      "assign_none": "Assign none"
     },
     "models": {
       "Contract": "Contract",
@@ -2317,7 +2318,8 @@
       "capital_repayment": "applied a capital repayment",
       "force_change_password": "forced a password change",
       "update_picture": "updated the photo",
-      "toggle_status": "changed the status"
+      "toggle_status": "changed the status",
+      "assign_none": "assigned none"
     },
     "entityPhrases": {
       "Contract": "the contract",
