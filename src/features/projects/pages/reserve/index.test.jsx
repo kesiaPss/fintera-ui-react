@@ -118,7 +118,6 @@ beforeEach(() => {
     ...DEFAULT_GENERAL_SETTINGS,
     require_identity_document: false,
     require_tax_document: false,
-    require_income_proof: false,
   };
   projectsApi.getLot.mockResolvedValue({ lot });
   projectsApi.get.mockResolvedValue({ project: { name: "Portal Mar de Plata" } });
@@ -265,7 +264,7 @@ describe("Reserve page submit errors", () => {
       message: "Faltan documentos",
       status: 422,
       code: "IDENTITY_DOCUMENTS_REQUIRED",
-      body: { missing: ["dni", "income"] },
+      body: { missing: ["dni", "rtn"] },
     });
     renderReserve();
 
@@ -277,11 +276,8 @@ describe("Reserve page submit errors", () => {
       ).toBeInTheDocument()
     );
     expect(
-      screen.getByText(t("reservations.sellerWizard.documentsRequired.income"))
+      screen.getByText(t("reservations.sellerWizard.documentsRequired.rtn"))
     ).toBeInTheDocument();
-    expect(
-      screen.queryByText(t("reservations.sellerWizard.documentsRequired.rtn"))
-    ).toBeNull();
     expect(
       screen.queryByText("Faltan documentos")
     ).not.toBeInTheDocument();
@@ -309,7 +305,6 @@ describe("Reserve page submit errors", () => {
       ...DEFAULT_GENERAL_SETTINGS,
       require_identity_document: true,
       require_tax_document: false,
-      require_income_proof: false,
     };
     renderReserve();
 

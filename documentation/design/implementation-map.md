@@ -302,7 +302,7 @@ previous numbering.
   sellers see their own assignment card.
 - Step 2 uses branded sliders for reserve, term and prima, defaults the prima to
   `down_payment_min_percent`, and renders the payment plan from the live values.
-- Step 3 collects identity, proof of income/RTN and a deferred reservation
+- Step 3 collects identity and RTN documents and a deferred reservation
   receipt; submit stays available because the remaining files can be completed
   after creation.
 - Drafts restore on mount, re-clamp to the current policy, and are cleared after

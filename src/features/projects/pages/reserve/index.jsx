@@ -231,27 +231,14 @@ function Reserve() {
         const messageByDocument = {
           dni: t("reservations.sellerWizard.documentsRequired.identity"),
           rtn: t("reservations.sellerWizard.documentsRequired.rtn"),
-          income: t("reservations.sellerWizard.documentsRequired.income"),
         };
         const documentErrors = {};
-        let incomeRequiredByApi = false;
         missing.forEach((document) => {
-          if (document === "income") {
-            incomeRequiredByApi = true;
-            return;
-          }
           const field = fieldByDocument[document];
           if (field) documentErrors[field] = messageByDocument[document];
         });
         if (Object.keys(documentErrors).length) {
-          if (incomeRequiredByApi) {
-            setError(messageByDocument.income);
-          }
           return { documentErrors };
-        }
-        if (incomeRequiredByApi) {
-          setError(messageByDocument.income);
-          return false;
         }
         setError(err.message || t("reservations.errorCreatingContract"));
       } else {

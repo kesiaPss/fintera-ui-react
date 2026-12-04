@@ -22,7 +22,6 @@ import {
 const DOCUMENT_FIELDS = [
   "require_identity_document",
   "require_tax_document",
-  "require_income_proof",
 ];
 
 const FIELDS = [
@@ -548,12 +547,6 @@ function FinanceSettingsForm() {
                 onChange={(value) => setField("require_tax_document", value)}
                 label={t("branding.finance.requireTax")}
                 description={t("branding.finance.requireTaxHint")}
-              />
-              <Toggle
-                checked={Boolean(draft.require_income_proof)}
-                onChange={(value) => setField("require_income_proof", value)}
-                label={t("branding.finance.requireIncome")}
-                description={t("branding.finance.requireIncomeHint")}
               />
             </div>
           </div>

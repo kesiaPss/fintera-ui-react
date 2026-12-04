@@ -37,7 +37,6 @@ const baseSettings = {
   down_payment_due_days_with_reservation: 21,
   require_identity_document: true,
   require_tax_document: true,
-  require_income_proof: false,
 };
 
 beforeEach(() => {
@@ -175,28 +174,10 @@ describe("FinanceSettingsForm", () => {
     expect(
       screen.getByRole("switch", { name: "branding.finance.requireTax" })
     ).toHaveAttribute("aria-checked", "true");
-    expect(
-      screen.getByRole("switch", { name: "branding.finance.requireIncome" })
-    ).toHaveAttribute("aria-checked", "false");
+    expect(screen.getAllByRole("switch")).toHaveLength(2);
   });
 
   it("saves document toggles only when they changed", async () => {
-    const { container } = render(<FinanceSettingsForm />);
-
-    fireEvent.click(
-      screen.getByRole("switch", { name: "branding.finance.requireIncome" })
-    );
-    fireEvent.submit(container.querySelector("form"));
-
-    await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
-    const payload = update.mock.calls[0][0];
-    expect(payload.require_income_proof).toBe(true);
-    expect(payload).not.toHaveProperty("require_identity_document");
-    expect(payload).not.toHaveProperty("require_tax_document");
-    expect(showToast).toHaveBeenCalledWith("branding.finance.saved", "success");
-  });
-
-  it("can turn a required document off", async () => {
     const { container } = render(<FinanceSettingsForm />);
 
     fireEvent.click(
@@ -205,11 +186,26 @@ describe("FinanceSettingsForm", () => {
     fireEvent.submit(container.querySelector("form"));
 
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+    const payload = update.mock.calls[0][0];
+    expect(payload.require_identity_document).toBe(false);
+    expect(payload).not.toHaveProperty("require_tax_document");
+    expect(showToast).toHaveBeenCalledWith("branding.finance.saved", "success");
+  });
+
+  it("can turn a required document off", async () => {
+    const { container } = render(<FinanceSettingsForm />);
+
+    fireEvent.click(
+      screen.getByRole("switch", { name: "branding.finance.requireTax" })
+    );
+    fireEvent.submit(container.querySelector("form"));
+
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
     expect(update.mock.calls[0][0]).toMatchObject({
-      require_identity_document: false,
+      require_tax_document: false,
     });
     expect(update.mock.calls[0][0]).not.toHaveProperty(
-      "require_income_proof"
+      "require_identity_document"
     );
   });
 });

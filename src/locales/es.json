@@ -1315,8 +1315,7 @@
       "optionalBadge": "Opcional",
       "documentsRequired": {
         "identity": "Sube el documento de identidad del cliente para crear la reserva.",
-        "rtn": "Sube el documento de RTN para crear la reserva.",
-        "income": "Adjunta el comprobante de ingresos para crear la reserva."
+        "rtn": "Sube el documento de RTN para crear la reserva."
       },
       "signatureTitle": "Firma del contrato",
       "signatureNote": "Al crear la reserva enviamos el contrato a {client} por firma electrónica. El lote queda bloqueado {hours} horas.",
@@ -2896,8 +2895,6 @@
       "requireIdentityHint": "Los vendedores deben adjuntar el DNI o pasaporte del cliente antes de crear la reserva.",
       "requireTax": "Exigir documento de RTN",
       "requireTaxHint": "El documento de RTN debe adjuntarse antes de crear la reserva.",
-      "requireIncome": "Exigir comprobante de ingresos",
-      "requireIncomeHint": "Se debe adjuntar al menos un comprobante de ingresos antes de crear la reserva.",
       "errorCurrency": "La moneda debe ser un código de tres letras",
       "errorPercent": "Los porcentajes deben estar entre 0 y 100",
       "errorTerm": "El plazo debe estar entre 1 y 360 meses",
