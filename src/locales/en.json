@@ -1303,12 +1303,11 @@
       "documentsProgress": "{completed} of {total} completed",
       "identityDocTitle": "Client identity",
       "identityDocDescription": "DNI or passport, both sides",
-      "incomeDocTitle": "Proof of income",
-      "incomeDocDescription": "Last 3 months of bank statements",
+      "rtnDocTitle": "Client RTN",
+      "rtnDocDescription": "RTN document issued by the tax office",
       "reserveDocTitle": "Reservation receipt",
       "reserveDocDescription": "Transfer for {amount}",
       "reserveDocNote": "Upload the transfer receipt now, or from the reservation payment later.",
-      "rtnFile": "RTN: {name}",
       "documentsHint": "PDF, JPG or PNG · maximum 10 MB per file. You can complete what's missing later.",
       "requiredBadge": "Required",
       "optionalBadge": "Optional",
@@ -1324,7 +1323,12 @@
       "signatureLater": "The contract signature is completed after the reservation is approved.",
       "ready": "Ready",
       "upload": "Upload",
-      "uploadRtn": "Upload RTN"
+      "uploadRtn": "Upload RTN",
+      "paymentAccountsTitle": "Transfer details",
+      "paymentAccountsSubtitle": "Copy and share these details with your client for the reservation payment.",
+      "copyAccount": "Copy details",
+      "copyAccountError": "We couldn't copy the details",
+      "noPaymentAccounts": "This project has no payment accounts configured yet."
     }
   },
   "header": {

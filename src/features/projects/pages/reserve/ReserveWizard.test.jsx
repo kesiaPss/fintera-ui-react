@@ -35,6 +35,10 @@ vi.mock("@/contexts/LocaleContext", () => ({
   useLocale: () => ({ t, locale: "en" }),
 }));
 
+vi.mock("@/contexts/ToastContext", () => ({
+  useToast: () => ({ showToast: vi.fn() }),
+}));
+
 vi.mock("@/contexts/AuthContext", async () => {
   const { createContext } = await import("react");
   return {
@@ -140,7 +144,6 @@ const renderWizard = (props = {}, { sellerUser } = {}) => {
       currency="HNL"
       requireIdentityDocument={false}
       requireTaxDocument={false}
-      requireIncomeProof={false}
       {...props}
       onSubmit={onSubmit}
       onDraftSaved={onDraftSaved}
@@ -167,6 +170,9 @@ const fillClient = () => {
   });
   fireEvent.change(screen.getByLabelText(/Identity/), {
     target: { value: "0801-1990-00001" },
+  });
+  fireEvent.change(screen.getByLabelText(/RTN/), {
+    target: { value: "0801-1990-00999-0" },
   });
 };
 
@@ -400,6 +406,71 @@ describe("ReserveWizard seller question", () => {
   });
 });
 
+describe("ReserveWizard client identity rules", () => {
+  it("formats the DNI and RTN with dashes while typing", async () => {
+    renderWizard();
+    await screen.findByText("Omoa · 12 sales");
+
+    fireEvent.click(screen.getByRole("radio", { name: "New" }));
+    const identity = screen.getByLabelText(/Identity/);
+    const rtn = screen.getByLabelText(/RTN/);
+    fireEvent.change(identity, { target: { value: "0801199000001" } });
+    fireEvent.change(rtn, { target: { value: "08011999009990" } });
+
+    expect(identity.value).toBe("0801-1990-00001");
+    expect(rtn.value).toBe("0801-1999-00999-0");
+  });
+
+  it("blocks advancing when the DNI is incomplete or the RTN is missing", async () => {
+    renderWizard();
+    await screen.findByText("Omoa · 12 sales");
+
+    fireEvent.click(screen.getByRole("radio", { name: "New" }));
+    fireEvent.change(screen.getByLabelText(/Full Name/), {
+      target: { value: "Karla Mejía" },
+    });
+    fireEvent.change(screen.getByLabelText(/Phone/), {
+      target: { value: "9999-0000" },
+    });
+    fireEvent.change(screen.getByLabelText(/Identity/), {
+      target: { value: "0801-1990" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Continue to financing" })
+    );
+
+    expect(screen.getByText(t("users.invalidIdentity"))).toBeInTheDocument();
+    expect(screen.getByText(t("reservations.clientRequired"))).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Lot and client" })
+    ).toBeInTheDocument();
+  });
+
+  it("blocks advancing when the RTN is incomplete", async () => {
+    renderWizard();
+    await screen.findByText("Omoa · 12 sales");
+
+    fireEvent.click(screen.getByRole("radio", { name: "New" }));
+    fireEvent.change(screen.getByLabelText(/Full Name/), {
+      target: { value: "Karla Mejía" },
+    });
+    fireEvent.change(screen.getByLabelText(/Phone/), {
+      target: { value: "9999-0000" },
+    });
+    fireEvent.change(screen.getByLabelText(/Identity/), {
+      target: { value: "0801-1990-00001" },
+    });
+    fireEvent.change(screen.getByLabelText(/RTN/), {
+      target: { value: "0801-1999-00999" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Continue to financing" })
+    );
+
+    expect(screen.getByText(t("users.invalidRTN"))).toBeInTheDocument();
+  });
+});
+
 describe("ReserveWizard financing rules", () => {
   it("defaults the prima to the admin minimum and shows the payment plan", async () => {
     renderWizard();
@@ -608,10 +679,10 @@ describe("ReserveWizard documents step", () => {
 
     expect(screen.getByText("0 of 2 completed")).toBeInTheDocument();
     expect(screen.getByText("Client identity")).toBeInTheDocument();
-    expect(screen.getByText("Proof of income")).toBeInTheDocument();
+    expect(screen.getByText("Client RTN")).toBeInTheDocument();
     expect(screen.getByText("Reservation receipt")).toBeInTheDocument();
     expect(screen.getAllByText("Required").length).toBe(2);
-    expect(screen.getAllByText("Optional").length).toBe(2);
+    expect(screen.getAllByText("Optional").length).toBe(1);
     expect(
       screen.getByText(
         "Upload the transfer receipt now, or from the reservation payment later."
@@ -628,17 +699,6 @@ describe("ReserveWizard documents step", () => {
       )
     ).toBeInTheDocument();
 
-    // Optional documents never move the required-only counter.
-    fireEvent.change(screen.getByLabelText("Proof of income"), {
-      target: {
-        files: [
-          new File(["income"], "income.pdf", { type: "application/pdf" }),
-        ],
-      },
-    });
-    expect(screen.getByText("0 of 2 completed")).toBeInTheDocument();
-    expect(screen.getAllByText("income.pdf").length).toBeGreaterThan(0);
-
     fireEvent.change(screen.getByLabelText("Client identity"), {
       target: {
         files: [new File(["dni"], "dni.png", { type: "image/png" })],
@@ -647,7 +707,7 @@ describe("ReserveWizard documents step", () => {
     expect(screen.getByText("Ready")).toBeInTheDocument();
     expect(screen.getByText("1 of 2 completed")).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Upload RTN"), {
+    fireEvent.change(screen.getByLabelText(/RTN/), {
       target: {
         files: [new File(["rtn"], "rtn.pdf", { type: "application/pdf" })],
       },
@@ -658,7 +718,6 @@ describe("ReserveWizard documents step", () => {
   it("blocks creating the reservation until the required documents are attached", async () => {
     const { onSubmit } = renderWizard({
       requireIdentityDocument: true,
-      requireIncomeProof: true,
     });
     await reachDocuments();
 
@@ -669,22 +728,12 @@ describe("ReserveWizard documents step", () => {
       screen.getByText(t("reservations.sellerWizard.documentsRequired.identity"))
     ).toBeInTheDocument();
     expect(
-      screen.getByText(t("reservations.sellerWizard.documentsRequired.income"))
-    ).toBeInTheDocument();
-    expect(
       screen.queryByText(t("reservations.sellerWizard.documentsRequired.rtn"))
     ).toBeNull();
 
     fireEvent.change(screen.getByLabelText("Client identity"), {
       target: {
         files: [new File(["dni"], "dni.png", { type: "image/png" })],
-      },
-    });
-    fireEvent.change(screen.getByLabelText("Proof of income"), {
-      target: {
-        files: [
-          new File(["income"], "income.pdf", { type: "application/pdf" }),
-        ],
       },
     });
     expect(
@@ -749,7 +798,7 @@ describe("ReserveWizard documents step", () => {
     expect(onSubmit.mock.calls[0][0].reservationReceipt).toBeNull();
   });
 
-  it("keeps the identity and generic documents in the submit payload", async () => {
+  it("keeps the identity document in the submit payload", async () => {
     const { onSubmit } = renderWizard();
     await screen.findByText("Omoa · 12 sales");
     fillClient();
@@ -764,21 +813,12 @@ describe("ReserveWizard documents step", () => {
         files: [new File(["dni"], "dni.png", { type: "image/png" })],
       },
     });
-    fireEvent.change(screen.getByLabelText("Proof of income"), {
-      target: {
-        files: [
-          new File(["income"], "income.pdf", { type: "application/pdf" }),
-        ],
-      },
-    });
 
     fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     const payload = onSubmit.mock.calls[0][0];
     expect(payload.dniDocument.name).toBe("dni.png");
-    expect(payload.documents).toHaveLength(1);
-    expect(payload.documents[0].name).toBe("income.pdf");
     expect(payload.reservationReceipt).toBeNull();
   });
 });

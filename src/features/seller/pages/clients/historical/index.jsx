@@ -17,6 +17,7 @@ import {
 import { sellerApi } from "../../../api";
 import HistoricalEvidenceViewer from "@/features/commissions/components/HistoricalEvidenceViewer";
 import { downloadHistoricalTemplate } from "../../../utils/historicalCsv";
+import { formatIdentity } from "@/shared/utils/identity";
 
 const MAX_EVIDENCE_BYTES = 10 * 1024 * 1024;
 const EVIDENCE_TYPES = [
@@ -157,7 +158,7 @@ function HistoricalClientPage() {
         };
         setForm({
           full_name: sale.full_name || sale.client_name || "",
-          identity: sale.identity || sale.client_identity || "",
+          identity: formatIdentity(sale.identity || sale.client_identity || ""),
           phone: sale.phone || sale.client_phone || "",
           email: sale.email || sale.client_email || "",
           project_name: sale.project_name || "",
@@ -199,10 +200,11 @@ function HistoricalClientPage() {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
+    const nextValue = name === "identity" ? formatIdentity(value) : value;
     setSaved(false);
     if (name === "commission_rate") rateTouched.current = true;
     setForm((previous) => {
-      const next = { ...previous, [name]: value };
+      const next = { ...previous, [name]: nextValue };
       const price = Number(next.sale_price);
       if (name === "sale_price" || name === "commission_rate") {
         const rate =

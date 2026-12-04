@@ -13,9 +13,9 @@ A **reservation** locks a lot for a customer before the sale is complete.
 
 Sellers start a reservation from a lot or from **New reservation** on the seller's **My day**. Admins do not create reservations from the admin portal.
 
-1. **Client** — search for an existing customer or create a new one with name, phone, identity, RTN, and email. Historical clients appear in the search with a **HISTÓRICO** chip; selecting one reuses their customer account.
+1. **Client** — search for an existing customer or create a new one with name, phone, identity, RTN, and email. The identity is typed with automatic dashes (`0999-1990-00999`, 13 digits) and the RTN is required (`0999-1999-00999-0`, 14 digits), matching the user creation form. Historical clients appear in the search with a **HISTÓRICO** chip; selecting one reuses their customer account.
 2. **Financing plan** — choose direct, bank, or cash; enter the payment term, maximum payment date, reservation amount, down payment, and notes as required.
-3. **Confirm** — review the summary and attach any documents.
+3. **Confirm** — attach the identity document and, when the setting requires it, the RTN document (proof of income is no longer requested). The reservation receipt stays optional, and the project's payment accounts are listed below with a **Copy details** button so the seller can share the transfer information with the client.
 
 When it is submitted, the lot moves to **reserved** and the contract starts in **pending** status.
 

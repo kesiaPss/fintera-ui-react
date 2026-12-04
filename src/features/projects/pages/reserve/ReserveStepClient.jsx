@@ -295,6 +295,8 @@ function ReserveStepClient({
             >
               <Input
                 value={identity}
+                inputMode="numeric"
+                placeholder={t("users.identityPlaceholder")}
                 onChange={(event) => {
                   onFieldChange("identity", event.target.value);
                   onClearFieldError("identity");
@@ -303,10 +305,20 @@ function ReserveStepClient({
               />
             </Field>
 
-            <Field label={t("reservations.rtn")}>
+            <Field
+              label={t("reservations.rtn")}
+              required
+              error={errors.rtn}
+            >
               <Input
                 value={rtn}
-                onChange={(event) => onFieldChange("rtn", event.target.value)}
+                inputMode="numeric"
+                placeholder={t("users.rtnPlaceholder")}
+                onChange={(event) => {
+                  onFieldChange("rtn", event.target.value);
+                  onClearFieldError("rtn");
+                }}
+                invalid={!!errors.rtn}
               />
             </Field>
 

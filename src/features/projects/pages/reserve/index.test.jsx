@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as matchers from "@testing-library/jest-dom/matchers";
@@ -84,6 +85,7 @@ vi.mock("../../api", () => ({
     getLot: vi.fn(),
     get: vi.fn(),
     createContract: vi.fn(),
+    listPaymentInstructionsCached: vi.fn(),
   },
   financingPreviewAPI: {
     preview: vi.fn(),
@@ -120,6 +122,28 @@ beforeEach(() => {
   };
   projectsApi.getLot.mockResolvedValue({ lot });
   projectsApi.get.mockResolvedValue({ project: { name: "Portal Mar de Plata" } });
+  projectsApi.listPaymentInstructionsCached.mockResolvedValue({
+    payment_instructions: [
+      {
+        id: 3,
+        bank_name: "Banco Atlántida",
+        beneficiary_name: "Portal Mar de Plata",
+        account_number: "741-209-4321",
+        account_type: "savings",
+        currency: "HNL",
+        is_default: false,
+      },
+      {
+        id: 7,
+        bank_name: "BAC Credomatic",
+        beneficiary_name: "Portal Mar de Plata",
+        account_number: "000-102-9988",
+        account_type: "checking",
+        currency: "HNL",
+        is_default: true,
+      },
+    ],
+  });
   sellerApi.listSellers.mockResolvedValue({
     sellers: [{ id: 1, full_name: "Cristofer Mejía", address: "Omoa", sales_count: 12 }],
   });
@@ -151,6 +175,9 @@ const fillClient = () => {
   });
   fireEvent.change(screen.getByLabelText(/Identity/), {
     target: { value: "0801-1990-00001" },
+  });
+  fireEvent.change(screen.getByLabelText(/RTN/), {
+    target: { value: "0801-1990-00999-0" },
   });
 };
 
@@ -393,5 +420,54 @@ describe("Reserve page reservation receipt upload", () => {
       )
     );
     expect(paymentsApi.uploadReceipt).not.toHaveBeenCalled();
+  });
+});
+
+describe("Reserve page client identity and payment accounts", () => {
+  it("sends the identity and RTN as digits only", async () => {
+    projectsApi.createContract.mockResolvedValue({ contract: { id: 1 } });
+    renderReserve();
+
+    await completeAndSubmit();
+
+    await waitFor(() =>
+      expect(projectsApi.createContract).toHaveBeenCalledTimes(1)
+    );
+    const [, , formData] = projectsApi.createContract.mock.calls[0];
+    expect(formData.get("user[identity]")).toBe("0801199000001");
+    expect(formData.get("user[rtn]")).toBe("08011990009990");
+  });
+
+  it("lists the project payment accounts with the default first and copies their details", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    renderReserve();
+
+    await reachDocuments();
+
+    expect(
+      screen.getByText(t("reservations.sellerWizard.paymentAccountsTitle"))
+    ).toBeInTheDocument();
+    const list = screen
+      .getByText(t("reservations.sellerWizard.paymentAccountsTitle"))
+      .closest("section");
+    const items = within(list).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(within(items[0]).getByText("BAC Credomatic")).toBeInTheDocument();
+    expect(within(items[1]).getByText("Banco Atlántida")).toBeInTheDocument();
+
+    fireEvent.click(
+      within(items[0]).getByRole("button", { name: "Copy details" })
+    );
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const copied = writeText.mock.calls[0][0];
+    expect(copied).toContain("000-102-9988");
+    expect(toastMock.showToast).toHaveBeenCalledWith(
+      "Copied to clipboard",
+      "success"
+    );
   });
 });

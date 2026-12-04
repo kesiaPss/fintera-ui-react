@@ -16,6 +16,12 @@ import { normalizeSellerList } from "../../../seller/utils/assignment";
 import { readPagination } from "@/shared/utils/pagination";
 import { DEFAULT_GENERAL_SETTINGS } from "@/contexts/generalSettings";
 import {
+  isValidIdentity,
+  isValidRTN,
+  formatIdentity,
+  formatRTN,
+} from "@/shared/utils/identity";
+import {
   minimumReserveAmount,
   pricingErrorToFieldError,
   validateClient,
@@ -127,12 +133,12 @@ function ReserveWizard({
   downPaymentDueDays = DEFAULT_GENERAL_SETTINGS.down_payment_due_days_with_reservation,
   requireIdentityDocument = DEFAULT_GENERAL_SETTINGS.require_identity_document,
   requireTaxDocument = DEFAULT_GENERAL_SETTINGS.require_tax_document,
-  requireIncomeProof = DEFAULT_GENERAL_SETTINGS.require_income_proof,
   currency,
   submitting = false,
   submitError = null,
   onSubmit,
   onDraftSaved,
+  paymentAccounts = [],
 }) {
   const { t } = useLocale();
   const { user: currentUser } = useContext(AuthContext);
@@ -165,7 +171,6 @@ function ReserveWizard({
   const [downPayment, setDownPayment] = useState("");
   const [maxPaymentDate, setMaxPaymentDate] = useState("");
   const [note, setNote] = useState("");
-  const [documents, setDocuments] = useState([]);
   const [dniDocument, setDniDocument] = useState(null);
   const [rtnDocument, setRtnDocument] = useState(null);
   const [reservationReceipt, setReservationReceipt] = useState(null);
@@ -254,9 +259,8 @@ function ReserveWizard({
     () => ({
       identity: Boolean(requireIdentityDocument),
       tax: Boolean(requireTaxDocument),
-      income: Boolean(requireIncomeProof),
     }),
-    [requireIdentityDocument, requireTaxDocument, requireIncomeProof]
+    [requireIdentityDocument, requireTaxDocument]
   );
 
   const clearFieldError = useCallback((field) => {
@@ -315,8 +319,8 @@ function ReserveWizard({
       );
       setFullName(typeof saved.fullName === "string" ? saved.fullName : "");
       setPhone(typeof saved.phone === "string" ? saved.phone : "");
-      setIdentity(typeof saved.identity === "string" ? saved.identity : "");
-      setRtn(typeof saved.rtn === "string" ? saved.rtn : "");
+      setIdentity(formatIdentity(typeof saved.identity === "string" ? saved.identity : ""));
+      setRtn(formatRTN(typeof saved.rtn === "string" ? saved.rtn : ""));
       setEmail(typeof saved.email === "string" ? saved.email : "");
       setSellerMode(saved.sellerMode === "manual" ? "manual" : "automatic");
       setSelectedSeller(
@@ -528,8 +532,8 @@ function ReserveWizard({
   const handleUserSelect = (user) => {
     setFullName(user.full_name);
     setPhone(user.phone);
-    setIdentity(user.identity);
-    setRtn(user.rtn);
+    setIdentity(formatIdentity(user.identity));
+    setRtn(formatRTN(user.rtn));
     setEmail(user.email);
     setSelectedUser(user);
     setUserResults([]);
@@ -560,17 +564,11 @@ function ReserveWizard({
     const setters = {
       fullName: setFullName,
       phone: setPhone,
-      identity: setIdentity,
-      rtn: setRtn,
+      identity: (next) => setIdentity(formatIdentity(next)),
+      rtn: (next) => setRtn(formatRTN(next)),
       email: setEmail,
     };
     setters[field]?.(value);
-  };
-
-  const handleFileChange = (event) => {
-    setDocuments([...(event.target.files || [])]);
-    clearFieldError("documents");
-    event.target.value = "";
   };
 
   const handleIdentityFileChange = (event) => {
@@ -606,12 +604,6 @@ function ReserveWizard({
     }
     setReservationReceipt(file);
     clearFieldError("reservationReceipt");
-  };
-
-  const removeDocument = (index) => {
-    setDocuments((current) =>
-      current.filter((_, itemIndex) => itemIndex !== index)
-    );
   };
 
   const handleFinancingTypeChange = (next) => {
@@ -675,6 +667,13 @@ function ReserveWizard({
       if (!fullName.trim()) next.fullName = t("reservations.clientRequired");
       if (!phone.trim()) next.phone = t("reservations.clientRequired");
       if (!identity.trim()) next.identity = t("reservations.clientRequired");
+      else if (!isValidIdentity(identity)) {
+        next.identity = t("users.invalidIdentity");
+      }
+      if (!rtn.trim()) next.rtn = t("reservations.clientRequired");
+      else if (!isValidRTN(rtn)) {
+        next.rtn = t("users.invalidRTN");
+      }
     }
     if (!selectedUser?.id && userMode === "search" && !fullName.trim()) {
       next.search = t("reservations.clientRequired");
@@ -791,10 +790,8 @@ function ReserveWizard({
       {
         requireIdentity: documentRequirements.identity,
         requireTax: documentRequirements.tax,
-        requireIncome: documentRequirements.income,
         dniDocument,
         rtnDocument,
-        documents,
       },
       t
     );
@@ -822,7 +819,6 @@ function ReserveWizard({
       user: { full_name: fullName, phone, identity, rtn, email },
       assignmentOrigin: isSeller || manualSeller ? "manual" : "automatic",
       sellerId: assignedSellerId || "",
-      documents,
       dniDocument,
       rtnDocument,
       reservationReceipt: reservationReceipt || null,
@@ -1044,9 +1040,6 @@ function ReserveWizard({
 
           {step === 2 && (
             <ReserveStepDocuments
-              documents={documents}
-              onAddDocuments={handleFileChange}
-              onRemoveDocument={removeDocument}
               dniDocument={dniDocument}
               onIdentityFileChange={handleIdentityFileChange}
               onRemoveIdentity={() => setDniDocument(null)}
@@ -1056,6 +1049,7 @@ function ReserveWizard({
               reservationReceipt={reservationReceipt}
               onReceiptFileChange={handleReceiptFileChange}
               onRemoveReceipt={() => setReservationReceipt(null)}
+              paymentAccounts={paymentAccounts}
               requirements={documentRequirements}
               errors={errors}
               reserve={numericReserve}
@@ -1121,12 +1115,12 @@ ReserveWizard.propTypes = {
   downPaymentDueDays: PropTypes.number,
   requireIdentityDocument: PropTypes.bool,
   requireTaxDocument: PropTypes.bool,
-  requireIncomeProof: PropTypes.bool,
   currency: PropTypes.string,
   submitting: PropTypes.bool,
   submitError: PropTypes.string,
   onSubmit: PropTypes.func.isRequired,
   onDraftSaved: PropTypes.func,
+  paymentAccounts: PropTypes.array,
 };
 
 export default ReserveWizard;

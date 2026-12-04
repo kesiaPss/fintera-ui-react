@@ -106,10 +106,9 @@ export const pricingErrorToFieldError = (error, ctx) => {
   }
 };
 
-// Step 3 blocking rules. Only required documents block the reservation, and
-// the income requirement is satisfied by any file attached to documents[].
+// Step 3 blocking rules. Only required documents block the reservation.
 export const validateRequiredDocuments = (
-  { requireIdentity, requireTax, requireIncome, dniDocument, rtnDocument, documents },
+  { requireIdentity, requireTax, dniDocument, rtnDocument },
   t
 ) => {
   const errors = {};
@@ -118,9 +117,6 @@ export const validateRequiredDocuments = (
   }
   if (requireTax && !rtnDocument) {
     errors.rtnDocument = t("reservations.sellerWizard.documentsRequired.rtn");
-  }
-  if (requireIncome && (!Array.isArray(documents) || documents.length === 0)) {
-    errors.documents = t("reservations.sellerWizard.documentsRequired.income");
   }
   return errors;
 };
