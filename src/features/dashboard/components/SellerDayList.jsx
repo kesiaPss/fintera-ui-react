@@ -81,7 +81,9 @@ function SellerDayList({
             {t("sellerHome.dayTitle")}
           </h2>
           <span className="rounded-md bg-brand-soft px-1.5 py-0.5 text-micro font-bold text-brand-strong">
-            {t("sellerHome.dayPending", { count: pending })}
+            {pending === 1
+              ? t("sellerHome.dayPendingOne")
+              : t("sellerHome.dayPendingMany", { count: pending })}
           </span>
         </div>
         <Link

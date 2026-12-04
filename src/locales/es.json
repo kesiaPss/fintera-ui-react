@@ -1582,48 +1582,10 @@
     "viewClients": "Ver clientes"
   },
   "sellerDashboard": {
-    "welcomeBack": "Bienvenido de nuevo",
-    "heroSubtitle": "Esto es lo que está pasando con tus ventas hoy.",
-    "activeLeads": "Prospectos activos",
-    "totalSalesValue": "Volumen de ventas",
-    "pendingCommission": "Comisión estimada",
-    "conversionRate": "Tasa de conversión",
-    "newSale": "Nueva Venta",
-    "addLead": "Agregar Prospecto",
-    "viewCommissions": "Ver comisiones",
-    "salesPipeline": "Pipeline de Ventas",
-    "performanceTrend": "Tendencia de rendimiento",
-    "recentCustomers": "Clientes Recientes",
-    "noCustomers": "No se encontraron clientes recientes",
-    "viewAllCustomers": "Ver todos",
     "stats": {
-      "sales": "Ventas",
-      "leads": "Nuevos Prospectos",
-      "growth": "Crecimiento",
-      "thisMonth": "Este Mes",
-      "yearToDate": "Acumulado del año",
-      "last6Months": "Últimos 6 meses",
-      "estimated": "Est.",
-      "forMonth": "Del Mes",
-      "sixMonthTotal": "Acumulado 6 meses: {amount}",
-      "commissionCaption": "Comisión estimada de ventas aprobadas",
-      "leadsCaption": "Pendientes o en revisión",
-      "conversionCaption": "Proporción de prospectos que se convirtieron en ventas aprobadas."
+      "sixMonthTotal": "Acumulado 6 meses: {amount}"
     },
-    "monthSales": "Ventas del mes",
-    "newReservation": "Nueva reserva",
-    "newClient": "Crear cliente",
-    "collectionsShortcut": "Cobros",
     "summaryTitle": "Resumen",
-    "activityTitle": "Actividad reciente",
-    "activitySubtitle": "Últimos contratos y clientes actualizados",
-    "noActivityTitle": "Sin actividad reciente",
-    "noActivityDescription": "Cuando registres una venta o se actualice un contrato, aparecerá aquí.",
-    "commissionDetailTitle": "Detalle de comisión",
-    "conversionLabel": "Tasa de conversión",
-    "chartLabel": "Ventas de los últimos 6 meses",
-    "chartEmptyTitle": "Sin ventas en los últimos 6 meses",
-    "chartEmptyDescription": "La gráfica aparecerá cuando se apruebe una venta.",
     "loadErrorTitle": "No pudimos cargar tu día",
     "loadErrorDescription": "Revisa tu conexión e intenta de nuevo."
   },
@@ -3077,13 +3039,10 @@
     "paymentDate": "Fecha del pago",
     "reference": "Referencia",
     "referencePlaceholder": "TRX-90411",
-    "collectionReceipt": "Comprobante de la transferencia",
     "note": "Nota (opcional)",
     "notePlaceholder": "Ej. pago recibido en efectivo en oficina",
     "appliesTo": "Se aplica a",
     "balanceAfter": "Saldo después del pago",
-    "installmentOf": "Cuota {index} de {total}",
-    "amountRequired": "Ingresa el monto recibido.",
     "sendReminder": "Enviar recordatorio por WhatsApp"
   },
   "nav": {
@@ -3324,7 +3283,6 @@
   },
   "sellerHome": {
     "dayTitle": "Tu día",
-    "dayPending": "{count} pendientes",
     "dayView": "Ver cobros →",
     "dayEmptyTitle": "Sin cobros para hoy",
     "dayEmptyDescription": "Cuando tus clientes tengan cuotas por cobrar hoy, aparecerán aquí con monto y acciones.",
@@ -3342,7 +3300,6 @@
     "kpiCommission": "COMISIÓN DEL MES",
     "kpiClients": "CLIENTES ACTIVOS",
     "kpiCollections": "COBROS DE HOY",
-    "kpiCollectionsCaption": "{clients} clientes · {overdue} vencidos",
     "kpiClientsCaption": "{count} nuevos este mes",
     "registerCollection": "Registrar cobro",
     "newReservation": "Nueva reserva",
@@ -3418,6 +3375,12 @@
       "rejected": "Rechazada",
       "cancelled": "Cancelada",
       "canceled": "Cancelada"
-    }
+    },
+    "dayPendingOne": "1 pendiente",
+    "dayPendingMany": "{count} pendientes",
+    "kpiClientsOne": "{count} cliente",
+    "kpiClientsMany": "{count} clientes",
+    "kpiOverdueOne": "{count} vencido",
+    "kpiOverdueMany": "{count} vencidos"
   }
 }
