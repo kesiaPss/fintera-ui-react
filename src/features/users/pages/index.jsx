@@ -18,6 +18,7 @@ import {
   faPaperPlane,
   faPen,
   faPlus,
+  faRightToBracket,
   faTrash,
 } from "@fortawesome/free-solid-svg-icons";
 
@@ -43,8 +44,10 @@ import {
   getFullImageUrl,
   getInitials,
 } from "../../../shared/utils/avatarUtils";
+import { resolvePostLoginDestination } from "@/features/auth/postLoginDestination";
 import { usersApi } from "../api";
 import RightSidebar from "../components/RightSidebar";
+import { canImpersonate } from "../utils/impersonation";
 import {
   displayUserEmail,
   isHistoricalPlaceholderEmail,
@@ -119,7 +122,8 @@ function Users() {
 
   const location = useLocation();
   const navigate = useNavigate();
-  const { user: currentUser } = useContext(AuthContext);
+  const { user: currentUser, impersonating, impersonate } =
+    useContext(AuthContext);
   const { t } = useLocale();
   const { showToast } = useToast();
   const searchParams = new URLSearchParams(location.search);
@@ -381,6 +385,41 @@ function Users() {
     [refreshUsers, showToast, t]
   );
 
+  const handleImpersonate = useCallback(
+    async (user) => {
+      if (!user?.id) return;
+      const confirmed = await confirmDialog({
+        title: t("users.impersonateConfirmTitle", {
+          name: user.full_name || user.email,
+        }),
+        description: t("users.impersonateConfirmBody"),
+        confirmLabel: t("users.loginAs"),
+        tone: "primary",
+      });
+      if (!confirmed) return;
+
+      const result = await impersonate?.(user.id);
+      if (result?.success) {
+        showToast(
+          t("users.impersonationStarted", {
+            name: result.user?.full_name || user.full_name,
+          }),
+          "success"
+        );
+        setSelectedUser(null);
+        const destination = resolvePostLoginDestination(result.user);
+        if (destination.type === "external") {
+          window.location.assign(destination.path);
+          return;
+        }
+        navigate(destination.path);
+      } else {
+        showToast(t("users.impersonationFailed"), "error");
+      }
+    },
+    [impersonate, navigate, showToast, t]
+  );
+
   const buildMenuItems = useCallback(
     (user) => {
       const active = isActiveUser(user);
@@ -395,6 +434,17 @@ function Users() {
           icon: <FontAwesomeIcon icon={faEye} className="w-3.5" />,
           onSelect: () => openUser(user),
         },
+        ...(canImpersonate(currentUser, user, { impersonating })
+          ? [
+              {
+                label: t("users.loginAs"),
+                icon: (
+                  <FontAwesomeIcon icon={faRightToBracket} className="w-3.5" />
+                ),
+                onSelect: () => handleImpersonate(user),
+              },
+            ]
+          : []),
         {
           label: active ? t("users.deactivate") : t("users.activate"),
           icon: (
@@ -427,10 +477,12 @@ function Users() {
       ];
     },
     [
-      currentUser?.role,
+      currentUser,
       handleDelete,
+      handleImpersonate,
       handleResendConfirmation,
       handleToggleStatus,
+      impersonating,
       navigate,
       openUser,
       t,
@@ -827,6 +879,13 @@ function Users() {
                 onClose={() => setSelectedUser(null)}
                 onToggleStatus={handleToggleStatus}
                 onResend={handleResendConfirmation}
+                onImpersonate={
+                  canImpersonate(currentUser, selectedUser, {
+                    impersonating,
+                  })
+                    ? handleImpersonate
+                    : undefined
+                }
                 onDelete={
                   currentUser?.role === "admin" ? handleDelete : undefined
                 }

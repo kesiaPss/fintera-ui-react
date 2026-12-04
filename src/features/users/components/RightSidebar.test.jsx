@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import * as matchers from "@testing-library/jest-dom/matchers";
 import { MemoryRouter } from "react-router-dom";
 
@@ -137,5 +143,31 @@ describe("User detail drawer", () => {
     expect(await screen.findByTestId("seller-score")).toBeInTheDocument();
     await waitFor(() => expect(usersApi.getContracts).not.toHaveBeenCalled());
     expect(screen.getByText("users.editUser")).toBeInTheDocument();
+  });
+
+  it("renders the impersonation action only when the caller wires it", async () => {
+    const seller = {
+      id: 7,
+      full_name: "Ana Seller",
+      role: "seller",
+      status: "active",
+    };
+    const onImpersonate = vi.fn();
+    const drawer = (props) => (
+      <MemoryRouter>
+        <AuthContext.Provider value={{ user: { id: 99, role: "admin" } }}>
+          <RightSidebar user={seller} onClose={vi.fn()} {...props} />
+        </AuthContext.Provider>
+      </MemoryRouter>
+    );
+
+    const first = render(drawer({ onImpersonate }));
+    fireEvent.click(await screen.findByText("users.loginAs"));
+    expect(onImpersonate).toHaveBeenCalledWith(seller);
+    first.unmount();
+
+    render(drawer({}));
+    await screen.findByText("users.editUser");
+    expect(screen.queryByText("users.loginAs")).not.toBeInTheDocument();
   });
 });

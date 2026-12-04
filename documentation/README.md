@@ -37,6 +37,7 @@ Technical documentation for the FinteraUI frontend.
 - [Project publishing](features/project-publishing.md)
 - [Project cards](features/project-cards.md)
 - [Historical clients](features/historical-clients.md)
+- [User impersonation (Log in as)](features/user-impersonation.md)
 - [Admin settings and brand identity](features/branding-settings.md)
 - [User documentation (in-app guide)](features/user-documentation.md)
 

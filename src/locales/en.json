@@ -946,7 +946,18 @@
       "removeSellerFilter": "Remove seller filter",
       "sellerRequired": "Choose the seller that will own this client.",
       "sellerRequiredHint": "Only sellers have clients."
-    }
+    },
+    "loginAs": "Log in as",
+    "impersonateConfirmTitle": "Impersonate {name}?",
+    "impersonateConfirmBody": "You will act as this seller and every action will be recorded under their account while the audit trail links it back to you. Return to your admin session from the banner at the top.",
+    "impersonationStarted": "Signed in as {name}",
+    "impersonationFailed": "Could not start the impersonation session"
+  },
+  "impersonation": {
+    "banner": "You are signed in as {name}",
+    "return": "Return to admin",
+    "returned": "Admin session restored",
+    "expired": "The impersonated session expired. Your admin session was restored."
   },
   "settings": {
     "personal": "Personal",

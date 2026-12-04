@@ -948,7 +948,18 @@
       "removeSellerFilter": "Quitar filtro de vendedor",
       "sellerRequired": "Selecciona el vendedor que tendrá este cliente.",
       "sellerRequiredHint": "Solo los vendedores tienen clientes."
-    }
+    },
+    "loginAs": "Iniciar sesión como",
+    "impersonateConfirmTitle": "¿Iniciar sesión como {name}?",
+    "impersonateConfirmBody": "Actuarás como este vendedor y cada acción quedará registrada en su cuenta, aunque la auditoría la vinculará contigo. Puedes volver a tu sesión de administrador desde el aviso superior.",
+    "impersonationStarted": "Sesión iniciada como {name}",
+    "impersonationFailed": "No se pudo iniciar la suplantación"
+  },
+  "impersonation": {
+    "banner": "Has iniciado sesión como {name}",
+    "return": "Volver al administrador",
+    "returned": "Se restauró tu sesión de administrador",
+    "expired": "La sesión suplantada expiró. Se restauró tu sesión de administrador."
   },
   "settings": {
     "personal": "Personal",
