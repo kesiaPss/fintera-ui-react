@@ -2,14 +2,16 @@
 
 ### Requirement: Seller referral link
 
-Each seller SHALL have a unique public slug and a referral screen with the link,
-a QR code and copy/share actions. The screen SHALL show visits, attributed
+Each seller SHALL have a unique public slug. The referral link, its QR code,
+copy/share actions and the referral metrics SHALL be shown on the unified
+seller home ("Mi día"). The metrics SHALL include visits, attributed
 reservations, conversion and generated commission.
 
-#### Scenario: Seller opens their referral screen
+#### Scenario: Seller opens the home
 
-- **WHEN** a seller opens `/vendedor/enlace`
-- **THEN** the public URL, QR, copy and share actions are shown
+- **WHEN** a seller opens the seller home
+- **THEN** the public URL, QR, copy and share actions are shown in the referral
+  link row
 - **AND** the visit, attributed-reservation and commission metrics are visible
 
 #### Scenario: Seller shares the link

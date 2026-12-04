@@ -17,10 +17,10 @@ turns it into shippable behavior.
 
 - **Referral link**: every seller gets a unique slug. `/r/{slug}` records visits
   and carries the attribution (30-day window, last interaction wins). The seller
-  gets a public link with QR, copy and share (frame `21f`), a "Mi enlace" nav
-  item, and a referral card on their home (`21`). A reservation created with an
-  active attribution is assigned to the link owner (`origin = referral`) with no
-  acceptance step.
+  gets a public link with QR and copy/share actions on the unified seller home
+  (`12c`; the separate "Mi enlace" screen was retired by
+  `unify-seller-home`). A reservation created with an active attribution is
+  assigned to the link owner (`origin = referral`) with no acceptance step.
 - **Seller assignment in the reservation (`05d`)**: "¿Un vendedor te atendió?"
   with the seller list, "Buscar otro vendedor" and "No me atendió nadie"
   (automatic). The question does **not** block progress: leaving it empty or
@@ -53,7 +53,7 @@ per-seller rate exception.
 ### New Capabilities
 
 - `seller-referrals`: public referral link, QR/share, visit attribution and the
-  "Mi enlace" screen.
+  referral link row on the unified seller home.
 - `seller-assignments`: the reservation seller question, assignment lifecycle,
   acceptance countdown and reassignment.
 - `seller-score`: acceptance score display, levels and admin override.

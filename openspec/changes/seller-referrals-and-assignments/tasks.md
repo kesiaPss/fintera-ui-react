@@ -1,7 +1,7 @@
 ## 1. Foundation
 
 - [x] 1.1 Add `src/features/seller/api.js` methods for referrals, assignments, score and historical sales, plus matching tests
-- [x] 1.2 Add routes in `src/Router.jsx`: `/vendedor/enlace` (`SellerRoute`), historical form and import entry points; add the "Mi enlace" item to `src/shared/layout/nav.js` for sellers
+- [x] 1.2 Add routes in `src/Router.jsx`: `/vendedor/enlace` (`SellerRoute`), historical form and import entry points; add the "Mi enlace" item to `src/shared/layout/nav.js` for sellers (screen and nav item later retired by `unify-seller-home`; `/vendedor/enlace` now redirects to the home)
 - [x] 1.3 Add `sellerReferrals`, `sellerAssignments`, `sellerScore` and `historicalSales` keys to `src/locales/es.json` and `src/locales/en.json`
 - [x] 1.4 Add the score helpers in `src/features/seller/utils/score.js` (`scoreLevel(value)`, `formatScore`) with unit tests for 85/84/60/59 and the empty/new case
 
