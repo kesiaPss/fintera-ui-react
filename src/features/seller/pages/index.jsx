@@ -26,6 +26,8 @@ import {
   Menu,
   Tabs,
 } from "@/shared/ui";
+import { projectsApi } from "@/features/projects/api";
+import { openWhatsApp } from "@/shared/utils/whatsapp";
 import {
   ACTIVE_STATUSES,
   GET_ROW_KEY,
@@ -41,8 +43,10 @@ import {
   isPaymentOverdue,
   money,
   nextPaymentOf,
+  paymentLateFee,
   paymentTypeLabel,
 } from "../utils/format";
+import { composeReminderMessage } from "../utils/messages";
 import {
   readSellerScore,
   readSellerScoreMetrics,
@@ -50,7 +54,7 @@ import {
 import { buildCommissionKpis } from "./commissions/utils";
 import SellerKpis from "../components/SellerKpis";
 import WorkspaceTableCard from "../components/WorkspaceTableCard";
-import RegisterCollectionDialog from "../components/RegisterCollectionDialog";
+import RegisterCollectionPanel from "../components/RegisterCollectionPanel";
 import MobileCard from "../components/MobileCard";
 import OriginChip from "../components/OriginChip";
 import HistoricalImportSheet from "../components/HistoricalImportSheet";
@@ -125,7 +129,6 @@ function SellerWorkspace() {
   const [page, setPage] = useState(1);
   const [collecting, setCollecting] = useState(null);
   const [collectTarget, setCollectTarget] = useState(null);
-  const [receipt, setReceipt] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [downloadingStatement, setDownloadingStatement] = useState(null);
   const [submitted, setSubmitted] = useState(() => new Set());
@@ -239,7 +242,6 @@ function SellerWorkspace() {
     const payment = nextPaymentOf(row);
     if (payment) {
       setCollectTarget({ contract: row, row, payment });
-      setReceipt(null);
       return;
     }
 
@@ -260,7 +262,6 @@ function SellerWorkspace() {
           ) || null;
 
       setCollectTarget({ contract, row, payment: fallbackPayment });
-      setReceipt(null);
     } catch {
       showToast(t("seller.openContractError"), "error");
     } finally {
@@ -273,21 +274,25 @@ function SellerWorkspace() {
     return Boolean(payment?.id && submitted.has(payment.id));
   };
 
-  const submitCollection = async () => {
+  const submitCollection = async (payload) => {
     const paymentId = collectTarget?.payment?.id;
-    if (!paymentId || !receipt) return;
+    if (!paymentId || !payload?.receipt) return;
 
     setUploading(true);
     try {
       const formData = new FormData();
-      formData.append("receipt", receipt);
+      formData.append("receipt", payload.receipt);
+      formData.append("amount", String(payload.amount));
+      formData.append("method", payload.method || "transfer");
+      formData.append("payment_date", payload.paymentDate || "");
+      if (payload.reference) formData.append("reference", payload.reference);
+      if (payload.note) formData.append("note", payload.note);
       await paymentsApi.uploadReceipt(paymentId, formData);
 
       setSubmitted((prev) => new Set(prev).add(paymentId));
 
       showToast(t("seller.collectionSubmitted"));
       setCollectTarget(null);
-      setReceipt(null);
 
       await loadContracts({ silent: true });
       loadStats();
@@ -296,6 +301,54 @@ function SellerWorkspace() {
     } finally {
       setUploading(false);
     }
+  };
+
+  const sendCollectionReminder = async (target) => {
+    const payment = target?.payment;
+    const contract = target?.contract;
+    const row = target?.row;
+    if (!payment) return;
+
+    const projectId =
+      contract?.project_id ??
+      contract?.project_guid ??
+      contract?.project?.id ??
+      null;
+    let accounts = [];
+    if (projectId) {
+      try {
+        const response =
+          await projectsApi.listPaymentInstructionsCached(projectId);
+        accounts = response?.payment_instructions || response?.data || [];
+      } catch {
+        accounts = [];
+      }
+    }
+
+    const lateFee = paymentLateFee(payment);
+    const overdue =
+      String(payment.status || "").toLowerCase() === "overdue" ||
+      isPaymentOverdue(payment);
+
+    const text = composeReminderMessage({
+      t,
+      row: {
+        status: overdue ? "overdue" : "today",
+        installmentLabel: payment.label || payment.payment_type,
+        lotName: contract?.lot_name || row?.lot_name,
+        projectName: contract?.project_name || row?.project_name,
+        amount: Number(payment.amount || 0) + lateFee,
+        lateFee,
+        dueDate: payment.due_date,
+        clientName: contract?.applicant_name || row?.applicant_name,
+      },
+      accounts,
+    });
+
+    openWhatsApp({
+      phone: contract?.applicant_phone || contract?.client_phone,
+      text,
+    });
   };
 
   const historicalClients = useMemo(
@@ -1414,19 +1467,17 @@ function SellerWorkspace() {
         )}
       </div>
 
-      <RegisterCollectionDialog
+      <RegisterCollectionPanel
         open={Boolean(collectTarget)}
         target={collectTarget}
-        receipt={receipt}
         uploading={uploading}
-        onReceiptChange={setReceipt}
         onClose={() => {
           if (!uploading) {
             setCollectTarget(null);
-            setReceipt(null);
           }
         }}
         onSubmit={submitCollection}
+        onWhatsApp={sendCollectionReminder}
       />
 
       <HistoricalImportSheet

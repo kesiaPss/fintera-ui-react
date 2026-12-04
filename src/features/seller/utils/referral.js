@@ -88,6 +88,26 @@ export const referralMetrics = (referral) => {
       "commission_generated",
       "commission_amount",
     ]) ?? (typeof referral?.commission === "number" ? referral.commission : null);
+  const uniques =
+    firstNumber(referral, [
+      "unique_visitors",
+      "unique_visits",
+      "uniques",
+      "unique_visits_count",
+    ]) ?? null;
+  const pendingCommission =
+    firstNumber(referral, [
+      "pending_commission",
+      "commission_pending",
+      "generated_commission_pending",
+    ]) ?? null;
+  const visitsThisMonth =
+    firstNumber(referral, ["visits_this_month", "month_visits"]) ?? null;
+  const reservationsThisMonth =
+    firstNumber(referral, [
+      "reservations_this_month",
+      "month_reservations",
+    ]) ?? null;
   const explicitConversion = firstNumber(referral, [
     "conversion_rate",
     "conversion",
@@ -105,9 +125,13 @@ export const referralMetrics = (referral) => {
 
   return {
     visits: safeVisits,
+    uniques: uniques ?? safeVisits,
     reservations: safeReservations,
     conversion,
     commission: commission ?? 0,
+    pendingCommission: pendingCommission ?? 0,
+    visitsThisMonth,
+    reservationsThisMonth,
   };
 };
 
@@ -218,7 +242,7 @@ export const reservationStatusTone = (row) =>
 
 export const reservationStatusTranslationKey = (row) => {
   const key = reservationStatusKey(row);
-  return STATUS_TONES[key] ? `sellerReferrals.status.${key}` : "";
+  return STATUS_TONES[key] ? `sellerHome.reservationStatus.${key}` : "";
 };
 
 export const copyToClipboard = async (value) => {
