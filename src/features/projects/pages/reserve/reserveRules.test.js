@@ -36,6 +36,18 @@ describe("validateReserveAmount", () => {
     expect(validateReserveAmount(1, 0, 50, t, "HNL")).toBe("");
   });
 
+  it("validates the cash reserve against the derived policy prima", () => {
+    // The wizard passes the policy prima (price × down_payment_min_percent)
+    // for cash, so the same rules apply without a prima field.
+    expect(validateReserveAmount(44999, 90000, 50, t, "HNL")).toBe(
+      "reservations.minReserveAmount:45000:HNL:50"
+    );
+    expect(validateReserveAmount(90001, 90000, 50, t, "HNL")).toBe(
+      "reservations.reserveExceedsPrima"
+    );
+    expect(validateReserveAmount(45000, 90000, 50, t, "HNL")).toBe("");
+  });
+
   it("blocks reserves below the configured percentage of the prima", () => {
     expect(validateReserveAmount(49999, 100000, 50, t, "HNL")).toBe(
       "reservations.minReserveAmount:50000:HNL:50"

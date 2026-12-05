@@ -53,6 +53,11 @@ export const contractsApi = {
     reject: (projectId, lotId, contractId, reason) => apiClient.post(`/api/v1/projects/${projectId}/lots/${lotId}/contracts/${contractId}/reject`, { reason }),
     cancel: (projectId, lotId, contractId, note) => apiClient.post(`/api/v1/projects/${projectId}/lots/${lotId}/contracts/${contractId}/cancel`, { note }),
 
+    // Rebuilds the missing schedule rows of an approved contract; the API is
+    // idempotent and keeps the existing reservation payment.
+    repairSchedule: (projectId, lotId, contractId) =>
+        apiClient.post(`/api/v1/projects/${projectId}/lots/${lotId}/contracts/${contractId}/schedule/repair`, {}),
+
     undoPayment: (paymentId) => apiClient.post(`/api/v1/payments/${paymentId}/undo`),
 
     approvePayment: (paymentId, data) => apiClient.post(`/api/v1/payments/${paymentId}/approve`, data),

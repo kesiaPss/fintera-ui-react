@@ -88,6 +88,48 @@ export const buildPaymentPlan = ({
 };
 
 /**
+ * Builds the payment plan for the single-balance modalities. Bank and cash
+ * both schedule reservation + prima balance + one balance payment of
+ * price − prima; only the balance date differs: bank coordinates it with the
+ * bank (no known date), cash uses the configured cash payment window.
+ */
+export const buildBalancePlan = ({
+  price,
+  reserve,
+  prima,
+  maxPaymentDate,
+  financingType,
+  downPaymentDueDays,
+  today = new Date(),
+}) => {
+  const isBank = financingType === "bank";
+  const reserveAmount = toNumber(reserve);
+  const primaBalance = Math.max(toNumber(prima) - reserveAmount, 0);
+  const balance = Math.max(toNumber(price) - toNumber(prima), 0);
+
+  return {
+    source: "local",
+    term: 0,
+    financed: balance,
+    monthly: 0,
+    primaBalance,
+    reserveAmount,
+    reserveDate: null,
+    firstDate: null,
+    secondDate: null,
+    firstAmount: 0,
+    secondAmount: 0,
+    primaDate: addDays(today, Math.max(toNumber(downPaymentDueDays), 0)),
+    balance,
+    balanceDate: isBank ? null : maxPaymentDate || null,
+    dueDay: 0,
+    remainingCount: 0,
+    remainingAmount: 0,
+    paymentCount: 2 + (primaBalance > 0 ? 1 : 0),
+  };
+};
+
+/**
  * Maps the public financing preview payload to the same plan shape as
  * buildPaymentPlan, so the payment table renders either source. Returns null
  * for anything that does not look like a preview so callers can fall back to
@@ -105,9 +147,45 @@ export const buildPreviewPlan = (preview) => {
   const primaPayment = preview.payments.find(
     (payment) => payment?.payment_type === "down_payment"
   );
+  const fullPayment = preview.payments.find(
+    (payment) => payment?.payment_type === "full"
+  );
   const installments = preview.payments.filter(
     (payment) => payment?.payment_type === "installment"
   );
+
+  // Bank/cash previews carry a single "full" row (and the prima row when the
+  // modality declares a prima) instead of monthly installments, so they map
+  // to the balance-plan shape of buildBalancePlan.
+  if (fullPayment || installments.length === 0) {
+    return {
+      source: "preview",
+      term: 0,
+      financed:
+        toNumber(summary.financed) || toNumber(fullPayment?.amount),
+      monthly: 0,
+      primaBalance: primaPayment
+        ? toNumber(primaPayment.amount)
+        : toNumber(summary.prima_balance),
+      reserveAmount: reservation
+        ? toNumber(reservation.amount)
+        : toNumber(summary.reserve),
+      reserveDate: reservation?.due_date || null,
+      firstDate: null,
+      secondDate: null,
+      firstAmount: 0,
+      secondAmount: 0,
+      primaDate: primaPayment?.due_date || null,
+      balance: toNumber(fullPayment?.amount) || toNumber(summary.financed) || 0,
+      balanceDate: fullPayment?.due_date || null,
+      dueDay: 0,
+      remainingCount: 0,
+      remainingAmount: 0,
+      paymentCount:
+        Math.trunc(toNumber(summary.payment_count)) || preview.payments.length,
+    };
+  }
+
   const remaining = installments.slice(2);
   const term = Math.max(Math.trunc(toNumber(summary.term ?? installments.length)), 0);
   const monthly = toNumber(summary.monthly) || toNumber(installments[0]?.amount);

@@ -35,10 +35,13 @@ const FIELDS = [
   "reservation_due_days",
   "down_payment_due_days",
   "down_payment_due_days_with_reservation",
+  "bank_payment_due_months",
+  "cash_payment_due_months",
   ...DOCUMENT_FIELDS,
 ];
 
 const CURRENCIES = ["HNL", "USD", "EUR"];
+
 
 function Toggle({ checked, onChange, label, description }) {
   return (
@@ -62,6 +65,10 @@ const isValidPercent = (value) =>
 
 const isValidMonths = (value) =>
   Number.isFinite(value) && value >= 1 && value <= 360;
+
+// The cash balance payment is a single configured window: 1–100 months.
+const isValidCashMonths = (value) =>
+  Number.isFinite(value) && value >= 1 && value <= 100;
 
 function FinanceSettingsForm() {
   const { t } = useLocale();
@@ -96,6 +103,8 @@ function FinanceSettingsForm() {
     const downPaymentWithReservation = Number(
       draft.down_payment_due_days_with_reservation
     );
+    const bankPaymentDueMonths = Number(draft.bank_payment_due_months);
+    const cashPaymentDueMonths = Number(draft.cash_payment_due_months);
 
     if (!/^[A-Z]{3}$/.test(currency)) {
       nextErrors.default_currency = t("branding.finance.errorCurrency");
@@ -153,6 +162,18 @@ function FinanceSettingsForm() {
         "branding.finance.errorDueOrder"
       );
     }
+    if (
+      !isValidCashMonths(bankPaymentDueMonths)
+    ) {
+      nextErrors.bank_payment_due_months = t(
+        "branding.finance.errorCashPaymentDueMonths"
+      );
+    }
+    if (!isValidCashMonths(cashPaymentDueMonths)) {
+      nextErrors.cash_payment_due_months = t(
+        "branding.finance.errorCashPaymentDueMonths"
+      );
+    }
 
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
@@ -175,6 +196,8 @@ function FinanceSettingsForm() {
         down_payment_due_days_with_reservation: Math.round(
           downPaymentWithReservation
         ),
+        bank_payment_due_months: Math.round(bankPaymentDueMonths),
+        cash_payment_due_months: Math.round(cashPaymentDueMonths),
       };
       DOCUMENT_FIELDS.forEach((field) => {
         if (Boolean(draft[field]) !== Boolean(settings?.[field])) {
@@ -390,6 +413,7 @@ function FinanceSettingsForm() {
                   </p>
                 )}
               </div>
+
             </div>
           </div>
 
@@ -523,6 +547,76 @@ function FinanceSettingsForm() {
                     className={settingsErrorClass}
                   >
                     {errors.down_payment_due_days_with_reservation}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="finance-bank-payment-due-months"
+                  className={settingsLabelClass}
+                >
+                  {t("branding.finance.bankPaymentDueMonths")}
+                </label>
+                <input
+                  id="finance-bank-payment-due-months"
+                  type="number"
+                  min="1"
+                  max="100"
+                  className={inputClass(errors.bank_payment_due_months)}
+                  value={draft.bank_payment_due_months ?? 4}
+                  onChange={(event) => {
+                    setField("bank_payment_due_months", event.target.value);
+                    clearError("bank_payment_due_months");
+                  }}
+                  aria-invalid={Boolean(errors.bank_payment_due_months)}
+                  aria-describedby="finance-bank-payment-due-months-help finance-bank-payment-due-months-error"
+                />
+                <p
+                  id="finance-bank-payment-due-months-help"
+                  className={settingsHelperClass}
+                >
+                  {t("branding.finance.bankPaymentDueMonthsHint")}
+                </p>
+                {errors.bank_payment_due_months && (
+                  <p
+                    id="finance-bank-payment-due-months-error"
+                    role="alert"
+                    className={settingsErrorClass}
+                  >
+                    {errors.bank_payment_due_months}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="cash-payment-due-months" className={settingsLabelClass}>
+                  {t("branding.finance.cashPaymentDueMonths")}
+                </label>
+                <input
+                  id="cash-payment-due-months"
+                  type="number"
+                  min="1"
+                  max="100"
+                  className={inputClass(errors.cash_payment_due_months)}
+                  value={draft.cash_payment_due_months ?? 6}
+                  onChange={(event) => {
+                    setField("cash_payment_due_months", event.target.value);
+                    clearError("cash_payment_due_months");
+                  }}
+                  aria-invalid={Boolean(errors.cash_payment_due_months)}
+                  aria-describedby="cash-payment-due-months-help cash-payment-due-months-error"
+                />
+                <p id="cash-payment-due-months-help" className={settingsHelperClass}>
+                  {t("branding.finance.cashPaymentDueMonthsHint")}
+                </p>
+                {errors.cash_payment_due_months && (
+                  <p
+                    id="cash-payment-due-months-error"
+                    role="alert"
+                    className={settingsErrorClass}
+                  >
+                    {errors.cash_payment_due_months}
                   </p>
                 )}
               </div>

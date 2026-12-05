@@ -9,6 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as matchers from "@testing-library/jest-dom/matchers";
 import { MemoryRouter } from "react-router-dom";
+import { addMonths, format } from "date-fns";
 import en from "../../../../locales/en.json";
 import Reserve from "./index";
 import { projectsApi } from "../../api";
@@ -20,6 +21,9 @@ import { DEFAULT_GENERAL_SETTINGS } from "@/contexts/generalSettings";
 expect.extend(matchers);
 
 const DRAFT_KEY = "fintera:reserve-draft:14:239";
+
+// The wizard derives the cash due date from the chosen months the same way.
+const cashDate = (months) => format(addMonths(new Date(), months), "yyyy-MM-dd");
 
 const getValue = (object, path) =>
   path.split(".").reduce((current, key) => current?.[key], object);
@@ -415,6 +419,68 @@ describe("Reserve page reservation receipt upload", () => {
       )
     );
     expect(paymentsApi.uploadReceipt).not.toHaveBeenCalled();
+  });
+});
+
+describe("Reserve page financing payload", () => {
+  const reachFinancingStep = async () => {
+    await screen.findByText("Omoa · 12 sales");
+    fillClient();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Continue to financing" })
+    );
+    await screen.findByRole("heading", { name: "Financing plan" });
+  };
+
+  const reachDocumentsStep = async () => {
+    fireEvent.click(
+      screen.getByRole("button", { name: "Continue to documents" })
+    );
+    await screen.findByRole("heading", { name: "Documents" });
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+  };
+
+  it("sends the bank down payment without a payment date", async () => {
+    projectsApi.createContract.mockResolvedValue({ contract: { id: 1 } });
+    renderReserve();
+
+    await reachFinancingStep();
+    fireEvent.click(screen.getByRole("radio", { name: "Bank" }));
+    await reachDocumentsStep();
+
+    await waitFor(() =>
+      expect(projectsApi.createContract).toHaveBeenCalledTimes(1)
+    );
+    const [, , formData] = projectsApi.createContract.mock.calls[0];
+    expect(formData.get("contract[financing_type]")).toBe("bank");
+    expect(formData.get("contract[down_payment]")).toBe("150000");
+    expect(formData.get("contract[reserve_amount]")).toBe("75000");
+    expect(formData.has("contract[max_payment_date]")).toBe(false);
+  });
+
+  it("sends the declared prima and the derived date from the configured cash window", async () => {
+    settingsHolder.settings = {
+      ...DEFAULT_GENERAL_SETTINGS,
+      require_identity_document: false,
+      require_tax_document: false,
+      cash_payment_due_months: 9,
+    };
+    projectsApi.createContract.mockResolvedValue({ contract: { id: 1 } });
+    renderReserve();
+
+    await reachFinancingStep();
+    fireEvent.click(screen.getByRole("radio", { name: "Cash" }));
+    await reachDocumentsStep();
+
+    await waitFor(() =>
+      expect(projectsApi.createContract).toHaveBeenCalledTimes(1)
+    );
+    const [, , formData] = projectsApi.createContract.mock.calls[0];
+    expect(formData.get("contract[financing_type]")).toBe("cash");
+    expect(formData.get("contract[down_payment]")).toBe("150000");
+    expect(formData.get("contract[reserve_amount]")).toBe("75000");
+    // The date is derived from the setting, never typed or chosen by the seller.
+    expect(formData.get("contract[max_payment_date]")).toBe(cashDate(9));
   });
 });
 

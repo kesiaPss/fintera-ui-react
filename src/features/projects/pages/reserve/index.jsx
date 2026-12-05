@@ -46,6 +46,14 @@ function Reserve() {
     generalSettings.down_payment_due_days_with_reservation,
     DEFAULT_GENERAL_SETTINGS.down_payment_due_days_with_reservation
   );
+  const bankPaymentDueMonths = resolveSettingsNumber(
+    generalSettings.bank_payment_due_months,
+    DEFAULT_GENERAL_SETTINGS.bank_payment_due_months
+  );
+  const cashPaymentDueMonths = resolveSettingsNumber(
+    generalSettings.cash_payment_due_months,
+    DEFAULT_GENERAL_SETTINGS.cash_payment_due_months
+  );
   const defaultCurrency =
     generalSettings.default_currency || getDefaultCurrency();
   const requireIdentityDocument = Boolean(
@@ -158,8 +166,10 @@ function Reserve() {
     formData.append("contract[reserve_amount]", payload.reserveAmount);
     formData.append("contract[down_payment]", payload.downPayment || "0");
     formData.append("contract[guid]", generatedGuid);
+    // Only cash collects a payment date at reservation time; the bank sets
+    // its own after approval.
     if (
-      (payload.financingType === "bank" || payload.financingType === "cash") &&
+      payload.financingType === "cash" &&
       payload.maxPaymentDate &&
       payload.maxPaymentDate.trim()
     ) {
@@ -309,6 +319,8 @@ function Reserve() {
               paymentTermMax={paymentTermMax}
               reservationHoldHours={reservationHoldHours}
               downPaymentDueDays={downPaymentDueDays}
+              bankPaymentDueMonths={bankPaymentDueMonths}
+              cashPaymentDueMonths={cashPaymentDueMonths}
               requireIdentityDocument={requireIdentityDocument}
               requireTaxDocument={requireTaxDocument}
               currency={defaultCurrency}

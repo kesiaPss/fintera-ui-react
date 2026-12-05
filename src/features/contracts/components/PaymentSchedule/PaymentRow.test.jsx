@@ -149,6 +149,16 @@ describe("PaymentRow receipts", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("renders no actions menu when the row offers nothing", () => {
+    renderRow(
+      { ...baseRow, status: "pending", has_receipt: false, receipt_url: null }
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "common.actions" })
+    ).not.toBeInTheDocument();
+  });
+
   it("keeps the receipt action in read-only mode but hides installment editing", () => {
     renderRow({ ...baseRow, status: "pending" }, { isReadOnly: true });
 

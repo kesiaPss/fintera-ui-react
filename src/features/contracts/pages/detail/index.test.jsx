@@ -93,6 +93,8 @@ vi.mock("../../api", () => ({
     approve: vi.fn(),
     reject: vi.fn(),
     cancel: vi.fn(),
+    update: vi.fn(),
+    repairSchedule: vi.fn(),
   },
 }));
 
@@ -129,6 +131,8 @@ beforeEach(() => {
   contractsApi.approve.mockResolvedValue({});
   contractsApi.reject.mockResolvedValue({});
   contractsApi.cancel.mockResolvedValue({});
+  contractsApi.update.mockResolvedValue({});
+  contractsApi.repairSchedule.mockResolvedValue({});
   confirmDialog.mockResolvedValue(false);
   projectsApi.getLot.mockResolvedValue({ lot: lotDetails });
   window.URL.createObjectURL = vi.fn(() => "blob:contract");
@@ -401,4 +405,89 @@ describe("ContractDetail actions", () => {
       ).not.toBeInTheDocument();
     }
   );
+});
+
+describe("ContractDetail bank and cash specifics", () => {
+  const bankContract = {
+    ...baseContract,
+    financing_type: "bank",
+    down_payment: 90000,
+    reserve_amount: 45000,
+    max_payment_date: "2027-02-01",
+  };
+
+  it("treats bank as a prima-bearing modality in the terms card", async () => {
+    renderDetail({ value: bankContract });
+    await screen.findByText("contracts.contractNumber");
+
+    expect(screen.getByText("contracts.downPayment")).toBeInTheDocument();
+    const primaBalances = screen.getAllByText("L 45,000");
+    expect(primaBalances.length).toBeGreaterThan(0);
+    expect(screen.getByText("contracts.primaBalance")).toBeInTheDocument();
+    expect(screen.getByText("L 310,000")).toBeInTheDocument();
+    expect(screen.getByText("contracts.financed")).toBeInTheDocument();
+    expect(screen.getByText("L 90,000")).toBeInTheDocument();
+  });
+
+  it("keeps zero-prima legacy bank contracts without a prima row", async () => {
+    renderDetail({ value: { ...bankContract, down_payment: 0 } });
+    await screen.findByText("contracts.contractNumber");
+
+    expect(screen.queryByText("contracts.primaBalance")).not.toBeInTheDocument();
+    expect(screen.queryByText("contracts.financed")).not.toBeInTheDocument();
+  });
+
+  it("shows the recorded payment date for bank and cash contracts", async () => {
+    renderDetail({ value: bankContract });
+    await screen.findByText("contracts.contractNumber");
+
+    expect(screen.getByText("contracts.maxPaymentDate")).toBeInTheDocument();
+    const dateRow = screen
+      .getByText("contracts.maxPaymentDate")
+      .closest("div");
+    expect(dateRow.textContent).toMatch(/2027/);
+  });
+
+  it("offers the repair action for an approved contract with only the reservation payment", async () => {
+    renderDetail({
+      value: {
+        ...bankContract,
+        payment_schedule: [
+          {
+            id: 1,
+            status: "pending",
+            description: "Pago de Reserva",
+            payment_type: "reservation",
+            due_date: "2026-12-10",
+            amount: 45000,
+          },
+        ],
+      },
+    });
+    await screen.findByText("contracts.contractNumber");
+
+    fireEvent.click(screen.getByRole("tab", { name: "contracts.scheduleTab" }));
+
+    const repair = await screen.findByRole("button", {
+      name: "contracts.repairSchedule",
+    });
+    fireEvent.click(repair);
+
+    await waitFor(() => {
+      expect(contractsApi.repairSchedule).toHaveBeenCalledWith(1, 2, 16);
+    });
+    expect(contractsApi.getByGuid).toHaveBeenCalledTimes(2);
+  });
+
+  it("hides the repair action when the schedule has payments beyond the reservation", async () => {
+    renderDetail({ value: bankContract });
+    await screen.findByText("contracts.contractNumber");
+
+    fireEvent.click(screen.getByRole("tab", { name: "contracts.scheduleTab" }));
+    await screen.findByRole("button", { name: "paymentSchedule.applyPayment" });
+
+    expect(
+      screen.queryByRole("button", { name: "contracts.repairSchedule" })
+    ).not.toBeInTheDocument();
+  });
 });

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, cleanup, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as matchers from "@testing-library/jest-dom/matchers";
 import AuthContext from "@/contexts/AuthContext";
@@ -154,7 +154,12 @@ describe("PaymentSchedulePanel operations", () => {
   it("opens the moratory editor for overdue installments", async () => {
     renderPanel();
 
-    fireEvent.click(screen.getAllByRole("button", { name: "common.actions" })[0]);
+    const overdueRow = screen
+      .getByText("Cuota 2 de 84")
+      .closest("div.grid");
+    fireEvent.click(
+      within(overdueRow).getByRole("button", { name: "common.actions" })
+    );
     fireEvent.click(screen.getByRole("menuitem", { name: "paymentSchedule.editMoratory" }));
 
     expect(
@@ -169,7 +174,10 @@ describe("PaymentSchedulePanel operations", () => {
     });
     renderPanel({ config, props: { onChanged } });
 
-    fireEvent.click(screen.getAllByRole("button", { name: "common.actions" })[1]);
+    const paidRow = screen.getByText("Cuota 3 de 84").closest("div.grid");
+    fireEvent.click(
+      within(paidRow).getByRole("button", { name: "common.actions" })
+    );
     fireEvent.click(screen.getByRole("menuitem", { name: "paymentSchedule.undoPayment" }));
 
     expect(
@@ -186,8 +194,7 @@ describe("PaymentSchedulePanel operations", () => {
     expect(onChanged).toHaveBeenCalled();
   });
 
-  it("opens the capital repayment flow from the schedule footer", () => {
-    renderPanel();
+  it("opens the capital repayment flow from the schedule footer", () => {    renderPanel();
 
     fireEvent.click(screen.getByRole("button", { name: "contracts.capitalPayment" }));
 
