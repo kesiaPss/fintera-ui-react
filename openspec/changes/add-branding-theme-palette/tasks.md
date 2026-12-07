@@ -15,6 +15,8 @@
 - [x] 3.2 Render `PaletteSection` inside `BrandIdentityForm` before `BrandPreview` and merge its pending state into the existing submit and save bar.
 - [x] 3.3 Add `src/features/branding/components/PaletteSection.test.jsx` for detection, manual override validation, staged save, and defaults.
 - [x] 3.4 Add i18n keys under `branding.palette.*` in `src/locales/en.json` and `src/locales/es.json`.
+- [x] 3.5 Show every detected color (up to the detector limit) and add a copy-to-clipboard action with check/toast feedback.
+- [x] 3.6 Make the suggestion column and preview reflect detected colors dynamically, with manual overrides applied on top.
 
 ## 4. Documentation and verification
 

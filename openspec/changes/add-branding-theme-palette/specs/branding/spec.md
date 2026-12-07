@@ -10,13 +10,15 @@ The palette has three roles: **primary** (buttons and actions), **secondary** (h
 
 - **WHEN** an admin opens `/settings/branding` and a logo is configured or selected
 - **THEN** the palette section shows swatches for colors detected from that logo file
-- **AND** the swatch list includes the detected hex values and a color name or role hint
+- **AND** every detected color (up to the detector limit) is shown, with its hex value and a color name or role hint
+- **AND** each swatch offers a copy action that copies its hex value and confirms it
 - **AND** a re-analyze action recomputes the swatches from the current logo
 
 #### Scenario: Suggest role palette
 
 - **WHEN** the logo colors have been detected
 - **THEN** the page proposes primary, secondary, and accent values for light and dark modes
+- **AND** the suggestion column and the preview reflect those detected colors dynamically
 - **AND** the suggestion marks whether it matches the bundled landing defaults
 - **AND** applying the suggestion stages the proposed values for all three roles
 
@@ -24,15 +26,17 @@ The palette has three roles: **primary** (buttons and actions), **secondary** (h
 
 - **WHEN** an admin edits the hex value of any role
 - **THEN** the new value is accepted only if it is a valid six-digit hex color
-- **AND** invalid values show an inline validation error and are not staged
+- **AND** invalid values show an inline validation error and are ignored
+- **AND** the edit overrides the proposal for that role and mode without changing the saved palette until applied
 - **AND** a light/dark switch edits the matching trio independently
+- **AND** overrides reset when the logo changes
 
 #### Scenario: Preview before saving
 
-- **WHEN** the palette has staged values
+- **WHEN** the palette has a proposal (detected values plus overrides)
 - **THEN** the preview renders a primary button, a secondary chip, and an accent link with those values
 - **AND** switching light/dark updates the preview using the corresponding trio
-- **AND** the existing save bar reports the pending palette changes
+- **AND** applying the proposal makes the existing save bar report the pending palette changes
 
 #### Scenario: Save the palette
 

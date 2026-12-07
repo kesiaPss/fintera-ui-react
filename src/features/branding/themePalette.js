@@ -261,3 +261,31 @@ export function updateRole(palette, mode, role, value) {
     },
   };
 }
+
+export function createEmptyOverrides() {
+  return {
+    light: { primary: null, secondary: null, accent: null },
+    dark: { primary: null, secondary: null, accent: null },
+  };
+}
+
+export function overridePalette(overrides, mode, role, hex) {
+  return {
+    ...overrides,
+    [mode]: {
+      ...overrides?.[mode],
+      [role]: normalizeHex(hex),
+    },
+  };
+}
+
+export function effectivePalette(suggestion, overrides = {}) {
+  const palette = { light: {}, dark: {} };
+  for (const mode of ["light", "dark"]) {
+    for (const role of ["primary", "secondary", "accent"]) {
+      palette[mode][role] =
+        normalizeHex(overrides?.[mode]?.[role]) || suggestion[mode][role];
+    }
+  }
+  return palette;
+}
