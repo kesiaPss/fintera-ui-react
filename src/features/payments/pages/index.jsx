@@ -11,6 +11,7 @@ import PaymentItem, {
 import OverdueAgeFilter from "../components/OverdueAgeFilter";
 import { OVERDUE_AGE_BUCKETS } from "../utils/overdueAge";
 import { paymentsApi } from "../api";
+import { approvalDefaults } from "../utils/approval";
 import { fetchQuery } from "@/shared/api/queryCache";
 import AuthContext from "../../../contexts/AuthContext";
 import { useLocale } from "../../../contexts/LocaleContext";
@@ -401,6 +402,12 @@ function Payments() {
                   {t("payments.accrued")}
                 </p>
               )}
+              {meta.statusLower === "submitted" && meta.declaredAmount > 0 && (
+                <p className="text-micro text-info">
+                  {t("payments.declaredAmount")}:{" "}
+                  {formatCurrency(meta.declaredAmount)}
+                </p>
+              )}
               {meta.isOverpayment && (
                 <p className="text-micro text-info">
                   +{formatCurrency(meta.overpaymentAmount)}{" "}
@@ -493,8 +500,9 @@ function Payments() {
 
   useEffect(() => {
     if (approvalPayment) {
-      setEditAmount(approvalPayment.amount);
-      setEditInterest(approvalPayment.interest_amount || 0);
+      const defaults = approvalDefaults(approvalPayment);
+      setEditAmount(defaults.amount);
+      setEditInterest(defaults.interest);
     }
   }, [approvalPayment]);
 

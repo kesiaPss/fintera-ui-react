@@ -54,10 +54,39 @@ sync.
   collect action is disabled.
 - After a successful upload the list reloads so the next installment advances.
 
+## Admin review of a collection
+
+The amount the seller enters in the collection panel is sent as the multipart
+`amount` field. The API stores it as `declared_amount` and returns it with each
+payment; the contract balance is not touched until an admin approves.
+
+When an admin reviews a submitted collection:
+
+- The approval confirmation preloads `declared_amount` as the amount to credit
+  and shows the scheduled installment plus late interest as read-only
+  comparison context. The declared amount is already the total the seller
+  reports as received, so the late interest is not added again (the seller
+  panel prefills the expected total including mora).
+- The confirmation and the payment detail show the collection context captured
+  at upload: payment date, method, reference and note, so the reviewer can
+  compare the receipt against the declaration.
+- The admin can override the amount; the edited amount is what gets credited.
+- Older receipts without a declared amount fall back to the scheduled
+  installment plus interest.
+
+Approvals recorded before this behavior existed credit the scheduled
+installment. To correct one, an admin can **undo** the approval: the API
+reverses the ledger entry, returns the payment to `submitted` and keeps
+`declared_amount`, so re-approving uses the declared default.
+
 ## Tests
 
 - API: `internal/models/contract_test.go` (selection and labels),
   `internal/repository/contract_repository_test.go` (batched query),
   `internal/handlers/contract_handler_test.go` (list payload).
 - UI: `src/features/seller/pages/index.test.jsx`,
-  `src/features/seller/components/RegisterCollectionPanel.jsx`.
+  `src/features/seller/components/RegisterCollectionPanel.jsx`,
+  `src/features/payments/components/PaymentItem.test.jsx` (declared-amount
+  approval and review context), `src/features/payments/pages/index.test.jsx`,
+  `src/features/dashboard/pages/SellerDashboard.test.jsx` (panel focus and
+  partial amount payload).

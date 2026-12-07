@@ -527,4 +527,50 @@ describe("SellerDashboard", () => {
     expect(formData.get("payment_date")).toBeTruthy();
     expect(formData.get("receipt")).toBeInstanceOf(File);
   });
+
+  it("submits the partial amount the seller edits instead of the expected total", async () => {
+    renderDashboard();
+
+    await screen.findAllByText("Milton Perez");
+    fireEvent.click(screen.getAllByRole("button", { name: "Registrar" })[0]);
+
+    const dialog = await screen.findByRole("dialog");
+    const amount = within(dialog).getByLabelText("Monto recibido");
+    expect(amount).toHaveValue(54583);
+
+    fireEvent.change(amount, { target: { value: "25000" } });
+    fireEvent.change(within(dialog).getByLabelText("Comprobante"), {
+      target: { files: [new File(["receipt"], "parcial.pdf")] },
+    });
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Registrar cobro" })
+    );
+
+    await waitFor(() =>
+      expect(paymentsApi.uploadReceipt).toHaveBeenCalledTimes(1)
+    );
+    const [, formData] = paymentsApi.uploadReceipt.mock.calls[0];
+    expect(formData.get("amount")).toBe("25000");
+    expect(formData.get("amount")).not.toBe("54583");
+  });
+
+  it("keeps focus on the reference and note fields while the panel re-renders", async () => {
+    renderDashboard();
+
+    await screen.findAllByText("Milton Perez");
+    fireEvent.click(screen.getAllByRole("button", { name: "Registrar" })[0]);
+
+    const dialog = await screen.findByRole("dialog");
+    const reference = within(dialog).getByLabelText("Referencia");
+    reference.focus();
+    fireEvent.change(reference, { target: { value: "TRX-90411" } });
+    expect(reference).toHaveFocus();
+    expect(reference).toHaveValue("TRX-90411");
+
+    const note = within(dialog).getByLabelText("Nota (opcional)");
+    note.focus();
+    fireEvent.change(note, { target: { value: "Pago parcial" } });
+    expect(note).toHaveFocus();
+    expect(note).toHaveValue("Pago parcial");
+  });
 });

@@ -1,4 +1,4 @@
-import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import * as matchers from "@testing-library/jest-dom/matchers";
@@ -6,6 +6,7 @@ import PaymentItem, {
   ApproveModal,
   PaymentDetailModal,
 } from "./PaymentItem";
+import { paymentsApi } from "../api";
 
 expect.extend(matchers);
 
@@ -21,6 +22,19 @@ const translations = {
   "payments.willMarkAsPaid": "Se marcará como pagado",
   "payments.referenceNumber": "Número de referencia",
   "payments.payerAccount": "Cuenta de origen",
+  "payments.amount": "Monto",
+  "payments.lateInterest": "Interés Moratorio",
+  "payments.amountToApprove": "Monto a aprobar",
+  "payments.declaredAmount": "Monto declarado",
+  "payments.declaredAmountBySeller": "Monto declarado por el vendedor",
+  "payments.declaredAmountHint": "Es el total que el vendedor indica haber recibido.",
+  "payments.expectedTotal": "Total esperado",
+  "payments.totalToCredit": "Total a acreditar",
+  "payments.amountDue": "Monto de la cuota",
+  "payments.paymentDate": "Fecha de Pago",
+  "payments.paymentMethod": "Método de pago",
+  "payments.methodTransfer": "Transferencia",
+  "payments.collectionNote": "Nota del cobro",
   "payments.reservationRequiresContract":
     "No se puede aprobar la reserva sin antes aprobar el contrato.",
 };
@@ -377,6 +391,96 @@ describe("ApproveModal apply mode", () => {
     expect(
       screen.getByRole("button", { name: translations["payments.applyPayment"] })
     ).toBeInTheDocument();
+  });
+});
+
+describe("PaymentItem declared collection amount", () => {
+  afterEach(() => {
+    cleanup();
+    paymentsApi.approve.mockReset();
+  });
+
+  const declaredPayment = {
+    ...basePayment,
+    payment_type: "installment",
+    contract_status: "approved",
+    contract: { status: "approved", currency: "HNL" },
+    amount: 195000,
+    interest_amount: 5000,
+    declared_amount: 95000,
+  };
+
+  it("preloads the seller-declared amount with no extra interest", () => {
+    renderItem(declaredPayment);
+
+    expect(screen.getByText("Monto declarado: L 95,000")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /aprobar/i }));
+
+    const [amountInput, interestInput] = screen.getAllByRole("spinbutton");
+    expect(amountInput).toHaveValue(95000);
+    expect(interestInput).toHaveValue(0);
+    const dialog = screen.getByRole("dialog");
+    expect(
+      within(dialog).getByText(translations["payments.declaredAmountBySeller"])
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText("L 200,000")).toBeInTheDocument();
+  });
+
+  it("approves the declared amount when the admin does not edit it", async () => {
+    paymentsApi.approve.mockResolvedValue({});
+
+    renderItem(declaredPayment);
+    fireEvent.click(screen.getByRole("button", { name: /aprobar/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: translations["payments.approvePayment"] })
+    );
+
+    await waitFor(() =>
+      expect(paymentsApi.approve).toHaveBeenCalledWith(11, {
+        paid_amount: 95000,
+      })
+    );
+  });
+
+  it("lets the admin override the declared amount", async () => {
+    paymentsApi.approve.mockResolvedValue({});
+
+    renderItem(declaredPayment);
+    fireEvent.click(screen.getByRole("button", { name: /aprobar/i }));
+
+    const [amountInput] = screen.getAllByRole("spinbutton");
+    fireEvent.change(amountInput, { target: { value: "90000" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: translations["payments.approvePayment"] })
+    );
+
+    await waitFor(() =>
+      expect(paymentsApi.approve).toHaveBeenCalledWith(11, {
+        paid_amount: 90000,
+      })
+    );
+  });
+
+  it("shows the declared amount as the credit total in the detail modal", () => {
+    render(
+      <MemoryRouter>
+        <PaymentDetailModal
+          payment={declaredPayment}
+          userRole="admin"
+          onClose={vi.fn()}
+          onApprove={vi.fn()}
+          onReject={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByText(translations["payments.declaredAmountBySeller"])
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("L 95,000")).toHaveLength(2);
+    expect(screen.getByText(translations["payments.totalToCredit"])).toBeInTheDocument();
+    expect(screen.queryByText("L 200,000")).not.toBeInTheDocument();
   });
 });
 

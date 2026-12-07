@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import * as matchers from "@testing-library/jest-dom/matchers";
@@ -59,6 +60,31 @@ describe("Dialog", () => {
       </Dialog>
     );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("keeps focus in a field when the parent re-renders with a new onClose", () => {
+    function CollectionHarness() {
+      const [reference, setReference] = useState("");
+      return (
+        <Dialog open onClose={() => {}} title="Registrar cobro">
+          <input aria-label="Monto" />
+          <input
+            aria-label="Referencia"
+            value={reference}
+            onChange={(event) => setReference(event.target.value)}
+          />
+        </Dialog>
+      );
+    }
+
+    render(<CollectionHarness />);
+
+    const reference = screen.getByLabelText("Referencia");
+    reference.focus();
+    fireEvent.change(reference, { target: { value: "TRX-90411" } });
+
+    expect(reference).toHaveFocus();
+    expect(reference).toHaveValue("TRX-90411");
   });
 });
 

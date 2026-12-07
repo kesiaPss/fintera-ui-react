@@ -11,7 +11,9 @@ When you approve a payment:
 3. If the amount received is greater than the installment plus interest, the **excess is applied to future installments** (see [Capital repayments and readjustments](/docs/capital-repayments)).
 4. If the contract balance reaches zero, the contract is **closed automatically**.
 
-By default the approved amount is the installment plus its interest. You can lower or raise it; any excess above the obligation is treated as a capital repayment. Approving a **capital repayment** payment applies the whole amount to pending installments.
+When you approve a submitted payment with a receipt, the confirmation **preloads the amount the seller declared** when registering the collection, not the scheduled installment. Review the receipt and compare it with the expected installment shown for reference. You can adjust the amount before approving; that amount is the one credited to the ledger.
+
+For pending or overdue payments without a declared amount, the default is the installment plus its interest. You can lower or raise it; any excess above the obligation is treated as a capital repayment. Approving a **capital repayment** payment applies the whole amount to pending installments.
 
 Admins can also apply a pending or overdue payment directly from its **Review** window using **Apply Payment**. The warning explains that the action will mark the payment as paid before the amount confirmation opens.
 

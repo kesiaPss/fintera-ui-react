@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reservationApprovalBlocked } from "./approval";
+import { approvalDefaults, reservationApprovalBlocked } from "./approval";
 
 describe("reservationApprovalBlocked", () => {
   it("blocks a reservation payment while the contract is pending", () => {
@@ -63,5 +63,59 @@ describe("reservationApprovalBlocked", () => {
     expect(reservationApprovalBlocked({ payment_type: "reservation" })).toBe(
       true
     );
+  });
+});
+
+describe("approvalDefaults", () => {
+  it("uses the declared amount and no extra interest for a submitted collection", () => {
+    expect(
+      approvalDefaults({
+        status: "submitted",
+        amount: 195000,
+        interest_amount: 5000,
+        declared_amount: 95000,
+      })
+    ).toEqual({ amount: 95000, interest: 0 });
+  });
+
+  it("accepts a declared amount serialized as a string", () => {
+    expect(
+      approvalDefaults({
+        status: "submitted",
+        amount: 195000,
+        declared_amount: "95000",
+      })
+    ).toEqual({ amount: 95000, interest: 0 });
+  });
+
+  it("falls back to the installment plus interest when a submitted payment has no declaration", () => {
+    expect(
+      approvalDefaults({
+        status: "submitted",
+        amount: 195000,
+        interest_amount: 5000,
+      })
+    ).toEqual({ amount: 195000, interest: 5000 });
+  });
+
+  it("keeps the installment plus interest for pending payments", () => {
+    expect(
+      approvalDefaults({
+        status: "pending",
+        amount: 195000,
+        interest_amount: 5000,
+        declared_amount: 95000,
+      })
+    ).toEqual({ amount: 195000, interest: 5000 });
+  });
+
+  it("ignores a zero declared amount", () => {
+    expect(
+      approvalDefaults({
+        status: "submitted",
+        amount: 195000,
+        declared_amount: 0,
+      })
+    ).toEqual({ amount: 195000, interest: 0 });
   });
 });
