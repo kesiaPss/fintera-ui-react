@@ -1361,6 +1361,7 @@ function ContractDetail() {
       {lotDetails && (
         <LotDetailsModal
           lot={lotDetails}
+          projectId={contract?.project_id}
           onClose={() => setLotDetails(null)}
           isAdmin={isAdmin}
         />
