@@ -1836,6 +1836,14 @@
       "bank": "Bank",
       "cash": "Cash"
     },
+    "bankName": "Bank or financial institution",
+    "bankCreditStatus": "Credit status",
+    "bankCreditStatuses": {
+      "not_started": "Not started",
+      "pre_qualified": "Pre-qualified",
+      "pre_approved": "Pre-approved",
+      "approved": "Approved"
+    },
     "approve": "Approve",
     "reject": "Reject",
     "cancel": "Cancel",

@@ -18,6 +18,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import AuthContext from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
+import { useGeneralSettings } from "@/contexts/generalSettings";
 import { useToast } from "@/contexts/ToastContext";
 import { sanitizeHtml } from "@/shared/utils/sanitizeHtml";
 import { formatStatus } from "@/shared/utils/formatStatus";
@@ -25,7 +26,7 @@ import { formatDate } from "@/shared/utils/formatters";
 import { areaUnitLabel, linearUnitLabel } from "@/shared/utils/units";
 import { contractsApi } from "../../api";
 import { projectsApi } from "@/features/projects/api";
-import { hasPrima } from "../../utils/financing";
+import { hasPrima, displayPaymentTerm } from "../../utils/financing";
 import {
   Button,
   Card,
@@ -144,6 +145,7 @@ function ContractDetail() {
   const { user } = useContext(AuthContext);
   const { t } = useLocale();
   const { showToast } = useToast();
+  const { settings: generalSettings } = useGeneralSettings();
   const [contract, setContract] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -544,6 +546,9 @@ function ContractDetail() {
   const financingType = String(contract.financing_type || "").toLowerCase();
   const isBankFinancing = financingType === "bank";
   const isCashFinancing = financingType === "cash";
+  // Bank and cash never store an installment term: the screens show the
+  // months the balance actually waits (same rule the contract PDFs use).
+  const displayTerm = displayPaymentTerm(contract, generalSettings);
   const primaTotal = hasPrima(financingType)
     ? Number(contract.down_payment || 0)
     : 0;
@@ -771,7 +776,7 @@ function ContractDetail() {
           <KpiCard
             label={t("contracts.totalValue")}
             value={money(total)}
-            caption={`${contract.payment_term || 0} ${t("contracts.months").toLowerCase()} · ${contract.interest_rate ?? 0}%`}
+            caption={`${displayTerm} ${t("contracts.months").toLowerCase()} · ${contract.interest_rate ?? 0}%`}
             index={0}
           />
           <KpiCard
@@ -842,7 +847,7 @@ function ContractDetail() {
                     {t("contracts.paid")}: {money(paid)}
                   </span>
                   <span>
-                    {contract.payment_term || 0} {t("contracts.months").toLowerCase()}
+                    {displayTerm} {t("contracts.months").toLowerCase()}
                   </span>
                   {contract.created_at && (
                     <span>
@@ -1064,7 +1069,7 @@ function ContractDetail() {
                   <div className="flex justify-between gap-3">
                     <dt className="text-ink-3">{t("contracts.months")}</dt>
                     <dd className="font-bold text-ink">
-                      {contract.payment_term || "—"}
+                      {displayTerm}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
@@ -1096,6 +1101,30 @@ function ContractDetail() {
                           : "—"}
                       </dd>
                     </div>
+                  )}
+                  {isBankFinancing && (
+                    <>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-ink-3">
+                          {t("contracts.bankName")}
+                        </dt>
+                        <dd className="font-bold text-ink">
+                          {contract.bank_name || "—"}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-ink-3">
+                          {t("contracts.bankCreditStatus")}
+                        </dt>
+                        <dd className="font-bold text-ink">
+                          {contract.bank_credit_status
+                            ? t(
+                                `contracts.bankCreditStatuses.${contract.bank_credit_status}`
+                              ) || contract.bank_credit_status
+                            : "—"}
+                        </dd>
+                      </div>
+                    </>
                   )}
                   {primaTotal > 0 && (
                     <>

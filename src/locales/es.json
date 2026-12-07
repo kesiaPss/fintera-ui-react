@@ -1851,6 +1851,14 @@
       "bank": "Bancario",
       "cash": "Contado"
     },
+    "bankName": "Banco o institución financiera",
+    "bankCreditStatus": "Estado del crédito",
+    "bankCreditStatuses": {
+      "not_started": "No iniciado",
+      "pre_qualified": "Pre-calificado",
+      "pre_approved": "Pre-aprobado",
+      "approved": "Aprobado"
+    },
     "approve": "Aprobar",
     "reject": "Rechazar",
     "cancel": "Cancelar",

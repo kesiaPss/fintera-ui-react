@@ -64,6 +64,15 @@ const lotDetails = {
 
 const contract = { ...baseContract };
 
+vi.mock("@/contexts/generalSettings", () => ({
+  useGeneralSettings: () => ({
+    settings: {
+      bank_payment_due_months: 8,
+      cash_payment_due_months: 6,
+    },
+  }),
+}));
+
 vi.mock("@/contexts/LocaleContext", async () => {
   const { default: en } = await import("@/locales/en.json");
   return {
@@ -428,6 +437,72 @@ describe("ContractDetail bank and cash specifics", () => {
     expect(screen.getByText("L 310,000")).toBeInTheDocument();
     expect(screen.getByText("contracts.financed")).toBeInTheDocument();
     expect(screen.getByText("L 90,000")).toBeInTheDocument();
+  });
+
+  it("shows the customer's bank and credit status in the terms card", async () => {
+    renderDetail({
+      value: {
+        ...bankContract,
+        bank_name: "Banco Atlántida",
+        bank_credit_status: "pre_qualified",
+      },
+    });
+    await screen.findByText("contracts.contractNumber");
+
+    expect(screen.getByText("contracts.bankName")).toBeInTheDocument();
+    expect(screen.getByText("Banco Atlántida")).toBeInTheDocument();
+    expect(screen.getByText("contracts.bankCreditStatus")).toBeInTheDocument();
+    expect(
+      screen.getByText("contracts.bankCreditStatuses.pre_qualified")
+    ).toBeInTheDocument();
+  });
+
+  it("shows the derived balance months instead of the stored term", async () => {
+    renderDetail({
+      value: {
+        ...bankContract,
+        // The wizard stored the direct-financing term; the screens must show
+        // the months the balance really waits (8, from the dates below).
+        payment_term: 12,
+        created_at: "2026-03-15T16:40:00Z",
+        max_payment_date: "2026-11-15",
+      },
+    });
+    await screen.findByText("contracts.contractNumber");
+
+    expect(screen.getAllByText(/8 contracts\.months/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/12 contracts\.months/)).not.toBeInTheDocument();
+    // The Terms card shows the same derived months.
+    expect(screen.getAllByText("8").length).toBeGreaterThan(0);
+  });
+
+  it("falls back to the configured window for a bank contract without a date", async () => {
+    renderDetail({
+      value: { ...bankContract, max_payment_date: undefined, payment_term: 12 },
+    });
+    await screen.findByText("contracts.contractNumber");
+
+    expect(screen.getAllByText(/8 contracts\.months/).length).toBeGreaterThan(0);
+  });
+
+  it("shows the bank rows with dashes when the customer left them unknown", async () => {
+    renderDetail({ value: bankContract });
+    await screen.findByText("contracts.contractNumber");
+
+    expect(screen.getByText("contracts.bankName")).toBeInTheDocument();
+    expect(screen.getByText("contracts.bankCreditStatus")).toBeInTheDocument();
+    const dashes = screen.getAllByText("—");
+    expect(dashes.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("hides the bank rows outside bank financing", async () => {
+    renderDetail({ value: baseContract });
+    await screen.findByText("contracts.contractNumber");
+
+    expect(screen.queryByText("contracts.bankName")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("contracts.bankCreditStatus")
+    ).not.toBeInTheDocument();
   });
 
   it("keeps zero-prima legacy bank contracts without a prima row", async () => {
