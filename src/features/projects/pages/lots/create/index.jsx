@@ -3,7 +3,10 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import AuthContext from "../../../../../contexts/AuthContext";
 import { projectsApi } from "../../../api";
 import { useLocale } from "../../../../../contexts/LocaleContext";
-import { areaUnitLabel, linearUnitLabel } from "../../../../../shared/utils/units";
+import {
+  areaUnitLabel,
+  convertAreaFromM2,
+} from "../../../../../shared/utils/units";
 import { getDefaultCurrency } from "../../../../../shared/utils/formatSettings";
 import {
   Banner,
@@ -14,15 +17,6 @@ import {
   SaveBar,
   Skeleton,
 } from "@/shared/ui";
-
-// ---- Area conversion factors (from m2) ----
-const M2_TO_FT2_FACTOR = 10.7639;
-const M2_TO_VARA2_FACTOR = 1.431;
-const AREA_CONVERSION_FROM_M2 = {
-  m2: 1,
-  ft2: M2_TO_FT2_FACTOR,
-  vara2: M2_TO_VARA2_FACTOR,
-};
 
 function CreateLot() {
   const { id: projectId } = useParams();
@@ -81,8 +75,7 @@ function CreateLot() {
 
   const displayedArea = useMemo(() => {
     if (overrideArea && Number(overrideAreaValue) > 0) return Number(overrideAreaValue);
-    const factor = AREA_CONVERSION_FROM_M2[measurementUnit] || 1;
-    return +(areaM2 * factor).toFixed(2);
+    return convertAreaFromM2(areaM2, measurementUnit);
   }, [areaM2, measurementUnit, overrideArea, overrideAreaValue]);
 
   const calculatedPrice = useMemo(
@@ -270,7 +263,7 @@ function CreateLot() {
             <Card title={t("lots.geometryPrice")}>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field
-                  label={`${t("lots.length")} (${linearUnitLabel(measurementUnit)})`}
+                  label={`${t("lots.length")} (m)`}
                   error={fieldErrors.length}
                 >
                   <Input
@@ -282,7 +275,7 @@ function CreateLot() {
                   />
                 </Field>
                 <Field
-                  label={`${t("lots.width")} (${linearUnitLabel(measurementUnit)})`}
+                  label={`${t("lots.width")} (m)`}
                   error={fieldErrors.width}
                 >
                   <Input

@@ -4,7 +4,7 @@ import { faHome, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useLocale } from "../../../../contexts/LocaleContext";
 import { getStatusLabel } from "../../../../shared/utils/statusUtils";
 import { calculateLotAreas } from "../../../../shared/utils/areaUtils";
-import { areaUnitLabel, linearUnitLabel } from "../../../../shared/utils/units";
+import { areaUnitLabel } from "../../../../shared/utils/units";
 import { getDefaultCurrency } from "../../../../shared/utils/formatSettings";
 import { mediaUrl } from "../media/mediaFiles";
 import { Button, Chip, Dialog } from "@/shared/ui";
@@ -78,18 +78,16 @@ function LotDetailsModal({ lot, onClose, onReserve, onEdit, isAdmin = false }) {
 
   const cover = cover_photo_url || photo_url || photos?.[0]?.url || "";
   const codeLabel = code || registration_number || "—";
-  const dimensions = `${width || "—"} × ${length || "—"} ${linearUnitLabel(
-    measurement_unit
-  )}`;
+  const dimensions = `${width || "—"} × ${length || "—"} m`;
 
   const facts = [
     {
       label: t("lots.front"),
-      value: width ? `${width} ${linearUnitLabel(measurement_unit)}` : "—",
+      value: width ? `${width} m` : "—",
     },
     {
       label: t("lots.back"),
-      value: length ? `${length} ${linearUnitLabel(measurement_unit)}` : "—",
+      value: length ? `${length} m` : "—",
     },
     { label: t("lots.code"), value: codeLabel },
     {

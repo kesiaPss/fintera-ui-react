@@ -4,7 +4,10 @@ import AuthContext from "../../../../../contexts/AuthContext";
 import { projectsApi } from "../../../api";
 import { useLocale } from "../../../../../contexts/LocaleContext";
 import LotPhotosPanel from "../../../components/media/LotPhotosPanel";
-import { areaUnitLabel, linearUnitLabel } from "../../../../../shared/utils/units";
+import {
+  areaUnitLabel,
+  convertAreaFromM2,
+} from "../../../../../shared/utils/units";
 import { getDefaultCurrency } from "../../../../../shared/utils/formatSettings";
 import {
   Banner,
@@ -15,15 +18,6 @@ import {
   SaveBar,
   Skeleton,
 } from "@/shared/ui";
-
-// ---- Area conversion factors (from m2) ----
-const M2_TO_FT2_FACTOR = 10.7639;
-const M2_TO_VARA2_FACTOR = 1.431;
-const AREA_CONVERSION_FROM_M2 = {
-  m2: 1,
-  ft2: M2_TO_FT2_FACTOR,
-  vara2: M2_TO_VARA2_FACTOR,
-};
 
 const STATUS_TONES = {
   available: "success",
@@ -106,7 +100,13 @@ function EditLot() {
           setOverrideAreaValue(String(data.override_area));
           setOverrideArea(true);
         } else if (data.area != null && data.length != null && data.width != null) {
-          const calcArea = data.length * data.width;
+          // The API `area` is expressed in the project measurement unit;
+          // compare it against the converted dimensions so computed lots do
+          // not open in manual mode.
+          const calcArea = convertAreaFromM2(
+            data.length * data.width,
+            data.measurement_unit || data.unit || "m2",
+          );
           if (Math.abs(calcArea - data.area) > 0.1) {
             setOverrideAreaValue(String(data.area));
             setOverrideArea(true);
@@ -141,8 +141,7 @@ function EditLot() {
 
   const displayedArea = useMemo(() => {
     if (overrideArea && Number(overrideAreaValue) > 0) return Number(overrideAreaValue);
-    const factor = AREA_CONVERSION_FROM_M2[measurementUnit] || 1;
-    return +(areaM2 * factor).toFixed(2);
+    return convertAreaFromM2(areaM2, measurementUnit);
   }, [areaM2, measurementUnit, overrideArea, overrideAreaValue]);
 
   const calculatedPrice = useMemo(
@@ -342,7 +341,7 @@ function EditLot() {
             <Card title={t("lots.geometryPrice")}>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field
-                  label={`${t("lots.length")} (${linearUnitLabel(measurementUnit)})`}
+                  label={`${t("lots.length")} (m)`}
                   error={fieldErrors.length}
                 >
                   <Input
@@ -354,7 +353,7 @@ function EditLot() {
                   />
                 </Field>
                 <Field
-                  label={`${t("lots.width")} (${linearUnitLabel(measurementUnit)})`}
+                  label={`${t("lots.width")} (m)`}
                   error={fieldErrors.width}
                 >
                   <Input
