@@ -115,6 +115,102 @@ describe("Payments page payment ID", () => {
   });
 });
 
+describe("Payments overdue age filter", () => {
+  beforeEach(() => {
+    paymentsApi.list.mockReset();
+    paymentsApi.getStats.mockReset();
+    paymentsApi.approve.mockReset();
+
+    paymentsApi.getStats.mockResolvedValue({
+      pending_this_month: 0,
+      collected_this_month: 0,
+      total_overdue: 0,
+      total_count: 1,
+      pending_count: 0,
+      overdue_count: 1,
+      paid_count: 0,
+    });
+    paymentsApi.list.mockResolvedValue({
+      payments: [pendingPayment],
+      pagination: { page: 1, per_page: 20, total: 1, total_pages: 1 },
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("requests the selected bucket and selects the overdue tab", async () => {
+    renderPage();
+    await waitFor(() => expect(paymentsApi.list).toHaveBeenCalled());
+
+    fireEvent.click(
+      screen.getByRole("radio", { name: "payments.overdueAge30" })
+    );
+
+    await waitFor(() =>
+      expect(paymentsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          overdue_bucket: "30",
+          status: "overdue",
+          page: 1,
+        })
+      )
+    );
+    expect(
+      screen.getByRole("radio", { name: "payments.overdueAge30" })
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByRole("tab", { name: /payments\.tabs\.overdue/ })
+    ).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("restores the bucket from the URL", async () => {
+    render(
+      <MemoryRouter initialEntries={["/payments?status=overdue&mora=90"]}>
+        <AuthContext.Provider value={{ user: { role: "admin" } }}>
+          <PaymentsPage />
+        </AuthContext.Provider>
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByRole("radio", { name: "payments.overdueAge90Plus" })
+    ).toHaveAttribute("aria-checked", "true");
+    await waitFor(() =>
+      expect(paymentsApi.list).toHaveBeenCalledWith(
+        expect.objectContaining({ overdue_bucket: "90", status: "overdue" })
+      )
+    );
+  });
+
+  it("clears the bucket when switching status tabs", async () => {
+    renderPage();
+
+    fireEvent.click(
+      screen.getByRole("radio", { name: "payments.overdueAge60" })
+    );
+    await waitFor(() =>
+      expect(paymentsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ overdue_bucket: "60" })
+      )
+    );
+
+    fireEvent.click(
+      screen.getByRole("tab", { name: /payments\.tabs\.approved/ })
+    );
+
+    await waitFor(() => {
+      const lastParams = paymentsApi.list.mock.calls.at(-1)[0];
+      expect(lastParams).toEqual(expect.objectContaining({ status: "paid" }));
+      expect(lastParams).not.toHaveProperty("overdue_bucket");
+    });
+    expect(
+      screen.getByRole("radio", { name: "payments.overdueAgeAll" })
+    ).toHaveAttribute("aria-checked", "true");
+  });
+});
+
 describe("Payments page apply shortcut", () => {
   beforeEach(() => {
     paymentsApi.list.mockReset();
