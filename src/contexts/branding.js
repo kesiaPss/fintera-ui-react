@@ -8,6 +8,12 @@ export const DEFAULT_BRANDING = {
   app_name: "Fintera",
   logo_url: null,
   logo_dark_url: null,
+  theme_primary: null,
+  theme_secondary: null,
+  theme_accent: null,
+  theme_primary_dark: null,
+  theme_secondary_dark: null,
+  theme_accent_dark: null,
 };
 
 const BrandingContext = createContext();

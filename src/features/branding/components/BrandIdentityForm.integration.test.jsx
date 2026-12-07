@@ -13,6 +13,7 @@ vi.mock("../api", () => ({
   brandingApi: {
     get: vi.fn(),
     update: vi.fn(),
+    updateTheme: vi.fn(),
     uploadLogo: vi.fn(),
     deleteLogo: vi.fn(),
   },
@@ -25,6 +26,11 @@ vi.mock("../../../contexts/ToastContext", () => ({
 vi.mock("../../../contexts/LocaleContext", () => ({
   useLocale: () => ({ t: (key) => key, locale: "en" }),
 }));
+
+vi.mock("../themePalette", async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, extractLogoColors: vi.fn().mockResolvedValue([]) };
+});
 
 beforeEach(() => {
   vi.clearAllMocks();

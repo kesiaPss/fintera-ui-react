@@ -20,6 +20,10 @@ export const brandingApi = {
   update: (appName) =>
     apiClient.put(BRANDING_ENDPOINT, { branding: { app_name: appName } }),
 
+  /** Update the brand theme palette (admin) */
+  updateTheme: (theme) =>
+    apiClient.put(BRANDING_ENDPOINT, { branding: theme }),
+
   /** Upload or replace a logo variant: "light" | "dark" (admin) */
   uploadLogo: (file, variant = "light") => {
     const formData = new FormData();
