@@ -144,6 +144,37 @@ admins can still save.
 Logos that are not configured fall back to the bundled assets. A missing dark
 logo falls back to the configured light logo, and the preview notes this.
 
+### Theme palette
+
+`src/features/branding/components/PaletteSection.jsx` manages the brand theme
+that the FinteraWeb landing consumes. It is rendered inside the brand identity
+form, so palette and logo changes share one save bar.
+
+- **Detection** — `src/features/branding/themePalette.js` draws the configured
+  or pending light logo onto a small canvas, quantizes its opaque pixels, and
+  ranks colors by area and saturation. "Re-analyze" re-runs the extraction.
+  Detection is client-side only; no API endpoint is added.
+- **Suggestion** — the dominant saturated color becomes the primary role, a
+  darker color the secondary role, and a blue-ish detected color (or the
+  bundled accent) the accent role. The suggestion resolves both light and dark
+  values. "Apply this palette" stages it.
+- **Manual override** — each role has a hex input for the active light/dark
+  mode. Values are normalized to `#RRGGBB`; invalid input shows an inline error
+  and is not staged.
+- **Preview** — a primary button, a secondary chip, and an accent link render
+  with the staged palette. A low text-contrast warning is advisory only.
+- **Persistence** — `brandingApi.updateTheme(theme)` sends the six flat fields
+  (`theme_primary`, `theme_secondary`, `theme_accent` and their `_dark`
+  variants) and the response is reconciled like logo writes.
+
+The six fields are part of the branding payload (`DEFAULT_BRANDING`, cached in
+`fintera_branding`). A `null` value means "use the consumer's bundled default".
+FinteraUI does not re-theme its own tokens; FinteraWeb applies the palette to
+its landing tokens in a separate change.
+
+Logos that are not configured fall back to the bundled assets. A missing dark
+logo falls back to the configured light logo, and the preview notes this.
+
 Admin writes (`update`, `uploadLogo`, `deleteLogo`) apply the `branding`
 payload returned by the API immediately through `applyBranding` in
 `BrandingContext`, and `GET /api/v1/branding` is fetched with
@@ -176,6 +207,8 @@ New strings use `settings.admin.*`, `branding.general.*`,
 ## Tests
 
 - `src/features/branding/logoRules.test.js`
+- `src/features/branding/themePalette.test.js`
+- `src/features/branding/components/PaletteSection.test.jsx`
 - `src/features/branding/api.test.js`
 - `src/features/branding/components/AppNameForm.test.jsx`
 - `src/features/branding/components/BrandIdentityForm.test.jsx`

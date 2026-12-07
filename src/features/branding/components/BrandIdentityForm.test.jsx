@@ -22,9 +22,15 @@ vi.mock("../../../contexts/LocaleContext", () => ({
   useLocale: () => ({ t: (key) => key, locale: "en" }),
 }));
 
+vi.mock("../themePalette", async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, extractLogoColors: vi.fn().mockResolvedValue([]) };
+});
+
 vi.mock("../api", () => ({
   brandingApi: {
     update: vi.fn(),
+    updateTheme: vi.fn(),
     uploadLogo: vi.fn(),
     deleteLogo: vi.fn(),
   },
@@ -78,7 +84,6 @@ describe("BrandIdentityForm", () => {
     expect(window.URL.createObjectURL).toHaveBeenCalledWith(pngFile);
 
     fireEvent.submit(container.querySelector("form"));
-
     await waitFor(() => {
       expect(brandingApi.uploadLogo).toHaveBeenCalledWith(pngFile, "light");
     });
@@ -98,6 +103,24 @@ describe("BrandIdentityForm", () => {
     await waitFor(() => {
       expect(brandingApi.uploadLogo).toHaveBeenCalledWith(darkPngFile, "dark");
     });
+  });
+
+  it("saves palette changes through the branding update", async () => {
+    brandingApi.updateTheme.mockResolvedValueOnce({});
+    const { container } = render(<BrandIdentityForm />);
+
+    fireEvent.change(
+      screen.getByLabelText("branding.palette.primary branding.palette.light"),
+      { target: { value: "#123456" } }
+    );
+    fireEvent.submit(container.querySelector("form"));
+
+    await waitFor(() => {
+      expect(brandingApi.updateTheme).toHaveBeenCalledWith(
+        expect.objectContaining({ theme_primary: "#123456" })
+      );
+    });
+    expect(showToast).toHaveBeenCalledWith("branding.success", "success");
   });
 
   it("rejects unsupported files with inline feedback and a toast", () => {
