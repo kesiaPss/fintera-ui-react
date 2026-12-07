@@ -181,7 +181,8 @@ describe("MoraCard", () => {
 });
 
 describe("GrowthByProject", () => {
-  const eightProjects = [
+  const listedNames = ["A", "B", "C", "D", "E", "F", "I", "J", "G"];
+  const elevenProjects = [
     { project_id: 1, project_name: "A", growth_percentage: 40, has_previous_period: true, current_amount: 400, previous_amount: 286 },
     { project_id: 2, project_name: "B", growth_percentage: 30, has_previous_period: true, current_amount: 300, previous_amount: 231 },
     { project_id: 3, project_name: "C", growth_percentage: 20, has_previous_period: true, current_amount: 200, previous_amount: 167 },
@@ -190,19 +191,23 @@ describe("GrowthByProject", () => {
     { project_id: 6, project_name: "F", growth_percentage: 3, has_previous_period: true, current_amount: 103, previous_amount: 100 },
     { project_id: 7, project_name: "G", growth_percentage: -2, has_previous_period: true, current_amount: 98, previous_amount: 100 },
     { project_id: 8, project_name: "H", growth_percentage: -5, has_previous_period: true, current_amount: 95, previous_amount: 100 },
+    { project_id: 9, project_name: "I", growth_percentage: 0, has_previous_period: false, current_amount: 90 },
+    { project_id: 10, project_name: "J", growth_percentage: 0, has_previous_period: false, current_amount: 80 },
+    { project_id: 11, project_name: "K", growth_percentage: -10, has_previous_period: true, current_amount: 90, previous_amount: 100 },
   ];
 
-  it("lists the six highest-growth projects plus a weighted aggregate row", () => {
-    render(<GrowthByProject performance={eightProjects} t={t} />);
-    expect(screen.getByText("A")).toBeInTheDocument();
-    expect(screen.getByText("F")).toBeInTheDocument();
-    expect(screen.queryByText("G")).not.toBeInTheDocument();
+  it("lists the nine highest-growth projects plus a weighted aggregate row", () => {
+    render(<GrowthByProject performance={elevenProjects} t={t} />);
+    listedNames.forEach((name) =>
+      expect(screen.getByText(name)).toBeInTheDocument()
+    );
     expect(screen.queryByText("H")).not.toBeInTheDocument();
+    expect(screen.queryByText("K")).not.toBeInTheDocument();
     expect(
       screen.getByText("analytics.othersProjects")
     ).toBeInTheDocument();
-    // weighted: (98+95 - 100-100) / 200 = -3.5%
-    expect(screen.getByText("-3.5%")).toBeInTheDocument();
+    // weighted: (95+90 - 100-100) / 200 = -7.5%
+    expect(screen.getByText("-7.5%")).toBeInTheDocument();
   });
 
   it("sorts every row by displayed growth and counts missing history as zero", () => {

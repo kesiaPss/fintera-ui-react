@@ -111,7 +111,7 @@ to the full sellers ranking.
 
 ### Requirement: Capped growth list
 
-`Crecimiento por proyecto` SHALL list the six projects with the highest
+`Crecimiento por proyecto` SHALL list the nine projects with the highest
 growth against the previous year — projects without previous-year data
 counting as `0%` — ordered from highest to lowest growth, plus a muted
 weighted `Otros N proyectos` row placed last, and `Ver todos →` SHALL link to

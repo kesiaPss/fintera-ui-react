@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import { Card, Skeleton } from "@/shared/ui";
 import ChartDataTable from "./ChartDataTable";
 
-const LISTED_PROJECTS = 6;
+const LISTED_PROJECTS = 9;
 
 const growthOf = (item) => {
   if (item.has_previous_period === false) return 0;
@@ -80,7 +80,7 @@ const GrowthByProject = memo(({ performance, t, isLoading = false }) => {
         bodyClassName="flex flex-col gap-3 px-4 pb-4 pt-2"
       >
         {isLoading ? (
-          <Skeleton rows={6} />
+          <Skeleton rows={9} />
         ) : rows.length === 0 ? (
           <p className="text-body text-ink-3">
             {t("analytics.growthNoProjects")}

@@ -41,7 +41,7 @@ scope.
 - The mora card becomes a wide panel with aging buckets (30 / 60 / 90+ días:
   amount, installments, share, delta vs. previous month) and links to
   `/payments?status=overdue`.
-- `Crecimiento por proyecto` lists the six highest-growth projects (missing
+- `Crecimiento por proyecto` lists the nine highest-growth projects (missing
   previous-year data counted as `0%`) ordered from highest to lowest growth,
   plus a weighted `Otros N proyectos` row and `Ver todos →` to a new page
   `/analytics/growth`.
