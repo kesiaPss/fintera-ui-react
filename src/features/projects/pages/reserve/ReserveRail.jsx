@@ -29,6 +29,9 @@ function ReserveRail({
 }) {
   const { t } = useLocale();
   const isDirect = financingType === "direct";
+  const isBank = financingType === "bank";
+  const isCash = financingType === "cash";
+  // Bank and cash both declare a prima: the balance is always price − prima.
   const balance = Math.max(Number(price) - Number(prima), 0);
   const primaPercent = percentOf(prima, price);
   const primaryLabel =
@@ -92,6 +95,10 @@ function ReserveRail({
                 })}
               </p>
             ) : null
+          ) : isBank ? (
+            <p className="text-label text-ink-2">
+              {t("reservations.sellerWizard.balanceCoordinatedWithBank")}
+            </p>
           ) : (
             <p className="text-label text-ink-2">
               {t("reservations.sellerWizard.balanceDueBy")}{" "}

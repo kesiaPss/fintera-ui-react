@@ -66,6 +66,32 @@ describe("useFinancingPreview", () => {
     expect(result.current.error).toBeNull();
   });
 
+  it("sends max_payment_date only when the modality collects one", async () => {
+    apiClient.get.mockResolvedValue({ payments: [], summary: {} });
+    const { result } = renderPreview({
+      financingType: "cash",
+      maxPaymentDate: "2027-02-01",
+    });
+
+    await waitFor(() =>
+      expect(result.current.preview).toEqual({ payments: [], summary: {} })
+    );
+    expect(apiClient.get.mock.calls[0][1].params).toMatchObject({
+      financing_type: "cash",
+      max_payment_date: "2027-02-01",
+    });
+  });
+
+  it("omits max_payment_date for modalities without a date", async () => {
+    apiClient.get.mockResolvedValue({ payments: [], summary: {} });
+    renderPreview({ maxPaymentDate: "" });
+
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledTimes(1));
+    expect(apiClient.get.mock.calls[0][1].params).not.toHaveProperty(
+      "max_payment_date"
+    );
+  });
+
   it("waits for the debounce window before fetching", async () => {
     apiClient.get.mockResolvedValue({ payments: [], summary: {} });
     const { result } = renderPreview({ debounceMs: 120 });

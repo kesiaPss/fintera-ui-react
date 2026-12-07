@@ -26,6 +26,11 @@ export const DEFAULT_GENERAL_SETTINGS = {
   reservation_due_days: 7,
   down_payment_due_days: 14,
   down_payment_due_days_with_reservation: 21,
+  // Provisional window for the bank's balance ("Pago total") payment; the
+  // bank confirms the final date per contract after approval.
+  bank_payment_due_months: 4,
+  // Months between the reservation and the single cash balance payment.
+  cash_payment_due_months: 6,
   down_payment_min_percent: 20,
   down_payment_max_percent: 80,
   payment_term_min: 3,
@@ -47,6 +52,8 @@ const NUMBER_FIELDS = [
   "reservation_due_days",
   "down_payment_due_days",
   "down_payment_due_days_with_reservation",
+  "bank_payment_due_months",
+  "cash_payment_due_months",
   "down_payment_min_percent",
   "down_payment_max_percent",
   "payment_term_min",

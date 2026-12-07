@@ -29,6 +29,7 @@ export function useFinancingPreview({
   downPayment,
   paymentTerm,
   financingType,
+  maxPaymentDate,
   enabled = false,
   debounceMs = FINANCING_PREVIEW_DEBOUNCE_MS,
 }) {
@@ -54,17 +55,18 @@ export function useFinancingPreview({
 
     const controller = new AbortController();
     const timer = setTimeout(() => {
+      const params = {
+        price,
+        reserve,
+        down_payment: downPayment,
+        payment_term: paymentTerm,
+        financing_type: financingType,
+      };
+      // Only cash collects a payment date inside the wizard; the bank sets
+      // its own later, so its preview never carries one.
+      if (maxPaymentDate) params.max_payment_date = maxPaymentDate;
       financingPreviewAPI
-        .preview(
-          {
-            price,
-            reserve,
-            down_payment: downPayment,
-            payment_term: paymentTerm,
-            financing_type: financingType,
-          },
-          { signal: controller.signal }
-        )
+        .preview(params, { signal: controller.signal })
         .then((data) => {
           if (requestIdRef.current !== requestId) return;
           setPreview(data ?? null);
@@ -98,6 +100,7 @@ export function useFinancingPreview({
     downPayment,
     paymentTerm,
     financingType,
+    maxPaymentDate,
     debounceMs,
   ]);
 

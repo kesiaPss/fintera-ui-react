@@ -7,6 +7,7 @@ import ContractNotesTab from "./ContractNotesTab";
 import { formatCurrency } from "../../../shared/utils/formatters";
 
 import { useContractPayments } from "../hooks/useContractPayments";
+import { contractFinancingSummary } from "../utils/financing";
 import PaymentSummary from "./PaymentSchedule/PaymentSummary";
 import PaymentSchedulePanel from "./PaymentSchedulePanel";
 import PaymentModalHeader from "./PaymentSchedule/PaymentModalHeader";
@@ -40,28 +41,16 @@ function PaymentScheduleModal({ contract, open, onClose, onPaymentSuccess }) {
   // Calculate totals
   const summary = useMemo(() => {
     if (!currentContract) return null;
-    const price = Number(currentContract.amount || 0);
-    const reserve = Number(currentContract.reserve_amount || 0);
-    const financingType = currentContract.financing_type?.toLowerCase();
-    const isDirect = financingType !== "cash" && financingType !== "bank";
-
-    // The reserve is an advance applied to the prima, and down_payment stores
-    // the total prima, so the financed amount never subtracts the reserve too.
-    const downPayment =
-      isDirect ? Number(currentContract.down_payment || 0) : 0;
+    const financing = contractFinancingSummary(currentContract);
     const term = Number(currentContract.payment_term || 0);
-    const financed = isDirect
-      ? Math.max(price - downPayment, 0)
-      : Math.max(price - reserve, 0);
-    const primaBalance = Math.max(downPayment - reserve, 0);
-    const monthly = term ? financed / term : 0;
+    const monthly = term ? financing.financed / term : 0;
     const interestRate = Number(currentContract.interest_rate || 0);
     return {
-      price,
-      reserve,
-      downPayment,
-      primaBalance,
-      financed,
+      price: financing.price,
+      reserve: financing.reserve,
+      downPayment: financing.prima,
+      primaBalance: financing.primaBalance,
+      financed: financing.financed,
       term,
       monthly,
       interestRate,

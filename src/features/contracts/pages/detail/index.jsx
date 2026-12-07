@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowLeft,
   faArrowUpRightFromSquare,
+  faArrowsRotate,
   faBan,
   faBell,
   faCheckCircle,
@@ -24,6 +25,7 @@ import { formatDate } from "@/shared/utils/formatters";
 import { areaUnitLabel, linearUnitLabel } from "@/shared/utils/units";
 import { contractsApi } from "../../api";
 import { projectsApi } from "@/features/projects/api";
+import { hasPrima } from "../../utils/financing";
 import {
   Button,
   Card,
@@ -112,6 +114,7 @@ const BANNER_TONES = {
 
 const isHtml = (value) => /<\/?[a-z][\s\S]*>/i.test(value || "");
 
+
 function StatusChip({ status, t }) {
   return (
     <Chip tone={STATUS_TONES[status] || "neutral"}>
@@ -168,6 +171,7 @@ function ContractDetail() {
   const [assignmentsLoading, setAssignmentsLoading] = useState(false);
   const [reassignOpen, setReassignOpen] = useState(false);
   const [reassigning, setReassigning] = useState(false);
+  const [repairing, setRepairing] = useState(false);
 
   const tabs = useMemo(
     () => [
@@ -462,6 +466,25 @@ function ContractDetail() {
     }
   };
 
+  const handleRepairSchedule = async () => {
+    if (!contract?.id || !contract?.project_id || !contract?.lot_id) return;
+    if (repairing) return;
+    setRepairing(true);
+    try {
+      await contractsApi.repairSchedule(
+        contract.project_id,
+        contract.lot_id,
+        contract.id
+      );
+      showToast(t("contracts.scheduleRepaired"), "success");
+      await refreshContract();
+    } catch (err) {
+      showToast(err?.message || t("contracts.scheduleRepairError"), "error");
+    } finally {
+      setRepairing(false);
+    }
+  };
+
   if (loading) {
     return (
       <main className="page-shell min-h-screen w-full bg-canvas px-4 pb-8 sm:px-6 xl:px-[48px] xl:pb-[48px]">
@@ -515,16 +538,19 @@ function ContractDetail() {
   // The API exposes balance as paid - total: negative means an outstanding
   // debt, positive means the client overpaid (credit in their favor).
   const balance = Number(contract.balance ?? paid - total);
-  // The reserve is an advance applied to the prima; down_payment stores the
-  // total prima, so financed = amount − prima (bank/cash ignore the prima).
-  const isDirectFinancing = !["cash", "bank"].includes(
-    String(contract.financing_type || "").toLowerCase()
-  );
-  const primaTotal = isDirectFinancing ? Number(contract.down_payment || 0) : 0;
+  // Bank is a prima-bearing modality like direct: down_payment stores the
+  // total prima, so financed = amount − prima. Cash keeps the reserve-only
+  // breakdown and zero-prima legacy bank contracts render without a prima row.
+  const financingType = String(contract.financing_type || "").toLowerCase();
+  const isBankFinancing = financingType === "bank";
+  const isCashFinancing = financingType === "cash";
+  const primaTotal = hasPrima(financingType)
+    ? Number(contract.down_payment || 0)
+    : 0;
   const primaBalance = Math.max(primaTotal - Number(contract.reserve_amount || 0), 0);
   const financedAmount = Math.max(
     Number(total || 0) -
-      (isDirectFinancing ? primaTotal : Number(contract.reserve_amount || 0)),
+      (primaTotal || Number(contract.reserve_amount || 0)),
     0
   );
   const hasCredit = balance > 0;
@@ -547,6 +573,18 @@ function ContractDetail() {
     !isClosed &&
     status !== "rejected";
   const hasLot = Boolean(contract.project_id && contract.lot_id);
+  // The repair action only makes sense for approved contracts whose schedule
+  // never got generated beyond the reservation payment.
+  const hasPaymentsBeyondReservation = schedule.some((row) => {
+    const type = String(row.payment_type || row.type || "").toLowerCase();
+    return (
+      (type && type !== "reservation") ||
+      Boolean(row.installment_number) ||
+      /cuota|installment/i.test(row.description || "")
+    );
+  });
+  const canRepairSchedule =
+    isAdmin && status === "approved" && !hasPaymentsBeyondReservation;
   const lotStatus = String(contract.lot_status || "").toLowerCase();
   const lotArea = contract.lot_area ?? contract.lot_effective_area;
   const lotPrice = contract.lot_price ?? contract.lot_effective_price;
@@ -1047,7 +1085,19 @@ function ContractDetail() {
                       {money(contract.down_payment)}
                     </dd>
                   </div>
-                  {isDirectFinancing && primaTotal > 0 && (
+                  {(isBankFinancing || isCashFinancing) && (
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-ink-3">
+                        {t("contracts.maxPaymentDate")}
+                      </dt>
+                      <dd className="font-bold text-ink">
+                        {contract.max_payment_date
+                          ? formatDate(contract.max_payment_date)
+                          : "—"}
+                      </dd>
+                    </div>
+                  )}
+                  {primaTotal > 0 && (
                     <>
                       <div className="flex justify-between gap-3">
                         <dt className="text-ink-3">
@@ -1106,6 +1156,27 @@ function ContractDetail() {
             id="contract-payment-schedule"
             className="motion-fade-up [animation-delay:60ms]"
           >
+            {canRepairSchedule && (
+              <Card bodyClassName="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <p className="text-body font-bold text-ink">
+                    {t("contracts.scheduleRepairTitle")}
+                  </p>
+                  <p className="mt-0.5 text-label text-ink-3">
+                    {t("contracts.scheduleRepairDescription")}
+                  </p>
+                </div>
+                <Button
+                  variant="secondary"
+                  onClick={handleRepairSchedule}
+                  loading={repairing}
+                  disabled={repairing}
+                >
+                  <FontAwesomeIcon icon={faArrowsRotate} />
+                  {t("contracts.repairSchedule")}
+                </Button>
+              </Card>
+            )}
             <PaymentSchedulePanel
               contract={contract}
               openNextPaymentToken={paymentRequestToken}

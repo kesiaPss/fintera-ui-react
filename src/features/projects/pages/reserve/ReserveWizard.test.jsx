@@ -9,6 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as matchers from "@testing-library/jest-dom/matchers";
 import { MemoryRouter } from "react-router-dom";
+import { addMonths, format } from "date-fns";
 import en from "../../../../locales/en.json";
 import AuthContext from "@/contexts/AuthContext";
 import ReserveWizard from "./ReserveWizard";
@@ -132,6 +133,19 @@ const fmt = (value, currency = "HNL") =>
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   });
+
+// The wizard derives the cash due date from the configured months the same way.
+const cashDate = (months) => format(addMonths(new Date(), months), "yyyy-MM-dd");
+// The step hints the due date formatted like reserveMath.formatDate does.
+const cashDueLabel = (months) =>
+  new Date(`${cashDate(months)}T00:00:00`).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+const cashHint = (months) =>
+  screen.getByText(new RegExp(`The balance is due on ${cashDueLabel(months)}`));
 
 const renderWizard = (props = {}, { sellerUser } = {}) => {
   const onSubmit = props.onSubmit ?? vi.fn().mockResolvedValue(undefined);
@@ -566,22 +580,204 @@ describe("ReserveWizard financing rules", () => {
     expect(screen.getByLabelText("Initial down payment").value).toBe("150000");
   });
 
-  it("still validates the financing step before advancing", async () => {
+  it("seeds bank with the policy prima and reserve and requires no date", async () => {
     renderWizard();
     await reachFinancing();
 
     fireEvent.click(screen.getByRole("radio", { name: "Bank" }));
+
+    const prima = screen.getByLabelText("Initial down payment");
+    const reserve = screen.getByLabelText("Reservation amount");
+    expect(prima.value).toBe("150000");
+    expect(prima).toHaveAttribute("min", "150000");
+    expect(prima).toHaveAttribute("max", "600000");
+    expect(reserve.value).toBe("75000");
+    expect(reserve).toHaveAttribute("min", "75000");
+    expect(reserve).toHaveAttribute("max", "150000");
     expect(
-      screen.getByLabelText(/Reservation Amount \(HNL\)/)
-    ).toBeInTheDocument();
+      screen.queryByLabelText(/Maximum payment date/)
+    ).not.toBeInTheDocument();
+
     continueToDocuments();
+    expect(
+      await screen.findByRole("heading", { name: "Documents" })
+    ).toBeInTheDocument();
+  });
+
+  it("seeds cash with the policy prima, the configured due date and submits the cash payload", async () => {
+    const { onSubmit } = renderWizard();
+    await reachFinancing();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Cash" }));
+
+    const prima = screen.getByLabelText("Initial down payment");
+    const reserve = screen.getByLabelText("Reservation amount");
+    expect(prima.value).toBe("150000");
+    expect(prima).toHaveAttribute("min", "150000");
+    expect(prima).toHaveAttribute("max", "600000");
+    expect(reserve.value).toBe("75000");
+    expect(reserve).toHaveAttribute("min", "75000");
+    expect(reserve).toHaveAttribute("max", "150000");
+
+    // No selector: the due date comes from the configured months (default 6).
+    expect(
+      screen.queryByLabelText(/Cash balance payment/)
+    ).not.toBeInTheDocument();
+    expect(cashHint(6)).toBeInTheDocument();
+
+    continueToDocuments();
+    expect(
+      await screen.findByRole("heading", { name: "Documents" })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      financingType: "cash",
+      downPayment: "150000",
+      reserveAmount: "75000",
+      maxPaymentDate: cashDate(6),
+    });
+  });
+
+  it("derives the cash due date from the configured months", async () => {
+    const { onSubmit } = renderWizard({ cashPaymentDueMonths: 9 });
+    await reachFinancing();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Cash" }));
 
     expect(
-      screen.getByText(t("reservations.maxPaymentDateRequired"))
-    ).toBeInTheDocument();
+      screen.queryByLabelText(/Cash balance payment/)
+    ).not.toBeInTheDocument();
+    expect(cashHint(9)).toBeInTheDocument();
+
+    continueToDocuments();
     expect(
-      screen.getByRole("heading", { name: "Financing plan" })
+      await screen.findByRole("heading", { name: "Documents" })
     ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      financingType: "cash",
+      maxPaymentDate: cashDate(9),
+    });
+  });
+
+  it("submits the chosen prima for bank without a payment date", async () => {
+    const { onSubmit } = renderWizard();
+    await reachFinancing();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Bank" }));
+    continueToDocuments();
+    expect(
+      await screen.findByRole("heading", { name: "Documents" })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create reservation" }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      financingType: "bank",
+      downPayment: "150000",
+      reserveAmount: "75000",
+      maxPaymentDate: "",
+    });
+  });
+
+  it("shows the bank plan rows with the balance coordinated with the bank", async () => {
+    renderWizard();
+    await reachFinancing();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Bank" }));
+
+    expect(screen.getByText("Down payment (complement)")).toBeInTheDocument();
+    expect(screen.getByText("Balance (single payment)")).toBeInTheDocument();
+    expect(
+      screen.getAllByText("Date coordinated with the bank").length
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText("Installment 1 of 12")
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the bank balance estimate note with the configured window", async () => {
+    renderWizard({ bankPaymentDueMonths: 6 });
+    await reachFinancing();
+
+    expect(
+      screen.queryByText(/The balance is due on/)
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Bank" }));
+
+    expect(screen.getByText(/The balance is due on/)).toBeInTheDocument();
+  });
+
+  it("shows the cash plan rows like bank with the computed balance date", async () => {
+    renderWizard();
+    await reachFinancing();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Cash" }));
+
+    expect(screen.getByText("Down payment (complement)")).toBeInTheDocument();
+    expect(screen.getByText("Balance (single payment)")).toBeInTheDocument();
+    expect(cashHint(6)).toBeInTheDocument();
+    expect(
+      screen.queryByText("Installment 1 of 12")
+    ).not.toBeInTheDocument();
+  });
+
+  it("requests the cash preview with the chosen prima and derived date", async () => {
+    financingPreviewAPI.preview.mockResolvedValue({
+      payments: [
+        {
+          payment_type: "reservation",
+          amount: 75000,
+          due_date: "2026-12-10",
+        },
+        {
+          payment_type: "down_payment",
+          amount: 75000,
+          due_date: "2026-12-31",
+        },
+        {
+          payment_type: "full",
+          amount: 600000,
+          due_date: "2027-06-01",
+        },
+      ],
+      summary: {
+        payment_count: 3,
+        financed: 600000,
+        reserve: 75000,
+        prima_balance: 75000,
+        price: 750000,
+      },
+    });
+    renderWizard();
+    await reachFinancing();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Cash" }));
+
+    await waitFor(
+      () =>
+        expect(financingPreviewAPI.preview).toHaveBeenCalledWith(
+          {
+            price: 750000,
+            reserve: 75000,
+            down_payment: 150000,
+            payment_term: 3,
+            financing_type: "cash",
+            max_payment_date: cashDate(6),
+          },
+          expect.anything()
+        ),
+      { timeout: 2500 }
+    );
+
+    expect(
+      (await screen.findAllByText(/600,000/)).length
+    ).toBeGreaterThan(0);
   });
 
   it("renders the financing preview rows once the API resolves", async () => {
@@ -925,5 +1121,84 @@ describe("ReserveWizard draft persistence", () => {
     expect(prima).toHaveAttribute("max", "600000");
     expect(reserve.value).toBe("600000");
     expect(term.value).toBe("24");
+  });
+
+  it("re-clamps restored bank drafts onto the derived bounds", async () => {
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({
+        version: 1,
+        step: 1,
+        financingType: "bank",
+        downPayment: "0",
+        reserveAmount: "1000",
+        paymentTerm: "99",
+        fullName: "Karla Mejía",
+        userMode: "create",
+      })
+    );
+
+    renderWizard();
+
+    expect(
+      await screen.findByRole("heading", { name: "Financing plan" })
+    ).toBeInTheDocument();
+
+    expect(screen.getByLabelText("Initial down payment").value).toBe("150000");
+    expect(screen.getByLabelText("Reservation amount").value).toBe("75000");
+  });
+
+  it("re-clamps restored cash drafts onto the prima bounds and uses the configured due window", async () => {
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({
+        version: 1,
+        step: 1,
+        financingType: "cash",
+        downPayment: "0",
+        reserveAmount: "999999",
+        maxPaymentDate: "2027-02-01",
+        fullName: "Karla Mejía",
+        userMode: "create",
+      })
+    );
+
+    renderWizard();
+
+    expect(
+      await screen.findByRole("heading", { name: "Financing plan" })
+    ).toBeInTheDocument();
+
+    expect(screen.getByLabelText("Initial down payment").value).toBe("150000");
+    expect(screen.getByLabelText("Reservation amount").value).toBe("150000");
+    // The old draft date is ignored: the configured months define the date.
+    expect(cashHint(6)).toBeInTheDocument();
+  });
+
+  it("ignores stale cash months stored in old drafts", async () => {
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({
+        version: 1,
+        step: 1,
+        financingType: "cash",
+        downPayment: "150000",
+        reserveAmount: "75000",
+        cashPaymentMonths: "99",
+        fullName: "Karla Mejía",
+        userMode: "create",
+      })
+    );
+
+    renderWizard({ cashPaymentDueMonths: 4 });
+
+    expect(
+      await screen.findByRole("heading", { name: "Financing plan" })
+    ).toBeInTheDocument();
+
+    expect(cashHint(4)).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Cash balance payment/)
+    ).not.toBeInTheDocument();
   });
 });

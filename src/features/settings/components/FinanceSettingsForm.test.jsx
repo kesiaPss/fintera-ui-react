@@ -35,6 +35,8 @@ const baseSettings = {
   reservation_due_days: 7,
   down_payment_due_days: 14,
   down_payment_due_days_with_reservation: 21,
+  bank_payment_due_months: 4,
+  cash_payment_due_months: 6,
   require_identity_document: true,
   require_tax_document: true,
 };
@@ -64,6 +66,12 @@ describe("FinanceSettingsForm", () => {
     expect(screen.getByLabelText("branding.finance.termMin")).toHaveValue(3);
     expect(screen.getByLabelText("branding.finance.termMax")).toHaveValue(24);
     expect(screen.getByLabelText("branding.finance.holdHours")).toHaveValue(48);
+    expect(
+      screen.getByLabelText("branding.finance.bankPaymentDueMonths")
+    ).toHaveValue(4);
+    expect(
+      screen.getByLabelText("branding.finance.cashPaymentDueMonths")
+    ).toHaveValue(6);
   });
 
   it("saves the full finance section payload", async () => {
@@ -96,9 +104,100 @@ describe("FinanceSettingsForm", () => {
         reservation_due_days: 7,
         down_payment_due_days: 14,
         down_payment_due_days_with_reservation: 21,
+        bank_payment_due_months: 4,
+        cash_payment_due_months: 6,
       });
     });
     expect(showToast).toHaveBeenCalledWith("branding.finance.saved", "success");
+  });
+
+  it("loads the bank payment window in months and saves a changed value", async () => {
+    const { container } = render(<FinanceSettingsForm />);
+
+    const input = screen.getByLabelText("branding.finance.bankPaymentDueMonths");
+    expect(input).toHaveValue(4);
+
+    fireEvent.change(input, { target: { value: "6" } });
+    fireEvent.submit(container.querySelector("form"));
+
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+    expect(update.mock.calls[0][0]).toMatchObject({
+      bank_payment_due_months: 6,
+    });
+    expect(showToast).toHaveBeenCalledWith("branding.finance.saved", "success");
+  });
+
+  it("loads the cash payment window and saves a changed value", async () => {
+    const { container } = render(<FinanceSettingsForm />);
+
+    const months = screen.getByLabelText(
+      "branding.finance.cashPaymentDueMonths"
+    );
+    expect(months).toHaveValue(6);
+
+    fireEvent.change(months, { target: { value: "9" } });
+    fireEvent.submit(container.querySelector("form"));
+
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+    expect(update.mock.calls[0][0]).toMatchObject({
+      cash_payment_due_months: 9,
+    });
+    expect(update.mock.calls[0][0]).not.toHaveProperty(
+      "cash_payment_due_months_min"
+    );
+    expect(update.mock.calls[0][0]).not.toHaveProperty(
+      "cash_payment_due_months_max"
+    );
+    expect(showToast).toHaveBeenCalledWith("branding.finance.saved", "success");
+  });
+
+  it("blocks a cash payment window outside 1-100 months", () => {
+    useGeneralSettings.mockReturnValue({
+      settings: { ...baseSettings, cash_payment_due_months: 0 },
+      loading: false,
+      update,
+      refresh: vi.fn(),
+    });
+    const { container } = render(<FinanceSettingsForm />);
+
+    fireEvent.submit(container.querySelector("form"));
+
+    expect(update).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("branding.finance.errorCashPaymentDueMonths")
+    ).toBeInTheDocument();
+  });
+
+  it("blocks a cash payment window above 100 months", () => {
+    const { container } = render(<FinanceSettingsForm />);
+
+    fireEvent.change(
+      screen.getByLabelText("branding.finance.cashPaymentDueMonths"),
+      { target: { value: "101" } }
+    );
+    fireEvent.submit(container.querySelector("form"));
+
+    expect(update).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("branding.finance.errorCashPaymentDueMonths")
+    ).toBeInTheDocument();
+  });
+
+  it("blocks a bank payment window outside 1-100 months", () => {
+    useGeneralSettings.mockReturnValue({
+      settings: { ...baseSettings, bank_payment_due_months: 101 },
+      loading: false,
+      update,
+      refresh: vi.fn(),
+    });
+    const { container } = render(<FinanceSettingsForm />);
+
+    fireEvent.submit(container.querySelector("form"));
+
+    expect(update).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("branding.finance.errorCashPaymentDueMonths")
+    ).toBeInTheDocument();
   });
 
   it("blocks a prima maximum below its minimum", () => {

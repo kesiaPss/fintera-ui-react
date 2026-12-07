@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildPaymentPlan, buildPreviewPlan } from "./reserveMath";
+import {
+  buildBalancePlan,
+  buildPaymentPlan,
+  buildPreviewPlan,
+} from "./reserveMath";
 
 const previewFixture = {
   payments: [
@@ -66,6 +70,61 @@ describe("buildPaymentPlan", () => {
   });
 });
 
+describe("buildBalancePlan", () => {
+  it("builds the bank plan with the prima row and no balance date", () => {
+    const plan = buildBalancePlan({
+      price: 300000,
+      reserve: 45000,
+      prima: 90000,
+      maxPaymentDate: "",
+      financingType: "bank",
+      downPaymentDueDays: 15,
+    });
+
+    expect(plan.source).toBe("local");
+    expect(plan.reserveAmount).toBe(45000);
+    expect(plan.primaBalance).toBe(45000);
+    expect(plan.primaDate).not.toBeNull();
+    expect(plan.balance).toBe(210000);
+    expect(plan.balanceDate).toBeNull();
+    expect(plan.paymentCount).toBe(3);
+  });
+
+  it("builds the cash plan with the prima row and the chosen date", () => {
+    const plan = buildBalancePlan({
+      price: 300000,
+      reserve: 45000,
+      prima: 90000,
+      maxPaymentDate: "2027-02-01",
+      financingType: "cash",
+      downPaymentDueDays: 15,
+    });
+
+    expect(plan.reserveAmount).toBe(45000);
+    expect(plan.primaBalance).toBe(45000);
+    expect(plan.primaDate).not.toBeNull();
+    expect(plan.balance).toBe(210000);
+    expect(plan.balanceDate).toBe("2027-02-01");
+    expect(plan.paymentCount).toBe(3);
+  });
+
+  it("keeps the direct plan keys at zero so the table stays shape-safe", () => {
+    const plan = buildBalancePlan({
+      price: 300000,
+      reserve: 45000,
+      prima: 90000,
+      financingType: "cash",
+    });
+
+    expect(plan.term).toBe(0);
+    expect(plan.monthly).toBe(0);
+    expect(plan.firstDate).toBeNull();
+    expect(plan.secondDate).toBeNull();
+    expect(plan.remainingCount).toBe(0);
+    expect(plan.remainingAmount).toBe(0);
+  });
+});
+
 describe("buildPreviewPlan", () => {
   it("maps preview rows and dates into the local plan shape", () => {
     const plan = buildPreviewPlan(previewFixture);
@@ -100,6 +159,119 @@ describe("buildPreviewPlan", () => {
 
     expect(plan.primaBalance).toBe(100000);
     expect(plan.primaDate).toBeNull();
+  });
+
+  it("maps the cash preview rows into the balance plan shape", () => {
+    const plan = buildPreviewPlan({
+      payments: [
+        {
+          payment_type: "reservation",
+          amount: 45000,
+          due_date: "2026-12-10",
+          description: "Pago de Reserva",
+        },
+        {
+          payment_type: "full",
+          amount: 255000,
+          due_date: "2027-02-01",
+          description: "Saldo",
+        },
+      ],
+      summary: {
+        payment_count: 2,
+        financed: 255000,
+        reserve: 45000,
+        price: 300000,
+      },
+    });
+
+    expect(plan).toMatchObject({
+      source: "preview",
+      term: 0,
+      reserveAmount: 45000,
+      reserveDate: "2026-12-10",
+      primaBalance: 0,
+      balance: 255000,
+      balanceDate: "2027-02-01",
+      paymentCount: 2,
+    });
+  });
+
+  it("maps the cash preview rows with a declared prima", () => {
+    const plan = buildPreviewPlan({
+      payments: [
+        {
+          payment_type: "reservation",
+          amount: 45000,
+          due_date: "2026-12-10",
+        },
+        {
+          payment_type: "down_payment",
+          amount: 45000,
+          due_date: "2026-12-31",
+        },
+        {
+          payment_type: "full",
+          amount: 210000,
+          due_date: "2027-02-01",
+        },
+      ],
+      summary: {
+        payment_count: 3,
+        financed: 210000,
+        reserve: 45000,
+        prima_balance: 45000,
+        price: 300000,
+      },
+    });
+
+    expect(plan).toMatchObject({
+      term: 0,
+      reserveAmount: 45000,
+      primaBalance: 45000,
+      primaDate: "2026-12-31",
+      balance: 210000,
+      balanceDate: "2027-02-01",
+      paymentCount: 3,
+    });
+  });
+
+  it("maps the bank preview rows including the prima row", () => {
+    const plan = buildPreviewPlan({
+      payments: [
+        {
+          payment_type: "reservation",
+          amount: 45000,
+          due_date: "2026-12-10",
+        },
+        {
+          payment_type: "down_payment",
+          amount: 45000,
+          due_date: "2026-12-31",
+        },
+        {
+          payment_type: "full",
+          amount: 210000,
+          due_date: null,
+        },
+      ],
+      summary: {
+        payment_count: 3,
+        financed: 210000,
+        reserve: 45000,
+        prima_balance: 45000,
+        price: 300000,
+      },
+    });
+
+    expect(plan).toMatchObject({
+      term: 0,
+      reserveAmount: 45000,
+      primaBalance: 45000,
+      primaDate: "2026-12-31",
+      balance: 210000,
+      paymentCount: 3,
+    });
   });
 
   it("falls back to the payments list when the summary is missing", () => {
