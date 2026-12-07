@@ -83,4 +83,84 @@ describe("EditLot", () => {
     expect(projectsApi.updateLot.mock.calls[0][1]).toBe("239");
     expect(projectsApi.updateLot.mock.calls[0][2].lot.guid).toBe("lot-guid-239");
   });
+
+  it("opens a varas² lot in computed mode and prices it with the converted area", async () => {
+    projectsApi.getLot.mockResolvedValue({
+      lot: {
+        id: 239,
+        guid: "lot-guid-239",
+        name: "Lote 239",
+        length: 20,
+        width: 10,
+        price: 28620,
+        area: 286.2, // unit-native: 200 m² = 286.2 varas²
+        status: "available",
+        measurement_unit: "vara2",
+      },
+    });
+    projectsApi.get.mockResolvedValue({
+      project: {
+        name: "Residencial Nueva Vista",
+        price_per_square_unit: 100,
+        measurement_unit: "vara2",
+      },
+    });
+
+    const { container } = renderEdit();
+    await screen.findByDisplayValue("Lote 239");
+
+    await waitFor(() =>
+      expect(screen.getAllByText("lots.calculatedArea").length).toBeGreaterThan(0)
+    );
+
+    // No manual-mode chip: the unit-native area matches the converted dims.
+    expect(screen.queryAllByText("lots.manualMode")).toHaveLength(0);
+    expect(screen.getAllByText("286.2").length).toBeGreaterThan(0);
+
+    fireEvent.submit(container.querySelector("#lot-edit-form"));
+
+    await waitFor(() => expect(projectsApi.updateLot).toHaveBeenCalled());
+    const payload = projectsApi.updateLot.mock.calls[0][2].lot;
+    expect(payload.length).toBe(20);
+    expect(payload.width).toBe(10);
+    expect(payload.area).toBe(286.2);
+    expect(payload.price).toBe(28620);
+    expect(payload.override_area).toBeNull();
+    expect(payload.override_price).toBeNull();
+  });
+
+  it("opens an override-area lot in manual mode with the stored value", async () => {
+    const overrideArea = 300; // admin-entered, in the project unit
+    projectsApi.getLot.mockResolvedValue({
+      lot: {
+        id: 239,
+        guid: "lot-guid-239",
+        name: "Lote 239",
+        length: 20,
+        width: 10,
+        price: 30000,
+        area: 300,
+        override_area: overrideArea,
+        status: "available",
+        measurement_unit: "vara2",
+      },
+    });
+
+    const { container } = renderEdit();
+    await screen.findByDisplayValue("Lote 239");
+
+    await waitFor(() =>
+      expect(screen.getAllByText("lots.manualMode").length).toBeGreaterThan(0)
+    );
+    expect(
+      screen.getByDisplayValue(String(overrideArea))
+    ).toBeInTheDocument();
+
+    fireEvent.submit(container.querySelector("#lot-edit-form"));
+
+    await waitFor(() => expect(projectsApi.updateLot).toHaveBeenCalled());
+    expect(
+      projectsApi.updateLot.mock.calls[0][2].lot.override_area
+    ).toBe(overrideArea);
+  });
 });

@@ -5,6 +5,7 @@ import { faFileLines, faImages } from "@fortawesome/free-solid-svg-icons";
 import { projectsApi } from "../../api";
 import { auditsApi } from "../../../audits/api";
 import { formatAuditEvent } from "../../../audits/modelLabels";
+import { areaUnitLabel } from "@/shared/utils/units";
 import ProjectDrawingsPanel from "../../components/media/ProjectDrawingsPanel";
 import ProjectPhotosPanel from "../../components/media/ProjectPhotosPanel";
 import AuthContext from "../../../../contexts/AuthContext";
@@ -574,8 +575,8 @@ function ProjectDetail() {
                     </Chip>
                   </div>
                   <p className="mt-1 text-micro text-ink-3">
-                    {lot.width && lot.length ? `${lot.width} × ${lot.length} · ` : ""}
-                    {lot.area ? `${lot.area} ${lot.measurement_unit || "m²"}` : "—"}
+                    {lot.width && lot.length ? `${lot.width} × ${lot.length} m · ` : ""}
+                    {lot.area ? `${lot.area} ${areaUnitLabel(lot.measurement_unit)}` : "—"}
                   </p>
                   <p className="mt-2 text-body-lg font-bold text-ink">
                     {formatMoney(lot.effective_price ?? lot.price)}
