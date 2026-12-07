@@ -115,6 +115,59 @@ describe("Payments page payment ID", () => {
   });
 });
 
+describe("Payments page declared collection approval", () => {
+  const declaredPayment = {
+    ...pendingPayment,
+    status: "submitted",
+    amount: 195000,
+    interest_amount: 5000,
+    declared_amount: 95000,
+  };
+
+  beforeEach(() => {
+    paymentsApi.list.mockReset();
+    paymentsApi.getStats.mockReset();
+    paymentsApi.approve.mockReset();
+
+    paymentsApi.getStats.mockResolvedValue({
+      pending_this_month: 0,
+      collected_this_month: 0,
+      total_overdue: 0,
+      total_count: 1,
+      pending_count: 0,
+      overdue_count: 0,
+      paid_count: 0,
+    });
+    paymentsApi.list.mockResolvedValue({
+      payments: [declaredPayment],
+      pagination: { page: 1, per_page: 20, total: 1, total_pages: 1 },
+    });
+    paymentsApi.approve.mockResolvedValue({});
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("preloads and approves the amount declared by the seller", async () => {
+    renderPage();
+
+    await waitFor(() => expect(screen.getAllByText("#11").length).toBeGreaterThan(0));
+
+    fireEvent.click(screen.getAllByRole("button", { name: "payments.approve" })[0]);
+
+    const [amountInput, interestInput] = screen.getAllByRole("spinbutton");
+    expect(amountInput).toHaveValue(95000);
+    expect(interestInput).toHaveValue(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "payments.approvePayment" }));
+
+    await waitFor(() =>
+      expect(paymentsApi.approve).toHaveBeenCalledWith(11, { paid_amount: 95000 })
+    );
+  });
+});
+
 describe("Payments page apply shortcut", () => {
   beforeEach(() => {
     paymentsApi.list.mockReset();

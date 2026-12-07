@@ -9,7 +9,7 @@ import { useLocale } from "../../../contexts/LocaleContext";
 import { useToast } from "../../../contexts/ToastContext";
 import { getDefaultCurrency } from "../../../shared/utils/formatSettings";
 import { formatCurrency, formatDate } from "../../../shared/utils/formatters";
-import { reservationApprovalBlocked } from "../utils/approval";
+import { approvalDefaults, reservationApprovalBlocked } from "../utils/approval";
 import { contractSchedulePath, paymentContractGuid } from "../utils/contractLinks";
 import { Banner, Button, Chip, Dialog } from "@/shared/ui";
 
@@ -28,6 +28,11 @@ export function getPaymentMeta(paymentInfo, t) {
   const overpaymentAmount = isOverpayment ? paidAmount - totalAmount : 0;
   const hasReceipt = Boolean(paymentInfo.has_receipt || paymentInfo.document_url);
   const approvalBlocked = reservationApprovalBlocked(paymentInfo);
+  const declaredAmount = Number(paymentInfo.declared_amount ?? 0);
+  const creditAmount =
+    statusLower === "submitted" && declaredAmount > 0
+      ? declaredAmount
+      : totalAmount;
 
   const config = (() => {
     switch (statusLower) {
@@ -60,6 +65,8 @@ export function getPaymentMeta(paymentInfo, t) {
     isOverdue,
     isOverpayment,
     overpaymentAmount,
+    declaredAmount,
+    creditAmount,
     hasReceipt,
     approvalBlocked,
     config,
@@ -202,6 +209,14 @@ function PaymentItem({
   );
 
   const meta = getPaymentMeta(paymentInfo, t);
+
+  const openApproveModal = () => {
+    const defaults = approvalDefaults(paymentInfo);
+    setEditAmount(defaults.amount);
+    setEditInterest(defaults.interest);
+    setApprovalResult(null);
+    setShowApproveModal(true);
+  };
 
   const handleApprove = async (fileToUpload = null) => {
     if (reservationApprovalBlocked(paymentInfo)) {
@@ -369,6 +384,12 @@ function PaymentItem({
             >
               {formatMoney(meta.totalAmount, paymentInfo.contract?.currency)}
             </p>
+            {meta.statusLower === "submitted" && meta.declaredAmount > 0 && (
+              <p className="text-micro text-info">
+                {t("payments.declaredAmount")}:{" "}
+                {formatMoney(meta.declaredAmount, paymentInfo.contract?.currency)}
+              </p>
+            )}
             {meta.isOverpayment && (
               <p className="text-micro text-info">
                 +{formatMoney(meta.overpaymentAmount, paymentInfo.contract?.currency)}{" "}
@@ -392,7 +413,7 @@ function PaymentItem({
                   onClick={(event) => {
                     event.stopPropagation();
                     if (meta.approvalBlocked) return;
-                    setShowApproveModal(true);
+                    openApproveModal();
                   }}
                 >
                   {t("payments.approve")}
@@ -666,7 +687,10 @@ function ApproveModal({
 
         <div className="flex flex-col gap-4">
           {(paymentInfo.authorization_number ||
-            paymentInfo.payer_account_name) && (
+            paymentInfo.payer_account_name ||
+            paymentInfo.payment_date ||
+            paymentInfo.payment_method ||
+            paymentInfo.collection_note) && (
             <dl className="space-y-2 rounded-card border border-line bg-surface-2 p-3">
               {paymentInfo.authorization_number && (
                 <div className="flex items-center justify-between gap-3">
@@ -688,6 +712,66 @@ function ApproveModal({
                   </dd>
                 </div>
               )}
+              {paymentInfo.payment_date && (
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-micro font-semibold uppercase tracking-wide text-ink-3">
+                    {t("payments.paymentDate")}
+                  </dt>
+                  <dd className="truncate text-label font-semibold text-ink">
+                    {formatDate(paymentInfo.payment_date)}
+                  </dd>
+                </div>
+              )}
+              {paymentInfo.payment_method && (
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-micro font-semibold uppercase tracking-wide text-ink-3">
+                    {t("payments.paymentMethod")}
+                  </dt>
+                  <dd className="truncate text-label font-semibold text-ink">
+                    {String(paymentInfo.payment_method).toLowerCase() ===
+                    "transfer"
+                      ? t("payments.methodTransfer")
+                      : formatStatus(paymentInfo.payment_method, t)}
+                  </dd>
+                </div>
+              )}
+              {paymentInfo.collection_note && (
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-micro font-semibold uppercase tracking-wide text-ink-3">
+                    {t("payments.collectionNote")}
+                  </dt>
+                  <dd className="text-right text-label font-semibold text-ink">
+                    {paymentInfo.collection_note}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+
+          {!isApplyMode && (
+            <dl className="space-y-2 rounded-card border border-line bg-surface-2 p-3">
+              {Number(paymentInfo.declared_amount) > 0 && (
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-micro font-semibold uppercase tracking-wide text-info">
+                    {t("payments.declaredAmountBySeller")}
+                  </dt>
+                  <dd className="text-label font-bold text-info">
+                    {formatMoney(paymentInfo.declared_amount, currency)}
+                  </dd>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-micro font-semibold uppercase tracking-wide text-ink-3">
+                  {t("payments.expectedTotal")}
+                </dt>
+                <dd className="text-label font-semibold text-ink-2">
+                  {formatMoney(
+                    Number(paymentInfo.amount || 0) +
+                      Number(paymentInfo.interest_amount || 0),
+                    currency
+                  )}
+                </dd>
+              </div>
             </dl>
           )}
 
@@ -730,7 +814,9 @@ function ApproveModal({
           )}
 
           <p className="text-micro text-ink-3">
-            {t("payments.approveAmountHint")}
+            {!isApplyMode && Number(paymentInfo.declared_amount) > 0
+              ? t("payments.declaredAmountHint")
+              : t("payments.approveAmountHint")}
           </p>
 
           <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-3">
@@ -946,6 +1032,12 @@ export function PaymentDetailModal({
                 `+ ${formatMoney(payment.interest_amount, currency)}`,
                 "text-danger"
               )}
+            {meta.statusLower === "submitted" && meta.declaredAmount > 0 &&
+              detailRow(
+                t("payments.declaredAmountBySeller"),
+                formatMoney(meta.declaredAmount, currency),
+                "text-info"
+              )}
             {meta.isOverpayment &&
               detailRow(
                 t("payments.overpayment"),
@@ -959,7 +1051,7 @@ export function PaymentDetailModal({
               {t("payments.totalToCredit")}
             </span>
             <span className="text-title font-bold tabular-nums text-ink">
-              {formatMoney(meta.totalAmount, currency)}
+              {formatMoney(meta.creditAmount, currency)}
             </span>
           </div>
 
@@ -999,6 +1091,15 @@ export function PaymentDetailModal({
                   formatDate(payment.payment_date),
                   "text-info"
                 )}
+              {payment.payment_method &&
+                detailRow(
+                  t("payments.paymentMethod"),
+                  String(payment.payment_method).toLowerCase() === "transfer"
+                    ? t("payments.methodTransfer")
+                    : formatStatus(payment.payment_method, t)
+                )}
+              {payment.collection_note &&
+                detailRow(t("payments.collectionNote"), payment.collection_note)}
               {payment.approved_at &&
                 detailRow(
                   t("payments.approvedAt"),
