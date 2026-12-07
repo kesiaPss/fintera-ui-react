@@ -8,6 +8,8 @@ import PaymentItem, {
   RejectPaymentModal,
   getPaymentMeta,
 } from "../components/PaymentItem";
+import OverdueAgeFilter from "../components/OverdueAgeFilter";
+import { OVERDUE_AGE_BUCKETS } from "../utils/overdueAge";
 import { paymentsApi } from "../api";
 import { fetchQuery } from "@/shared/api/queryCache";
 import AuthContext from "../../../contexts/AuthContext";
@@ -86,7 +88,14 @@ function Payments() {
   const debouncedSearch = useDebounce(searchInput, 400);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [status, setStatus] = useState(searchParams.get("status") || "");
+  const overdueAgeParam = searchParams.get("mora");
+  const initialOverdueAge = OVERDUE_AGE_BUCKETS.includes(overdueAgeParam)
+    ? overdueAgeParam
+    : "";
+  const [status, setStatus] = useState(
+    initialOverdueAge ? "overdue" : searchParams.get("status") || ""
+  );
+  const [overdueAge, setOverdueAge] = useState(initialOverdueAge);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [selectedPayment, setSelectedPayment] = useState(null);
@@ -179,10 +188,11 @@ function Payments() {
     const obj = {};
     if (searchTerm) obj.search_term = searchTerm;
     if (status) obj.status = status;
+    if (overdueAge) obj.overdue_bucket = overdueAge;
     if (startDate) obj.start_date = startDate;
     if (endDate) obj.end_date = endDate;
     return obj;
-  }, [searchTerm, status, startDate, endDate]);
+  }, [searchTerm, status, overdueAge, startDate, endDate]);
 
   const fetchPayments = useCallback(
     async ({ force = false } = {}) => {
@@ -230,10 +240,32 @@ function Payments() {
   const handleFilterChange = useCallback(
     (value) => {
       setStatus(value);
+      const nextOverdueAge = value === "overdue" ? overdueAge : "";
+      setOverdueAge(nextOverdueAge);
       setPage(1);
       const next = new URLSearchParams(searchParams);
       if (value) next.set("status", value);
       else next.delete("status");
+      if (nextOverdueAge) next.set("mora", nextOverdueAge);
+      else next.delete("mora");
+      setSearchParams(next, { replace: true });
+    },
+    [overdueAge, searchParams, setSearchParams]
+  );
+
+  const handleOverdueAgeChange = useCallback(
+    (value) => {
+      const nextOverdueAge = OVERDUE_AGE_BUCKETS.includes(value) ? value : "";
+      setOverdueAge(nextOverdueAge);
+      if (nextOverdueAge) setStatus("overdue");
+      setPage(1);
+      const next = new URLSearchParams(searchParams);
+      if (nextOverdueAge) {
+        next.set("mora", nextOverdueAge);
+        next.set("status", "overdue");
+      } else {
+        next.delete("mora");
+      }
       setSearchParams(next, { replace: true });
     },
     [searchParams, setSearchParams]
@@ -649,6 +681,10 @@ function Payments() {
                 }}
                 aria-label={t("filters.endDate")}
                 className="w-full sm:w-44"
+              />
+              <OverdueAgeFilter
+                value={overdueAge}
+                onChange={handleOverdueAgeChange}
               />
             </div>
           </motion.div>

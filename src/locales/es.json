@@ -695,6 +695,11 @@
       "overdue": "Vencidos",
       "approved": "Aprobados"
     },
+    "overdueAge": "Mora",
+    "overdueAgeAll": "Todas",
+    "overdueAge30": "30 días",
+    "overdueAge60": "60 días",
+    "overdueAge90Plus": "90+ días",
     "summary": "{pending} pendientes · {overdue} vencido",
     "concept": "Concepto",
     "kpiPaid": "{count} pagos aprobados",

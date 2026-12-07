@@ -689,6 +689,11 @@
       "overdue": "Overdue",
       "approved": "Approved"
     },
+    "overdueAge": "Overdue age",
+    "overdueAgeAll": "All",
+    "overdueAge30": "30 days",
+    "overdueAge60": "60 days",
+    "overdueAge90Plus": "90+ days",
     "summary": "{pending} pending · {overdue} overdue",
     "concept": "Concept",
     "kpiPaid": "{count} approved payments",
