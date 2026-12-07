@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { useLocale } from "../../../../contexts/LocaleContext";
 import { getStatusLabel } from "../../../../shared/utils/statusUtils";
-import { areaUnitLabel, linearUnitLabel } from "../../../../shared/utils/units";
+import { areaUnitLabel } from "../../../../shared/utils/units";
 import { getDefaultCurrency } from "../../../../shared/utils/formatSettings";
 import { Chip } from "@/shared/ui";
 
@@ -43,7 +43,7 @@ function LotCard({
 
   const dimensions =
     lot.length && lot.width
-      ? `${lot.width} × ${lot.length} ${linearUnitLabel(lot.measurement_unit)}`
+      ? `${lot.width} × ${lot.length} m`
       : lot.dimensions || "—";
   const area = lot.override_area && lot.override_area > 0 ? lot.override_area : lot.area;
   const areaText = area ? `${area} ${areaUnitLabel(lot.measurement_unit)}` : "—";

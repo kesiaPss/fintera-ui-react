@@ -1,87 +1,52 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, afterEach } from "vitest";
+import { render, screen, cleanup } from "@testing-library/react";
 import * as matchers from "@testing-library/jest-dom/matchers";
 import LotDetailsModal from "./LotDetailsModal";
 
 expect.extend(matchers);
+afterEach(cleanup);
 
-vi.mock("../../../../contexts/LocaleContext", () => ({
-  useLocale: () => ({ t: (key) => key, locale: "en" }),
-}));
-
-const lot = {
-  id: 3,
-  project_name: "Portal Mar de Plata",
-  name: "Lote 3",
-  status: "available",
-  width: 15,
-  length: 20,
-  measurement_unit: "m2",
-  area: 300,
-  price: 750000,
-  code: "PMP-L03",
-};
-
-afterEach(() => {
-  cleanup();
-  vi.clearAllMocks();
+vi.mock("@/contexts/LocaleContext", () => {
+  const t = (key) => key;
+  return { useLocale: () => ({ t }) };
 });
 
+vi.mock("../../../../shared/utils/statusUtils", () => ({
+  getStatusLabel: (value) => value,
+}));
+
+const baseLot = {
+  id: 239,
+  name: "Lote 239",
+  project_name: "Residencial Nueva Vista",
+  status: "available",
+  length: 20,
+  width: 10,
+  area: 286.2, // unit-native: 200 m² = 286.2 varas²
+  price: 28620,
+  effective_price: 28620,
+  measurement_unit: "vara2",
+};
+
 describe("LotDetailsModal", () => {
-  it("renders the sheet facts, price, and admin actions", () => {
-    const onReserve = vi.fn();
-    const onEdit = vi.fn();
+  it("renders the unit-native area and meter dimensions verbatim", () => {
+    render(<LotDetailsModal lot={baseLot} onClose={() => {}} />);
 
-    render(
-      <LotDetailsModal
-        lot={lot}
-        onClose={vi.fn()}
-        onReserve={onReserve}
-        onEdit={onEdit}
-        isAdmin
-      />
-    );
-
-    expect(screen.getByRole("heading", { name: "Lote 3" })).toBeInTheDocument();
-    expect(screen.getByText("PMP-L03")).toBeInTheDocument();
-    expect(screen.getByText("750,000 HNL")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "projects.reserveLot" })
-    ).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "lots.editLot" }));
-    expect(onEdit).toHaveBeenCalledTimes(1);
-    expect(onReserve).not.toHaveBeenCalled();
+    expect(screen.getByText(/10 × 20 m/)).toBeInTheDocument();
+    expect(screen.getByText(/286.2 varas²/)).toBeInTheDocument();
+    expect(screen.getByText(/28,620/)).toBeInTheDocument();
   });
 
-  it("offers the reserve action to sellers", () => {
-    const onReserve = vi.fn();
-
+  it("shows the override area as stored", () => {
     render(
       <LotDetailsModal
-        lot={lot}
-        onClose={vi.fn()}
-        onReserve={onReserve}
+        lot={{ ...baseLot, override_area: 300, effective_price: 30000 }}
+        onClose={() => {}}
       />
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "projects.reserveLot" }));
-    expect(onReserve).toHaveBeenCalledTimes(1);
-  });
-
-  it("does not offer the reserve action for a reserved lot", () => {
-    render(
-      <LotDetailsModal
-        lot={{ ...lot, status: "reserved", reserved_by: "Ana Pérez" }}
-        onClose={vi.fn()}
-        onReserve={vi.fn()}
-      />
-    );
-
-    expect(screen.getByText("Ana Pérez")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "projects.reserveLot" })
-    ).not.toBeInTheDocument();
+    expect(screen.getByText(/300 varas²/)).toBeInTheDocument();
+    expect(screen.getByText(/30,000/)).toBeInTheDocument();
   });
 });

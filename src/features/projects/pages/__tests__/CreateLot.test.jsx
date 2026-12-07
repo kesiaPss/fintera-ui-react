@@ -75,4 +75,40 @@ describe("CreateLot", () => {
     expect(payload.override_price).toBeNull();
     expect(payload.override_area).toBeNull();
   });
+
+  it("labels dimensions in meters and converts the preview for varas² projects", async () => {
+    projectsApi.get.mockResolvedValue({
+      project: {
+        name: "Residencial Nueva Vista",
+        price_per_square_unit: 100,
+        measurement_unit: "vara2",
+      },
+    });
+
+    const { container } = renderCreate();
+
+    expect(await screen.findByLabelText("lots.length (m)")).toBeInTheDocument();
+    expect(screen.getByLabelText("lots.width (m)")).toBeInTheDocument();
+
+    fireEvent.change(await screen.findByLabelText("lots.lotName"), {
+      target: { value: "Lote 7" },
+    });
+    fireEvent.change(screen.getByLabelText("lots.length (m)"), {
+      target: { value: "20" },
+    });
+    fireEvent.change(screen.getByLabelText("lots.width (m)"), {
+      target: { value: "10" },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByText("286.2")).toBeInTheDocument()
+    );
+
+    fireEvent.submit(container.querySelector("#lot-create-form"));
+
+    await waitFor(() => expect(projectsApi.createLot).toHaveBeenCalled());
+    const payload = projectsApi.createLot.mock.calls[0][1].lot;
+    expect(payload.area).toBe(286.2);
+    expect(payload.price).toBe(28620);
+  });
 });
