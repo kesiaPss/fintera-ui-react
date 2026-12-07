@@ -2761,6 +2761,8 @@
       "previewLink": "Ver detalle del lote →",
       "previewHint": "Así se verán botones, chips y enlaces con la paleta sugerida.",
       "invalidColor": "Usa un hexadecimal de 6 dígitos (#RRGGBB)",
+      "copy": "Copiar",
+      "copied": "Copiado {hex}",
       "contrastLow": "El contraste del texto sobre el primario es bajo ({ratio}:1).",
       "colorNames": {
         "green": "Verde",

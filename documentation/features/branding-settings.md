@@ -152,20 +152,26 @@ form, so palette and logo changes share one save bar.
 
 - **Detection** — `src/features/branding/themePalette.js` draws the configured
   or pending light logo onto a small canvas, quantizes its opaque pixels, and
-  ranks colors by area and saturation. "Re-analyze" re-runs the extraction.
+  ranks colors by area and saturation. All detected colors (up to the detector
+  limit) are shown; each swatch has a copy action that copies its hex value
+  with a check confirmation and toast. "Re-analyze" re-runs the extraction.
   Detection is client-side only; no API endpoint is added.
 - **Suggestion** — the dominant saturated color becomes the primary role, a
   darker color the secondary role, and a blue-ish detected color (or the
-  bundled accent) the accent role. The suggestion resolves both light and dark
-  values. "Apply this palette" stages it.
+  bundled accent) the accent role. The suggestion column and the preview
+  reflect the detected proposal live for both light and dark modes.
 - **Manual override** — each role has a hex input for the active light/dark
-  mode. Values are normalized to `#RRGGBB`; invalid input shows an inline error
-  and is not staged.
+  mode. Editing a value overrides the proposal (it does not change the saved
+  palette until applied). Values are normalized to `#RRGGBB`; invalid input
+  shows an inline error and is ignored. Overrides reset when the logo changes.
 - **Preview** — a primary button, a secondary chip, and an accent link render
-  with the staged palette. A low text-contrast warning is advisory only.
-- **Persistence** — `brandingApi.updateTheme(theme)` sends the six flat fields
-  (`theme_primary`, `theme_secondary`, `theme_accent` and their `_dark`
-  variants) and the response is reconciled like logo writes.
+  with the current proposal (suggestion plus overrides). A low text-contrast
+  warning is advisory only.
+- **Persistence** — "Apply this palette" stages the proposal into the palette,
+  which the shared save bar persists with `brandingApi.updateTheme(theme)`.
+  The request sends the six flat fields (`theme_primary`, `theme_secondary`,
+  `theme_accent` and their `_dark` variants); the response is reconciled like
+  logo writes.
 
 The six fields are part of the branding payload (`DEFAULT_BRANDING`, cached in
 `fintera_branding`). A `null` value means "use the consumer's bundled default".

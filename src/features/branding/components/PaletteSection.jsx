@@ -1,19 +1,58 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useLocale } from "../../../contexts/LocaleContext";
+import { useToast } from "../../../contexts/ToastContext";
 import {
   colorName,
   contrastRatio,
+  effectivePalette,
   extractLogoColors,
   normalizeHex,
   readableForeground,
   suggestPalette,
-  updateRole,
   lighten,
   darken,
 } from "../themePalette";
 
 const ROLES = ["primary", "secondary", "accent"];
+
+function CopyIcon() {
+  return (
+    <svg
+      className="h-3 w-3"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+      />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      className="h-3 w-3"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2.5"
+        d="M5 13l4 4L19 7"
+      />
+    </svg>
+  );
+}
 
 function HexInput({ value, label, onCommit, invalidLabel }) {
   const [draft, setDraft] = useState(value);
@@ -84,15 +123,25 @@ HexInput.propTypes = {
   invalidLabel: PropTypes.string.isRequired,
 };
 
-function PaletteSection({ palette, onChange, logoSrc }) {
+function PaletteSection({
+  onChange,
+  logoSrc,
+  overrides = {},
+  onOverride = () => {},
+  onResetOverrides,
+}) {
   const { t } = useLocale();
+  const { showToast } = useToast();
   const [detected, setDetected] = useState([]);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisKey, setAnalysisKey] = useState(0);
   const [mode, setMode] = useState("light");
+  const [copiedHex, setCopiedHex] = useState(null);
+  const copyTimeout = useRef(null);
 
   useEffect(() => {
     let active = true;
+    onResetOverrides?.();
     if (!logoSrc) {
       setDetected([]);
       setAnalyzing(false);
@@ -107,12 +156,31 @@ function PaletteSection({ palette, onChange, logoSrc }) {
     return () => {
       active = false;
     };
-  }, [logoSrc, analysisKey]);
+  }, [logoSrc, analysisKey, onResetOverrides]);
+
+  useEffect(() => () => clearTimeout(copyTimeout.current), []);
 
   const suggestion = useMemo(() => suggestPalette(detected), [detected]);
-  const current = palette[mode];
+  const proposal = useMemo(
+    () => effectivePalette(suggestion, overrides),
+    [suggestion, overrides]
+  );
+  const current = proposal[mode];
   const foreground = readableForeground(current.primary);
   const ratio = contrastRatio(current.primary, foreground);
+
+  const copyHex = async (hex) => {
+    if (!navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(hex);
+      setCopiedHex(hex);
+      clearTimeout(copyTimeout.current);
+      copyTimeout.current = setTimeout(() => setCopiedHex(null), 1500);
+      showToast(t("branding.palette.copied", { hex }), "success");
+    } catch {
+      // Clipboard permission denied: keep the value selectable.
+    }
+  };
 
   const roleLabels = {
     primary: {
@@ -130,7 +198,7 @@ function PaletteSection({ palette, onChange, logoSrc }) {
   };
 
   const applySuggestion = () => {
-    onChange({ light: suggestion.light, dark: suggestion.dark });
+    onChange({ light: proposal.light, dark: proposal.dark });
   };
 
   return (
@@ -161,16 +229,27 @@ function PaletteSection({ palette, onChange, logoSrc }) {
 
           {detected.length > 0 ? (
             <div className="mt-2.5 grid grid-cols-3 gap-2.5">
-              {detected.slice(0, 3).map((color) => (
+              {detected.map((color) => (
                 <div key={color.hex} className="min-w-0">
                   <div
                     className="h-11 w-full rounded-chip border border-line"
                     style={{ backgroundColor: color.hex }}
                     aria-hidden="true"
                   />
-                  <p className="mt-1 truncate text-[10px] font-semibold text-ink-2">
-                    {color.hex}
-                  </p>
+                  <div className="mt-1 flex items-center gap-1">
+                    <p className="truncate text-[10px] font-semibold text-ink-2">
+                      {color.hex}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => copyHex(color.hex)}
+                      aria-label={`${t("branding.palette.copy")} ${color.hex}`}
+                      title={`${t("branding.palette.copy")} ${color.hex}`}
+                      className="shrink-0 rounded p-0.5 text-ink-3 transition-colors hover:bg-surface hover:text-ink-2"
+                    >
+                      {copiedHex === color.hex ? <CheckIcon /> : <CopyIcon />}
+                    </button>
+                  </div>
                   <p className="truncate text-[9px] font-medium text-ink-3">
                     {t(`branding.palette.colorNames.${colorName(color.hex)}`)}
                   </p>
@@ -244,9 +323,7 @@ function PaletteSection({ palette, onChange, logoSrc }) {
                   value={current[role]}
                   label={`${roleLabels[role].label} ${t(`branding.palette.${mode}`)}`}
                   invalidLabel={t("branding.palette.invalidColor")}
-                  onCommit={(hex) =>
-                    onChange(updateRole(palette, mode, role, hex))
-                  }
+                  onCommit={(hex) => onOverride(mode, role, hex)}
                 />
               </div>
             ))}
@@ -303,12 +380,11 @@ function PaletteSection({ palette, onChange, logoSrc }) {
 }
 
 PaletteSection.propTypes = {
-  palette: PropTypes.shape({
-    light: PropTypes.objectOf(PropTypes.string).isRequired,
-    dark: PropTypes.objectOf(PropTypes.string).isRequired,
-  }).isRequired,
   onChange: PropTypes.func.isRequired,
   logoSrc: PropTypes.string,
+  overrides: PropTypes.object,
+  onOverride: PropTypes.func,
+  onResetOverrides: PropTypes.func,
 };
 
 export default PaletteSection;

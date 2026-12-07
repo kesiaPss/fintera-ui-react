@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale } from "../../../contexts/LocaleContext";
 import { useBranding } from "../../../contexts/branding";
 import { useToast } from "../../../contexts/ToastContext";
@@ -8,7 +8,13 @@ import {
   resolveBrandingAssetUrl,
 } from "../../../shared/branding/brandingUtils";
 import { ACCEPTED_TYPES, getFileValidationError } from "../logoRules";
-import { paletteFromBranding, paletteToBranding, themeEquals } from "../themePalette";
+import {
+  createEmptyOverrides,
+  overridePalette,
+  paletteFromBranding,
+  paletteToBranding,
+  themeEquals,
+} from "../themePalette";
 import LogoGuidance from "./LogoGuidance";
 import LogoUploadCard from "./LogoUploadCard";
 import BrandPreview from "./BrandPreview";
@@ -27,6 +33,17 @@ function BrandIdentityForm() {
   const [errors, setErrors] = useState({ light: null, dark: null });
   const [saving, setSaving] = useState(false);
   const [palette, setPalette] = useState(() => paletteFromBranding(branding));
+  const [paletteOverrides, setPaletteOverrides] = useState(() =>
+    createEmptyOverrides()
+  );
+
+  const resetPaletteOverrides = useCallback(() => {
+    setPaletteOverrides(createEmptyOverrides());
+  }, []);
+
+  const handlePaletteOverride = useCallback((mode, role, hex) => {
+    setPaletteOverrides((current) => overridePalette(current, mode, role, hex));
+  }, []);
 
   const savedPalette = useMemo(
     () => paletteFromBranding(branding),
@@ -85,6 +102,7 @@ function BrandIdentityForm() {
     setRemoveDark(false);
     setErrors({ light: null, dark: null });
     setPalette(savedPalette);
+    setPaletteOverrides(createEmptyOverrides());
   };
 
   const handleSelect = (variant, file) => {
@@ -225,9 +243,11 @@ function BrandIdentityForm() {
         <LogoGuidance />
 
         <PaletteSection
-          palette={palette}
           onChange={setPalette}
           logoSrc={lightSrc}
+          overrides={paletteOverrides}
+          onOverride={handlePaletteOverride}
+          onResetOverrides={resetPaletteOverrides}
         />
 
         <BrandPreview

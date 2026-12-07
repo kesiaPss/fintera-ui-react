@@ -2759,6 +2759,8 @@
       "previewLink": "View lot details →",
       "previewHint": "This is how buttons, chips and links will look with the suggested palette.",
       "invalidColor": "Use a six-digit hex color (#RRGGBB)",
+      "copy": "Copy",
+      "copied": "Copied {hex}",
       "contrastLow": "Text contrast on the primary color is low ({ratio}:1).",
       "colorNames": {
         "green": "Green",

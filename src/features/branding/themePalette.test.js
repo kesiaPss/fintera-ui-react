@@ -3,8 +3,11 @@ import {
   DEFAULT_THEME,
   colorName,
   contrastRatio,
+  createEmptyOverrides,
+  effectivePalette,
   extractLogoColors,
   normalizeHex,
+  overridePalette,
   paletteFromBranding,
   paletteToBranding,
   quantizePixels,
@@ -102,6 +105,25 @@ describe("themePalette", () => {
         {}
       )
     ).toBe(false);
+  });
+
+  it("merges manual overrides over the suggested palette", () => {
+    const suggestion = { light: DEFAULT_THEME.light, dark: DEFAULT_THEME.dark };
+    const overrides = overridePalette(
+      createEmptyOverrides(),
+      "light",
+      "primary",
+      "#123456"
+    );
+
+    expect(effectivePalette(suggestion, overrides).light).toEqual({
+      ...DEFAULT_THEME.light,
+      primary: "#123456",
+    });
+    expect(effectivePalette(suggestion).dark).toEqual(DEFAULT_THEME.dark);
+    expect(effectivePalette(suggestion, overrides).light.secondary).toBe(
+      DEFAULT_THEME.light.secondary
+    );
   });
 
   it("names colors and picks a readable foreground", () => {

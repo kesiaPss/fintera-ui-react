@@ -113,6 +113,7 @@ describe("BrandIdentityForm", () => {
       screen.getByLabelText("branding.palette.primary branding.palette.light"),
       { target: { value: "#123456" } }
     );
+    fireEvent.click(screen.getByText("branding.palette.applySuggestion"));
     fireEvent.submit(container.querySelector("form"));
 
     await waitFor(() => {
