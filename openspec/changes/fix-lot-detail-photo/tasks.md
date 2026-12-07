@@ -18,4 +18,4 @@
 ## 4. Verification
 
 - [x] 4.1 Run `npm run verify` (lint + test:run + build)
-- [ ] 4.2 Manually verify as admin and seller: open a lot detail from `/projects/:id/lots` and confirm the lot photo shows (or the house placeholder when the lot has none), and that the project cover photo is never used
+- [x] 4.2 Manually verify as admin and seller: open a lot detail from `/projects/:id/lots` and confirm the lot photo shows (or the house placeholder when the lot has none), and that the project cover photo is never used
