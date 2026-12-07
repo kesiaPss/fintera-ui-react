@@ -49,12 +49,15 @@ export default function GrowthRankingPage() {
       .map((item) => ({
         ...item,
         growth:
-          item.has_previous_period !== false &&
-          Number.isFinite(Number(item.growth_percentage))
-            ? Number(item.growth_percentage)
-            : null,
+          item.has_previous_period === false
+            ? 0
+            : Number(item.growth_percentage) || 0,
       }))
-      .sort((a, b) => (b.growth ?? -Infinity) - (a.growth ?? -Infinity));
+      .sort(
+        (a, b) =>
+          b.growth - a.growth ||
+          (Number(b.current_amount) || 0) - (Number(a.current_amount) || 0)
+      );
   }, [performance]);
 
   return (
@@ -132,21 +135,20 @@ export default function GrowthRankingPage() {
                 key: "growth",
                 header: t("analytics.rankGrowthColumn"),
                 align: "right",
-                render: (row) =>
-                  row.growth === null ? (
-                    <span className="text-micro font-medium text-ink-3">
-                      {t("analytics.noPrevious")}
-                    </span>
-                  ) : (
-                    <span
-                      className={`text-body font-bold tabular-nums ${
-                        row.growth < 0 ? "text-danger" : "text-brand-strong"
-                      }`}
-                    >
-                      {row.growth > 0 ? "+" : ""}
-                      {row.growth.toFixed(1)}%
-                    </span>
-                  ),
+                render: (row) => (
+                  <span
+                    className={`text-body font-bold tabular-nums ${
+                      row.growth < 0
+                        ? "text-danger"
+                        : row.growth === 0
+                          ? "text-ink-3"
+                          : "text-brand-strong"
+                    }`}
+                  >
+                    {row.growth >= 0 ? "+" : ""}
+                    {row.growth.toFixed(1)}%
+                  </span>
+                ),
               },
             ]}
             rows={rows.map((row, index) => ({ ...row, rank: index + 1 }))}

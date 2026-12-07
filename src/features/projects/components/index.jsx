@@ -6,6 +6,7 @@ import { PUBLIC_PORTAL_URL } from "@config";
 import { projectsApi } from "../api";
 import { useLocale } from "../../../contexts/LocaleContext";
 import { useToast } from "../../../contexts/ToastContext";
+import { areaUnitLabel } from "@/shared/utils/units";
 import ProjectPhotoCarousel from "./ProjectPhotoCarousel";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -28,18 +29,7 @@ const formatNumber = (value, locale) => {
   }).format(number);
 };
 
-const unitLabel = (unit) => {
-  switch ((unit || "").toLowerCase()) {
-    case "m2":
-      return "m²";
-    case "ft2":
-      return "ft²";
-    case "vara2":
-      return "v²";
-    default:
-      return "m²";
-  }
-};
+const unitLabel = (unit) => areaUnitLabel(unit);
 
 const Project = memo(function Project({ project, user, onDeleted, onVisibilityChanged }) {
   const { t, locale } = useLocale();

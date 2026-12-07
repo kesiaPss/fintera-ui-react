@@ -1,11 +1,16 @@
 /**
  * Utility functions for area conversions.
- * 
+ *
  * Base unit is assumed to be Square Meters (m²).
  */
 
-export const M2_TO_FT2_FACTOR = 10.7639;
-export const M2_TO_VARA2_FACTOR = 1.431;
+import {
+  M2_TO_FT2_FACTOR,
+  M2_TO_VARA2_FACTOR,
+  convertArea,
+} from "./units";
+
+export { M2_TO_FT2_FACTOR, M2_TO_VARA2_FACTOR };
 
 /**
  * Calculates lot areas in different units.

@@ -101,6 +101,7 @@ vi.mock("../../api", () => ({
 vi.mock("@/features/projects/api", () => ({
   projectsApi: {
     getLot: vi.fn(),
+    listLotPhotos: vi.fn(async () => ({ photos: [] })),
   },
 }));
 

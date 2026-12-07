@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale } from "../../../contexts/LocaleContext";
 import { useBranding } from "../../../contexts/branding";
 import { useToast } from "../../../contexts/ToastContext";
@@ -8,9 +8,17 @@ import {
   resolveBrandingAssetUrl,
 } from "../../../shared/branding/brandingUtils";
 import { ACCEPTED_TYPES, getFileValidationError } from "../logoRules";
+import {
+  createEmptyOverrides,
+  overridePalette,
+  paletteFromBranding,
+  paletteToBranding,
+  themeEquals,
+} from "../themePalette";
 import LogoGuidance from "./LogoGuidance";
 import LogoUploadCard from "./LogoUploadCard";
 import BrandPreview from "./BrandPreview";
+import PaletteSection from "./PaletteSection";
 import BrandSaveBar from "./BrandSaveBar";
 
 function BrandIdentityForm() {
@@ -24,6 +32,27 @@ function BrandIdentityForm() {
   const [removeDark, setRemoveDark] = useState(false);
   const [errors, setErrors] = useState({ light: null, dark: null });
   const [saving, setSaving] = useState(false);
+  const [palette, setPalette] = useState(() => paletteFromBranding(branding));
+  const [paletteOverrides, setPaletteOverrides] = useState(() =>
+    createEmptyOverrides()
+  );
+
+  const resetPaletteOverrides = useCallback(() => {
+    setPaletteOverrides(createEmptyOverrides());
+  }, []);
+
+  const handlePaletteOverride = useCallback((mode, role, hex) => {
+    setPaletteOverrides((current) => overridePalette(current, mode, role, hex));
+  }, []);
+
+  const savedPalette = useMemo(
+    () => paletteFromBranding(branding),
+    [branding]
+  );
+
+  useEffect(() => {
+    setPalette(paletteFromBranding(branding));
+  }, [branding, savedPalette]);
 
   const [previews, setPreviews] = useState({ light: "", dark: "" });
   useEffect(() => {
@@ -60,7 +89,11 @@ function BrandIdentityForm() {
     !removeLight;
 
   const hasChanges =
-    removeLight || removeDark || lightFile !== null || darkFile !== null;
+    removeLight ||
+    removeDark ||
+    lightFile !== null ||
+    darkFile !== null ||
+    !themeEquals(palette, branding);
 
   const resetForm = () => {
     setLightFile(null);
@@ -68,6 +101,8 @@ function BrandIdentityForm() {
     setRemoveLight(false);
     setRemoveDark(false);
     setErrors({ light: null, dark: null });
+    setPalette(savedPalette);
+    setPaletteOverrides(createEmptyOverrides());
   };
 
   const handleSelect = (variant, file) => {
@@ -125,6 +160,9 @@ function BrandIdentityForm() {
       if (removeDark) responses.push(await brandingApi.deleteLogo("dark"));
       if (lightFile) responses.push(await brandingApi.uploadLogo(lightFile, "light"));
       if (darkFile) responses.push(await brandingApi.uploadLogo(darkFile, "dark"));
+      if (!themeEquals(palette, branding)) {
+        responses.push(await brandingApi.updateTheme(paletteToBranding(palette)));
+      }
 
       // Reconcile first, then let the write responses win: a stale GET must
       // not resurrect the previous (or bundled) logo in the previews and
@@ -203,6 +241,14 @@ function BrandIdentityForm() {
         </section>
 
         <LogoGuidance />
+
+        <PaletteSection
+          onChange={setPalette}
+          logoSrc={lightSrc}
+          overrides={paletteOverrides}
+          onOverride={handlePaletteOverride}
+          onResetOverrides={resetPaletteOverrides}
+        />
 
         <BrandPreview
           lightSrc={lightSrc}

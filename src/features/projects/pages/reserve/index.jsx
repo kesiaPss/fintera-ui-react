@@ -11,6 +11,10 @@ import {
   useGeneralSettings,
 } from "@/contexts/generalSettings";
 import { getDefaultCurrency } from "@/shared/utils/formatSettings";
+import {
+  areaUnitLabel,
+  convertAreaFromM2,
+} from "@/shared/utils/units";
 import ReserveWizard from "./ReserveWizard";
 import { clearReserveDraft } from "./useReserveDraft";
 
@@ -262,8 +266,9 @@ function Reserve() {
 
   const headerArea = useMemo(() => {
     if (!lotLength || !lotWidth) return null;
-    return Number(lotLength) * Number(lotWidth);
-  }, [lotLength, lotWidth]);
+    // Dimensions are meters; convert to the project unit for display.
+    return convertAreaFromM2(Number(lotLength) * Number(lotWidth), lotMeasurementUnit);
+  }, [lotLength, lotWidth, lotMeasurementUnit]);
 
   const fmtNum = (value) =>
     value === null || value === undefined || value === ""
@@ -272,13 +277,13 @@ function Reserve() {
 
   const lotDimensions =
     lotLength && lotWidth && lotLength > 0 && lotWidth > 0
-      ? `${fmtNum(lotWidth)} × ${fmtNum(lotLength)} ${lotMeasurementUnit}`
+      ? `${fmtNum(lotWidth)} × ${fmtNum(lotLength)} m`
       : null;
   const lotAreaLabel =
     lotArea != null
-      ? `${fmtNum(lotArea)} ${lotMeasurementUnit}`
+      ? `${fmtNum(lotArea)} ${areaUnitLabel(lotMeasurementUnit)}`
       : headerArea != null
-        ? `${fmtNum(headerArea)} ${lotMeasurementUnit}`
+        ? `${fmtNum(headerArea)} ${areaUnitLabel(lotMeasurementUnit)}`
         : null;
 
   return (

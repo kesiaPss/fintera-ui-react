@@ -31,6 +31,17 @@ describe("brandingApi", () => {
     });
   });
 
+  it("sends the theme palette as a nested branding payload", async () => {
+    apiClient.put.mockResolvedValueOnce({});
+    const theme = { theme_primary: "#22C55E", theme_primary_dark: "#4ADE80" };
+
+    await brandingApi.updateTheme(theme);
+
+    expect(apiClient.put).toHaveBeenCalledWith("/api/v1/branding", {
+      branding: theme,
+    });
+  });
+
   it("uploads a logo as multipart form data with its variant", async () => {
     apiClient.post.mockResolvedValueOnce({});
     const file = new File(["x"], "logo.png", { type: "image/png" });

@@ -181,49 +181,57 @@ describe("MoraCard", () => {
 });
 
 describe("GrowthByProject", () => {
-  const sixProjects = [
+  const listedNames = ["A", "B", "C", "D", "E", "F", "I", "J", "G"];
+  const elevenProjects = [
     { project_id: 1, project_name: "A", growth_percentage: 40, has_previous_period: true, current_amount: 400, previous_amount: 286 },
     { project_id: 2, project_name: "B", growth_percentage: 30, has_previous_period: true, current_amount: 300, previous_amount: 231 },
     { project_id: 3, project_name: "C", growth_percentage: 20, has_previous_period: true, current_amount: 200, previous_amount: 167 },
     { project_id: 4, project_name: "D", growth_percentage: 15, has_previous_period: true, current_amount: 150, previous_amount: 130 },
     { project_id: 5, project_name: "E", growth_percentage: 5, has_previous_period: true, current_amount: 105, previous_amount: 100 },
     { project_id: 6, project_name: "F", growth_percentage: 3, has_previous_period: true, current_amount: 103, previous_amount: 100 },
+    { project_id: 7, project_name: "G", growth_percentage: -2, has_previous_period: true, current_amount: 98, previous_amount: 100 },
+    { project_id: 8, project_name: "H", growth_percentage: -5, has_previous_period: true, current_amount: 95, previous_amount: 100 },
+    { project_id: 9, project_name: "I", growth_percentage: 0, has_previous_period: false, current_amount: 90 },
+    { project_id: 10, project_name: "J", growth_percentage: 0, has_previous_period: false, current_amount: 80 },
+    { project_id: 11, project_name: "K", growth_percentage: -10, has_previous_period: true, current_amount: 90, previous_amount: 100 },
   ];
 
-  it("lists top 4 plus a weighted aggregate row", () => {
-    render(<GrowthByProject performance={sixProjects} t={t} />);
-    expect(screen.getByText("A")).toBeInTheDocument();
-    expect(screen.getByText("D")).toBeInTheDocument();
-    expect(screen.queryByText("E")).not.toBeInTheDocument();
+  it("lists the nine highest-growth projects plus a weighted aggregate row", () => {
+    render(<GrowthByProject performance={elevenProjects} t={t} />);
+    listedNames.forEach((name) =>
+      expect(screen.getByText(name)).toBeInTheDocument()
+    );
+    expect(screen.queryByText("H")).not.toBeInTheDocument();
+    expect(screen.queryByText("K")).not.toBeInTheDocument();
     expect(
       screen.getByText("analytics.othersProjects")
     ).toBeInTheDocument();
-    // weighted: (105+103 - 100-100) / 200 = 4.0%
-    expect(screen.getByText("+4.0%")).toBeInTheDocument();
+    // weighted: (95+90 - 100-100) / 200 = -7.5%
+    expect(screen.getByText("-7.5%")).toBeInTheDocument();
   });
 
-  it("fills the fourth slot when only three projects are comparable", () => {
-    render(
+  it("sorts every row by displayed growth and counts missing history as zero", () => {
+    const { container } = render(
       <GrowthByProject
         performance={[
           { project_id: 1, project_name: "A", growth_percentage: 40, has_previous_period: true, current_amount: 400, previous_amount: 286 },
-          { project_id: 2, project_name: "B", growth_percentage: 30, has_previous_period: true, current_amount: 300, previous_amount: 231 },
-          { project_id: 3, project_name: "C", growth_percentage: 20, has_previous_period: true, current_amount: 200, previous_amount: 167 },
-          { project_id: 4, project_name: "D", growth_percentage: 0, has_previous_period: false, current_amount: 900 },
-          { project_id: 5, project_name: "E", growth_percentage: 0, has_previous_period: false, current_amount: 800 },
+          { project_id: 2, project_name: "B", growth_percentage: -10, has_previous_period: true, current_amount: 90, previous_amount: 100 },
+          { project_id: 3, project_name: "C", growth_percentage: 0, has_previous_period: false, current_amount: 900 },
+          { project_id: 4, project_name: "D", growth_percentage: 0, has_previous_period: false, current_amount: 800 },
+          { project_id: 5, project_name: "E", growth_percentage: 25, has_previous_period: true, current_amount: 250, previous_amount: 200 },
         ]}
         t={t}
       />
     );
-    expect(screen.getByText("A")).toBeInTheDocument();
-    expect(screen.getByText("D")).toBeInTheDocument();
-    expect(screen.queryByText("E")).not.toBeInTheDocument();
-    expect(
-      screen.getByText("analytics.othersProjects")
-    ).toBeInTheDocument();
+    const names = [...container.querySelectorAll("span[title]")].map((el) =>
+      el.getAttribute("title")
+    );
+    // highest first; zero-growth rows tie-break by current amount
+    expect(names).toEqual(["A", "E", "C", "D", "B"]);
+    expect(screen.getAllByText("+0.0%")).toHaveLength(2);
   });
 
-  it("shows a neutral label when the previous window is missing", () => {
+  it("shows +0.0% when the previous window is missing", () => {
     render(
       <GrowthByProject
         performance={[
@@ -237,7 +245,8 @@ describe("GrowthByProject", () => {
         t={t}
       />
     );
-    expect(screen.getByText("analytics.noPrevious")).toBeInTheDocument();
+    expect(screen.getByText("+0.0%")).toBeInTheDocument();
+    expect(screen.queryByText("analytics.noPrevious")).not.toBeInTheDocument();
   });
 
   it("shows a skeleton while loading instead of the empty message", () => {

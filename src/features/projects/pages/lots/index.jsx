@@ -447,6 +447,7 @@ function LotsList() {
 
       <LotDetailsModal
         lot={detailsLot}
+        projectId={projectId}
         onClose={() => setDetailsLot(null)}
         onReserve={() => detailsLot && handleReserve(detailsLot)}
         onEdit={() => detailsLot && handleEdit(detailsLot)}

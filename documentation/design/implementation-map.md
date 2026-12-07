@@ -249,7 +249,7 @@ previous numbering.
 | 06e | `/users/:id/clients` | A | `features/users/pages/clients/index.jsx` | `ClientsPortfolioView`, `SellerFilterChip`, `portfolioFormat`, `ReassignClientsSheet` |
 | 06e-all | `/users/clients` | A | `features/users/pages/clients/all.jsx` | same `ClientsPortfolioView` without a seller + `Vendedor` select |
 | 06f | *(sheet on 06e)* | A | `features/users/components/ReassignClientsSheet.jsx` | origin seller, seller select, client checklist, notice, reason, submit |
-| 08 | `/payments` | A | `features/payments/pages/index.jsx` | `PaymentKpis`, `PaymentTabs`, `PaymentTable`, `PaymentRow`, `PaymentDetailSheet` |
+| 08 | `/payments` | A | `features/payments/pages/index.jsx` | `PaymentKpis`, `PaymentTabs`, `OverdueAgeFilter`, `PaymentTable`, `PaymentRow`, `PaymentDetailSheet` |
 | 10 | `/projects/:id/lots` | AO | `features/projects/pages/lots/index.jsx` | `LotFilters`, `LotCard`, `LotStatusChip`, `EmptyState` |
 | 11 | *(drawer on 10)* | AO | `features/projects/components/lots/LotDetailsSheet.jsx` *(new)* | stats grid, owner block, actions, documents |
 | 12 | *(drawer on 08)* | A | `features/payments/components/PaymentDetailSheet.jsx` *(new)* | breakdown, receipt preview, `ApprovePaymentDialog` |
@@ -473,13 +473,15 @@ previous numbering.
   names stay for compatibility. `Ver todos →` opens `/analytics/sellers`;
   growth's `Ver todos →` opens `/analytics/growth` (both admin-only, fed by the
   same endpoints without the top-N cap).
-- `GrowthByProject` never grows with the number of projects: it lists the four
-  with the highest growth, adds an aggregated `Otros N proyectos` row (weighted
-  average, muted bar) and a `Ver todos →` link in the header that opens the full
-  ranking (`/analytics/growth`). Projects without previous-year data fill any
-  remaining slots (largest first) and the rest are folded into `Otros`, so the
-  card always lists four names plus the aggregate once it has more than four
-  projects. The scale stays comparable because every row — including the
+- `GrowthByProject` never grows with the number of projects: it lists the nine
+  with the highest growth (projects without previous-year data count as `0%`
+  and show `+0.0%`), ordered from highest to lowest displayed growth, adds an
+  aggregated `Otros N proyectos` row (weighted average, muted bar, always last)
+  and a `Ver todos →` link in the header that opens the full ranking
+  (`/analytics/growth`). Zero-growth rows tie-break by current amount and sit
+  between positive and negative growth; the rest are folded into `Otros`, so
+  the card always lists nine names plus the aggregate once it has more than
+  nine projects. The scale stays comparable because every row — including the
   aggregate — uses the same `%` axis; no inner scroll.
 - Remove the stuck `Cargando…` and the duplicated section headings.
 - Landing and product analytics are handled by **PostHog**. Do not build
@@ -552,6 +554,11 @@ previous numbering.
   1,061-line component.
 - `PaymentDetailSheet` + `ApprovePaymentDialog` replace the inline
   approve/reject. Reject moves into the row menu → confirm with reason.
+- The filter row carries the `Mora` chip group from frame 08
+  (`OverdueAgeFilter`: Todas, 30, 60, 90+). It maps to the `overdue_bucket`
+  query parameter (`30` → 1–30, `60` → 31–60, `90` → 61+ days past due, the
+  same buckets as `MoraCard`), lives in the URL as `?mora=`, and selects the
+  `Vencidos` tab; switching to another tab clears it.
 
 ### 13 — Contract ledger and documents
 

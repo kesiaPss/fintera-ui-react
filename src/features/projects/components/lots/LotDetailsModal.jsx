@@ -1,12 +1,14 @@
 import PropTypes from "prop-types";
+import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHome, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useLocale } from "../../../../contexts/LocaleContext";
 import { getStatusLabel } from "../../../../shared/utils/statusUtils";
 import { calculateLotAreas } from "../../../../shared/utils/areaUtils";
-import { areaUnitLabel, linearUnitLabel } from "../../../../shared/utils/units";
+import { areaUnitLabel } from "../../../../shared/utils/units";
 import { getDefaultCurrency } from "../../../../shared/utils/formatSettings";
 import { mediaUrl } from "../media/mediaFiles";
+import { projectsApi } from "../../api";
 import { Button, Chip, Dialog } from "@/shared/ui";
 
 const STATUS_TONES = {
@@ -18,8 +20,36 @@ const STATUS_TONES = {
   sold: "neutral",
 };
 
-function LotDetailsModal({ lot, onClose, onReserve, onEdit, isAdmin = false }) {
+function LotDetailsModal({ lot, onClose, onReserve, onEdit, isAdmin = false, projectId }) {
   const { t } = useLocale();
+  const lotId = lot?.id ?? null;
+  const hasPhotoData = Boolean(
+    lot && (lot.cover_photo_url || lot.photo_url || lot.photos?.length)
+  );
+  const photosSource = projectId || lot?.project_id;
+  const [fetchedPhotoUrl, setFetchedPhotoUrl] = useState(null);
+
+  useEffect(() => {
+    if (!lotId || hasPhotoData) {
+      setFetchedPhotoUrl(null);
+      return;
+    }
+    if (!photosSource) return;
+    let active = true;
+    projectsApi
+      .listLotPhotos(photosSource, lotId)
+      .then((data) => {
+        if (!active) return;
+        const rows = data?.photos || data?.data || [];
+        setFetchedPhotoUrl(rows[0]?.url || null);
+      })
+      .catch(() => {
+        if (active) setFetchedPhotoUrl(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [photosSource, lotId, hasPhotoData]);
 
   if (!lot) return null;
 
@@ -76,20 +106,19 @@ function LotDetailsModal({ lot, onClose, onReserve, onEdit, isAdmin = false }) {
         })} ${currency} / ${areaUnitLabel(measurement_unit)}`
       : null;
 
-  const cover = cover_photo_url || photo_url || photos?.[0]?.url || "";
+  const cover =
+    cover_photo_url || photo_url || photos?.[0]?.url || fetchedPhotoUrl || "";
   const codeLabel = code || registration_number || "—";
-  const dimensions = `${width || "—"} × ${length || "—"} ${linearUnitLabel(
-    measurement_unit
-  )}`;
+  const dimensions = `${width || "—"} × ${length || "—"} m`;
 
   const facts = [
     {
       label: t("lots.front"),
-      value: width ? `${width} ${linearUnitLabel(measurement_unit)}` : "—",
+      value: width ? `${width} m` : "—",
     },
     {
       label: t("lots.back"),
-      value: length ? `${length} ${linearUnitLabel(measurement_unit)}` : "—",
+      value: length ? `${length} m` : "—",
     },
     { label: t("lots.code"), value: codeLabel },
     {
@@ -234,6 +263,7 @@ LotDetailsModal.propTypes = {
   onReserve: PropTypes.func,
   onEdit: PropTypes.func,
   isAdmin: PropTypes.bool,
+  projectId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
 };
 
 export default LotDetailsModal;

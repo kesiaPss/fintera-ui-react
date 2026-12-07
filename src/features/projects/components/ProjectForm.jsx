@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCopy } from "@fortawesome/free-solid-svg-icons";
 import { useLocale } from "@/contexts/LocaleContext";
+import { areaUnitLabel } from "@/shared/utils/units";
 import { Button, Card, Field, Input, Select } from "@/shared/ui";
 
 const PROJECT_TYPES = [
@@ -108,7 +109,12 @@ function ProjectForm({
 
       <Card title={t("projects.formPricing")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Field label={t("projects.pricePerUnit")} required>
+          <Field
+            label={t("projects.pricePerUnit", {
+              unit: areaUnitLabel(values.measurement_unit),
+            })}
+            required
+          >
             <Input
               type="number"
               min="0"
