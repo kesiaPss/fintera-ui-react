@@ -111,14 +111,24 @@ to the full sellers ranking.
 
 ### Requirement: Capped growth list
 
-`Crecimiento por proyecto` SHALL list the four projects with the highest
-growth against the previous year plus a muted weighted `Otros N proyectos`
-row, and `Ver todos →` SHALL link to the full growth ranking.
+`Crecimiento por proyecto` SHALL list the six projects with the highest
+growth against the previous year — projects without previous-year data
+counting as `0%` — ordered from highest to lowest growth, plus a muted
+weighted `Otros N proyectos` row placed last, and `Ver todos →` SHALL link to
+the full growth ranking.
 
 #### Scenario: Aggregate row uses the same scale
 
 - **WHEN** the aggregate row renders
 - **THEN** it is measured on the same percentage axis as the named rows
+
+#### Scenario: Unified growth order
+
+- **WHEN** the projects mix positive growth, projects without previous-year
+  data and negative growth
+- **THEN** the card lists them by displayed growth from highest to lowest,
+  with `+0.0%` rows between the positive and the negative ones
+- **AND** projects without previous-year data tie-break by current amount
 
 ### Requirement: Cross-card closing insight
 
@@ -198,15 +208,21 @@ project picker.
 
 ### Requirement: Comparison deltas are guarded
 
-The analytics page SHALL NOT show a fabricated percentage when the compared
-period (the same range one year earlier) has no data, and SHALL show a
-neutral message instead.
+The period KPI surfaces SHALL NOT show a fabricated percentage when the
+compared period (the same range one year earlier) has no data, and SHALL show
+a neutral message instead. The growth surfaces SHALL show `+0.0%` for
+projects without previous-year data instead of the neutral message.
 
 #### Scenario: No previous period
 
-- **WHEN** the previous-year range has no data for a statistic
+- **WHEN** the previous-year range has no data for a KPI
 - **THEN** the comparison shows a neutral "sin datos del periodo anterior"
   message instead of a percentage
+
+#### Scenario: Growth without previous period
+
+- **WHEN** a project has no data in the comparison range
+- **THEN** its growth row shows `+0.0%` in a muted style
 
 ### Requirement: Overdue summary links to payments
 

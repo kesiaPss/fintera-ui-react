@@ -21,9 +21,10 @@ scope.
   `Conversión a contrato` (contracts signed ÷ reservations sent in range).
   Occupancy leaves the KPI row (it is a snapshot). **BREAKING** for the current
   4-KPI set.
-- **Comparison is always on**: every period value shows its delta against the
+- **Comparison is always on**: every period KPI shows its delta against the
   same range of the previous year (never a fabricated percentage when the
-  previous range has no data).
+  previous range has no data). Growth rows have no neutral state: projects
+  without previous-year data count as `0%` and show `+0.0%`.
 - `Ingresos cobrados` trend becomes a line/area chart (real vs. projection,
   compact axis ticks `0–200M`) honoring the header project filter; its internal
   project/year pickers are removed.
@@ -40,8 +41,9 @@ scope.
 - The mora card becomes a wide panel with aging buckets (30 / 60 / 90+ días:
   amount, installments, share, delta vs. previous month) and links to
   `/payments?status=overdue`.
-- `Crecimiento por proyecto` lists the four highest-growth projects plus a
-  weighted `Otros N proyectos` row and `Ver todos →` to a new page
+- `Crecimiento por proyecto` lists the six highest-growth projects (missing
+  previous-year data counted as `0%`) ordered from highest to lowest growth,
+  plus a weighted `Otros N proyectos` row and `Ver todos →` to a new page
   `/analytics/growth`.
 - The closing insight is cross-card (growth × inventory) instead of repeating
   the mora banner.

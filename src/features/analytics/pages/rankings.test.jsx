@@ -52,6 +52,7 @@ beforeEach(() => {
     { project_id: 2, project_name: "Ciudad Jaguar", growth_percentage: 40, has_previous_period: true, current_amount: 4000000, previous_amount: 2857000 },
     { project_id: 1, project_name: "Portal Mar de Plata", growth_percentage: 20, has_previous_period: true, current_amount: 2000000, previous_amount: 1666000 },
     { project_id: 5, project_name: "Sin historial", growth_percentage: 0, has_previous_period: false },
+    { project_id: 6, project_name: "Proyecto en caída", growth_percentage: -15, has_previous_period: true, current_amount: 500000, previous_amount: 590000 },
   ]);
 });
 
@@ -91,7 +92,7 @@ describe("Sellers ranking page", () => {
 });
 
 describe("Growth ranking page", () => {
-  it("lists all projects sorted by growth with neutral rows", async () => {
+  it("lists all projects sorted by growth with +0.0% for missing history", async () => {
     render(
       <MemoryRouter>
         <GrowthRankingPage />
@@ -101,8 +102,17 @@ describe("Growth ranking page", () => {
     await waitFor(() => expect(analyticsApi.getPerformance).toHaveBeenCalled());
     expect(await screen.findByText("Ciudad Jaguar")).toBeInTheDocument();
     expect(screen.getByText("+40.0%")).toBeInTheDocument();
+    expect(screen.getByText("+0.0%")).toBeInTheDocument();
     expect(
-      screen.getByText(t("analytics.noPrevious"))
-    ).toBeInTheDocument();
+      screen.queryByText(t("analytics.noPrevious"))
+    ).not.toBeInTheDocument();
+
+    // the zero row sorts between positive and negative growth
+    const zeroRow = screen.getByText("Sin historial");
+    const negativeRow = screen.getByText("Proyecto en caída");
+    expect(
+      zeroRow.compareDocumentPosition(negativeRow) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 });

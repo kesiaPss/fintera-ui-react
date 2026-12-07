@@ -473,12 +473,14 @@ previous numbering.
   names stay for compatibility. `Ver todos →` opens `/analytics/sellers`;
   growth's `Ver todos →` opens `/analytics/growth` (both admin-only, fed by the
   same endpoints without the top-N cap).
-- `GrowthByProject` never grows with the number of projects: it lists the four
-  with the highest growth, adds an aggregated `Otros N proyectos` row (weighted
-  average, muted bar) and a `Ver todos →` link in the header that opens the full
-  ranking (`/analytics/growth`). Projects without previous-year data fill any
-  remaining slots (largest first) and the rest are folded into `Otros`, so the
-  card always lists four names plus the aggregate once it has more than four
+- `GrowthByProject` never grows with the number of projects: it lists the six
+  with the highest growth (projects without previous-year data count as `0%`
+  and show `+0.0%`), ordered from highest to lowest displayed growth, adds an
+  aggregated `Otros N proyectos` row (weighted average, muted bar, always last)
+  and a `Ver todos →` link in the header that opens the full ranking
+  (`/analytics/growth`). Zero-growth rows tie-break by current amount and sit
+  between positive and negative growth; the rest are folded into `Otros`, so
+  the card always lists six names plus the aggregate once it has more than six
   projects. The scale stays comparable because every row — including the
   aggregate — uses the same `%` axis; no inner scroll.
 - Remove the stuck `Cargando…` and the duplicated section headings.
