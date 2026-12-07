@@ -45,8 +45,8 @@ proyecto` card's `Ver todos →` link.
 #### Scenario: Project without previous-year data
 
 - **WHEN** a project has no data in the comparison range
-- **THEN** its row shows the neutral no-comparison message instead of a
-  fabricated percentage
+- **THEN** its row shows `+0.0%` and sorts with the zero-growth projects,
+  between the positive and the negative ones, instead of a neutral message
 
 ### Requirement: Ranking navigation context
 
