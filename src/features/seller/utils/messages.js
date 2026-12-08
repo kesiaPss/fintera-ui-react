@@ -51,8 +51,9 @@ export const composeReminderMessage = ({ t, row, accounts }) => {
   });
 };
 
-export const composeShareMessage = ({ t, sellerName, url }) =>
+export const composeShareMessage = ({ t, sellerName, url, appName }) =>
   t("sellerHome.whatsappShare", {
     seller: sellerName || "",
     url: url || "",
+    appName: appName || "",
   });

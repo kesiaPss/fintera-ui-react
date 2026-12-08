@@ -102,7 +102,7 @@ const translations = {
   "sellerHome.whatsappReminderOverdue": "Hola {name} 👋 La {installment} de {lot} venció el {due}. Monto {amount}{moraDetail}.\n{accounts}",
   "sellerHome.whatsappMoraDetail": ": {installment} + {mora} de mora",
   "sellerHome.whatsappNoAccounts": "Escríbeme por los datos bancarios.",
-  "sellerHome.whatsappShare": "Soy {seller}. Reserva aquí: {url}",
+  "sellerHome.whatsappShare": "Soy {seller}, asesor de {appName}. Reserva aquí: {url}",
   "sellerHome.whatsappMissingPhone": "Este cliente no tiene teléfono registrado.",
   "seller.registerCollection": "Registrar cobro",
   "seller.installment": "Cuota",
@@ -483,6 +483,30 @@ describe("SellerDashboard", () => {
     expect(url).toContain("wa.me/50488887777");
     expect(decodeURIComponent(url)).toContain("Sergio Peralta");
     expect(decodeURIComponent(url)).toContain("Banco Atlántida");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    openSpy.mockRestore();
+  });
+
+  it("opens WhatsApp on the link row with the share text naming the app", async () => {
+    const openSpy = vi
+      .spyOn(window, "open")
+      .mockImplementation(() => null);
+
+    renderDashboard();
+
+    await screen.findByText("TU ENLACE");
+    const linkRowSection = screen.getByText("TU ENLACE").closest("section");
+    fireEvent.click(
+      within(linkRowSection).getByRole("button", { name: "WhatsApp" })
+    );
+
+    await waitFor(() => expect(openSpy).toHaveBeenCalled());
+    const url = openSpy.mock.calls[0][0];
+    expect(url).toContain("wa.me");
+    const text = decodeURIComponent(url);
+    expect(text).toContain("Soy Cristofer Hernandez, asesor de Fintera");
+    expect(text).toContain("/r/9f2c1e6a");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     openSpy.mockRestore();

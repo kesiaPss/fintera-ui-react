@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useLocale } from "@/contexts/LocaleContext";
+import { useBranding } from "@/contexts/branding";
 import { useToast } from "@/contexts/ToastContext";
 import { Button, Dialog, Skeleton } from "@/shared/ui";
 import { formatCurrency, formatLargeNumber } from "@/shared/utils/formatters";
@@ -69,6 +70,7 @@ const downloadImage = async (src, filename) => {
 
 function SellerLinkRow({ referral, sellerName, loading = false, error = false, onRetry }) {
   const { t } = useLocale();
+  const { branding } = useBranding();
   const { showToast } = useToast();
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
@@ -79,8 +81,14 @@ function SellerLinkRow({ referral, sellerName, loading = false, error = false, o
   const qrSrc = useMemo(() => referralQrUrl(referral, url), [referral, url]);
   const metrics = useMemo(() => referralMetrics(referral), [referral]);
   const shareText = useMemo(
-    () => composeShareMessage({ t, sellerName, url }),
-    [t, sellerName, url]
+    () =>
+      composeShareMessage({
+        t,
+        sellerName,
+        url,
+        appName: branding?.app_name,
+      }),
+    [t, sellerName, url, branding?.app_name]
   );
 
   const uniquesPercent =
