@@ -559,6 +559,18 @@ previous numbering.
   query parameter (`30` → 1–30, `60` → 31–60, `90` → 61+ days past due, the
   same buckets as `MoraCard`), lives in the URL as `?mora=`, and selects the
   `Vencidos` tab; switching to another tab clears it.
+- **`05 - Pagos`** (admin): header subtitle `2 pendientes · L 2,024,298 vencido`;
+  three KPIs `Total recaudado este mes` (L 83,948.84 · 40 aprobados), `Pendiente
+  por cobrar` (L 296,247 · 2 por aprobar) and `Total vencido` (red-tinted card,
+  L 2,024,298 · 75 vencidos); status tabs with counts (`Todos 446`, `Por aprobar
+  2`, `Vencidos 75` active, `Aprobados 40`); filters row with search
+  (`cliente, lote, concepto o pago`), two date pickers and the **mora filter**
+  (`Todas` / `30 días` / `60 días` / `90+ días`, single select); table columns
+  `PAGO #`, `CLIENTE`, `CONTRATO`, `CONCEPTO` (cuota + proyecto · lote), `VENCE`
+  (date + `Vencido · N días` bucket), `MONTO` (amount + `+ L X interés
+  acumulado`), `ESTADO`, `ACCIONES` (`Revisar`). Overdue amounts in red, accrued
+  interest in amber and the aging label tinted per bucket (30 amber, 60 orange,
+  90+ red). Totals and tab counts must match the rows shown.
 
 ### 13 — Contract ledger and documents
 
