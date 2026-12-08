@@ -43,7 +43,7 @@
     "react-router-dom": "^7.18.5",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
-    "rollbar": "^4.2.0",
+    "rollbar": "^4.2.1",
     "serve": "^14.2.7"
   },
   "devDependencies": {
