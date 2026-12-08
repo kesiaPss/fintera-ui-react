@@ -3408,7 +3408,7 @@
     "whatsappReminderOverdue": "Hi {name} 👋 Reminder: the {installment} of {lot} was due on {due}. The amount to transfer is {amount}{moraDetail}.\n\nYou can transfer to any of these accounts:\n{accounts}\n\nSend me the receipt here. Thanks.",
     "whatsappMoraDetail": ": {installment} for the installment plus {mora} of late interest",
     "whatsappNoAccounts": "Write to me and I'll share the bank details.",
-    "whatsappShare": "Hi 👋 I'm {seller}, your Fintera advisor. Here are the available lots: you can reserve yours online, with 0% interest and up to 24 months.\n\nReserve here: {url}",
+    "whatsappShare": "Hi 👋 I'm {seller}, your {appName} advisor. Here are the available lots: you can reserve yours online, with 0% interest and up to 24 months.\n\nReserve here: {url}",
     "whatsappMissingPhone": "This client has no phone number on file.",
     "reservationStatus": {
       "approved": "Approved",
