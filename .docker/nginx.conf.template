@@ -1,3 +1,25 @@
+# Social link crawlers do not run JavaScript: they are redirected to the
+# API's server-rendered Open Graph card so WhatsApp and friends show the
+# configured app name and logo instead of the bundled defaults.
+# ${VITE_API_URL} is exported at runtime by the Dockerfile and must include
+# the /api/v1 prefix. If it is empty, the redirect falls back to the SPA's
+# own /social-preview route, which serves the static index.html card.
+map $http_user_agent $social_crawler {
+    default 0;
+    ~*whatsapp 1;
+    ~*facebookexternalhit 1;
+    ~*twitterbot 1;
+    ~*linkedinbot 1;
+    ~*telegrambot 1;
+    ~*discordbot 1;
+    ~*slackbot 1;
+}
+
+map $social_crawler $social_preview_redirect {
+    0 "";
+    1 "${VITE_API_URL}/social-preview";
+}
+
 server {
     listen ${PORT};
     server_name _;
@@ -30,9 +52,14 @@ server {
         try_files $uri =404;
     }
 
-    # SPA fallback for client-side routes.
+    # SPA fallback for client-side routes. Social crawlers are redirected to
+    # the API's Open Graph card endpoint (302; crawlers follow redirects).
     location / {
         add_header Cache-Control "no-cache";
         try_files $uri $uri/ /index.html;
+
+        if ($social_preview_redirect) {
+            return 302 $social_preview_redirect?app=ui&path=$uri;
+        }
     }
 }

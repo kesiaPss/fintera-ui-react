@@ -36,6 +36,15 @@ FROM nginx:alpine AS runtime
 # Railway (and most PaaS) inject PORT. 8080 is the local default.
 ENV PORT=8080
 
+# The nginx template sends social-crawler requests to the API's
+# social-preview endpoint through this runtime env (it must include the
+# /api/v1 prefix). Declared here again because ARGs from the build stage do
+# not carry over.
+ARG VITE_API_URL
+ARG VITE_APP_ENV=production
+ENV VITE_API_URL=${VITE_API_URL} \
+    VITE_APP_ENV=${VITE_APP_ENV}
+
 COPY .docker/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 

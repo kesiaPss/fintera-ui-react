@@ -93,6 +93,19 @@ const pwaConfig = {
 };
 
 // https://vitejs.dev/config/
+const socialOgImage = {
+  // Social crawlers need an absolute og:image URL; the SPA origin is not
+  // known at build time, so the bundled default image is referenced through
+  // the API origin (which serves the branding uploads). VITE_API_URL already
+  // includes the /api/v1 prefix.
+  name: "social-og-image",
+  transformIndexHtml(html) {
+    const api = String(process.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+    const image = api ? `${api}/social-default-logo` : "/logo.png";
+    return html.replace("__OG_IMAGE_URL__", image);
+  },
+};
+
 export default defineConfig({
   base: "/",
   resolve: {
@@ -102,7 +115,7 @@ export default defineConfig({
       "@auth": path.resolve(import.meta.dirname, "./auth.js"),
     },
   },
-  plugins: [react(), tailwindcss(), VitePWA(pwaConfig)],
+  plugins: [react(), tailwindcss(), socialOgImage, VitePWA(pwaConfig)],
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.js"],
