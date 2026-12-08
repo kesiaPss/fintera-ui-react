@@ -52,8 +52,10 @@ const pwaConfig = {
   },
   manifest: {
     id: "/",
-    name: "Fintera — Gestión de financiamiento",
-    short_name: "Fintera",
+    // Static by nature: the admin-configured app_name is applied at runtime,
+    // so the install labels stay brand-neutral.
+    name: "Gestión de proyectos, contratos y pagos",
+    short_name: "Gestión",
     description: "Gestión de proyectos, contratos, pagos y comisiones inmobiliarias.",
     lang: "es",
     dir: "ltr",
@@ -95,13 +97,14 @@ const pwaConfig = {
 // https://vitejs.dev/config/
 const socialOgImage = {
   // Social crawlers need an absolute og:image URL; the SPA origin is not
-  // known at build time, so the bundled default image is referenced through
-  // the API origin (which serves the branding uploads). VITE_API_URL already
-  // includes the /api/v1 prefix.
+  // known at build time, so the image is referenced through the API origin.
+  // The branding-logo endpoint 302-redirects to the tenant's uploaded logo
+  // (configured in admin) or to the default logo when none is set.
+  // VITE_API_URL already includes the /api/v1 prefix.
   name: "social-og-image",
   transformIndexHtml(html) {
     const api = String(process.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
-    const image = api ? `${api}/social-default-logo` : "/logo.png";
+    const image = api ? `${api}/branding-logo` : "/logo.png";
     return html.replace("__OG_IMAGE_URL__", image);
   },
 };

@@ -70,6 +70,15 @@ browsers keep receiving the SPA. If `VITE_API_URL` is not set in the runtime
 container, the redirect degrades to the SPA's own route, which serves
 `index.html` and its static Open Graph tags.
 
+The static `index.html` fallback never hardcodes the brand name: `<title>`,
+`og:title` and `twitter:title` use the neutral string "Gestión de proyectos,
+contratos y pagos". `og:image` is rewritten at build time to
+`${VITE_API_URL}/branding-logo`; that API endpoint 302-redirects to the
+tenant's uploaded branding logo (configured in admin) or to the default logo
+when none is configured, so the card image follows the deployed branding.
+When `VITE_API_URL` is unset at build time, `og:image` falls back to the
+bundled `/logo.png`.
+
 Post-deploy checks:
 
 - `curl -A "WhatsApp/2.19.81 A" https://<domain>/<any route>` must return the

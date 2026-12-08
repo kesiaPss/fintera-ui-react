@@ -4,7 +4,7 @@ Link previews on WhatsApp and other social networks are built from static HTML m
 
 ## What Changes
 
-- Add Open Graph fallback meta tags to `index.html` (`og:title`, `og:description`, `og:image`, `og:type`, `twitter:card`) pointing at the bundled default branding, for any crawler that bypasses UA detection.
+- Add Open Graph fallback meta tags to `index.html` (`og:title`, `og:description`, `og:image`, `og:type`, `twitter:card`) with a neutral (non-brand) title; at build time `og:image` resolves to the API's `GET /api/v1/branding-logo` endpoint, which 302-redirects to the tenant's uploaded branding logo (or the default logo when none is configured), for any crawler that bypasses UA detection.
 - Update `.docker/nginx.conf.template` to detect social-crawler user agents (WhatsApp, facebookexternalhit, Twitterbot, LinkedInBot, TelegramBot, Discordbot, Slackbot) on page requests and proxy them to the API's public `GET /api/v1/social-preview?app=ui&path=...` endpoint; non-crawler traffic keeps the existing SPA behavior unchanged.
 - Make the API base URL available to nginx at container runtime (env plumbing in `Dockerfile`/Railway service) so the proxy target can be configured without baking it into the SPA bundle.
 - Document the WhatsApp preview cache (~1 week) and the `?v=` test workaround in the deployment guide.

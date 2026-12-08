@@ -16,7 +16,7 @@ The serving layer SHALL detect social-network crawler user agents (at minimum Wh
 - **THEN** the requested path is forwarded to the preview endpoint and the card's `og:url` reflects it
 
 ### Requirement: Static Open Graph fallback in index.html
-`index.html` SHALL include static Open Graph and Twitter Card meta tags (`og:title`, `og:description`, `og:image`, `og:type`, `twitter:card`) using the bundled default branding, so that any crawler that bypasses user-agent detection still renders a branded card.
+`index.html` SHALL include static Open Graph and Twitter Card meta tags (`og:title`, `og:description`, `og:image`, `og:type`, `twitter:card`) so that any crawler that bypasses user-agent detection still renders a card. User-facing titles SHALL NOT hardcode a brand name; `og:image` SHALL point at the API's `GET {API}/branding-logo` endpoint, which 302-redirects to the admin-configured branding logo or to the default logo when none is configured.
 
 #### Scenario: Undetected crawler
 - **WHEN** a social crawler with an unlisted user agent fetches a FinteraUI route

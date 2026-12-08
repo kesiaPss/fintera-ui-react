@@ -1,6 +1,6 @@
 ## 1. Static fallback tags
 
-- [x] 1.1 Add Open Graph / Twitter Card meta tags to `index.html` (`og:title`, `og:description`, `og:type`, `twitter:card`) and resolve a static absolute `og:image` for the bundled default logo at build time (Vite transform using `VITE_API_URL`)
+- [x] 1.1 Add Open Graph / Twitter Card meta tags to `index.html` (`og:title`, `og:description`, `og:type`, `twitter:card`) with a neutral non-brand title and resolve a static absolute `og:image` at build time to the API's `GET /branding-logo` redirect endpoint (Vite transform using `VITE_API_URL`)
 - [x] 1.2 Confirm `npm run build` emits the tags with absolute URLs and `npm run verify` passes
 
 ## 2. Nginx crawler redirect
