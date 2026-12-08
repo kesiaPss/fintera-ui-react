@@ -18758,7 +18758,7 @@
                           "id": "VFDjf",
                           "name": "st8",
                           "fill": "#64748B",
-                          "content": "18 pendientes  ·  L 1.98M vencido  ·  actualizado hace 5 min",
+                          "content": "2 pendientes  ·  L 2,024,298 vencido",
                           "fontFamily": "Inter",
                           "fontSize": 13,
                           "fontWeight": "500"
@@ -18851,7 +18851,7 @@
                           "id": "X2O5f",
                           "name": "q1v",
                           "fill": "#166534",
-                          "content": "L 188,750",
+                          "content": "L 83,948.84",
                           "fontFamily": "Inter",
                           "fontSize": 21,
                           "fontWeight": "700"
@@ -18861,7 +18861,7 @@
                           "id": "0Lsrx",
                           "name": "q1c",
                           "fill": "#64748B",
-                          "content": "+12% vs. octubre",
+                          "content": "40 pagos aprobados",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "500"
@@ -18899,7 +18899,7 @@
                           "id": "hVyOe",
                           "name": "q2v",
                           "fill": "#0F172A",
-                          "content": "L 137,183",
+                          "content": "L 296,247",
                           "fontFamily": "Inter",
                           "fontSize": 21,
                           "fontWeight": "700"
@@ -18909,7 +18909,7 @@
                           "id": "am2Kh",
                           "name": "q2c",
                           "fill": "#64748B",
-                          "content": "24 cuotas por vencer",
+                          "content": "2 por aprobar",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "500"
@@ -18936,7 +18936,7 @@
                           "id": "POgTM",
                           "name": "q3l",
                           "fill": "#991B1B",
-                          "content": "VENCIDO",
+                          "content": "TOTAL VENCIDO",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "700",
@@ -18947,7 +18947,7 @@
                           "id": "yej3u",
                           "name": "q3v",
                           "fill": "#B91C1C",
-                          "content": "L 1,985,948",
+                          "content": "L 2,024,298",
                           "fontFamily": "Inter",
                           "fontSize": 21,
                           "fontWeight": "700"
@@ -18957,7 +18957,7 @@
                           "id": "p16jc",
                           "name": "q3c",
                           "fill": "#991B1B",
-                          "content": "12 cuotas  ·  8 clientes",
+                          "content": "75 pagos vencidos",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "500"
@@ -18979,8 +18979,11 @@
                       "id": "BWmpo",
                       "name": "Todos",
                       "height": 32,
-                      "fill": "#DCFCE7",
+                      "fill": "#FFFFFF",
                       "cornerRadius": 8,
+                      "stroke": "#E5E9F0",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
                       "padding": [
                         0,
                         12
@@ -18992,11 +18995,11 @@
                           "type": "text",
                           "id": "vTIK3",
                           "name": "t8at",
-                          "fill": "#166534",
-                          "content": "Todos  18",
+                          "fill": "#475569",
+                          "content": "Todos  446",
                           "fontFamily": "Inter",
                           "fontSize": 12,
-                          "fontWeight": "700"
+                          "fontWeight": "600"
                         }
                       ]
                     },
@@ -19022,7 +19025,7 @@
                           "id": "hkrd2",
                           "name": "t8bt",
                           "fill": "#475569",
-                          "content": "Por aprobar  3",
+                          "content": "Por aprobar  2",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "600"
@@ -19034,10 +19037,9 @@
                       "id": "PluVa",
                       "name": "Vencidos",
                       "height": 32,
-                      "fill": "#FFFFFF",
+                      "fill": "#DCFCE7",
                       "cornerRadius": 8,
-                      "stroke": "#E5E9F0",
-                      "strokeWidth": 1,
+                      "stroke": "#00000000",
                       "strokeAlignment": "inner",
                       "padding": [
                         0,
@@ -19050,11 +19052,11 @@
                           "type": "text",
                           "id": "gLUCu",
                           "name": "t8ct",
-                          "fill": "#B91C1C",
-                          "content": "Vencidos  12",
+                          "fill": "#166534",
+                          "content": "Vencidos  75",
                           "fontFamily": "Inter",
                           "fontSize": 12,
-                          "fontWeight": "600"
+                          "fontWeight": "700"
                         }
                       ]
                     },
@@ -19080,10 +19082,275 @@
                           "id": "S1fm6",
                           "name": "t8dt",
                           "fill": "#475569",
-                          "content": "Aprobados  2",
+                          "content": "Aprobados  40",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "x6fwxa",
+                  "name": "Filters",
+                  "width": "fill_container",
+                  "height": 40,
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ehDv1",
+                      "name": "Search",
+                      "width": 340,
+                      "height": 40,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 10,
+                      "stroke": "#E5E9F0",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ok3rG",
+                          "name": "i",
+                          "width": 15,
+                          "height": 15,
+                          "icon": "search",
+                          "library": "lucide",
+                          "fill": "#94A3B8"
+                        },
+                        {
+                          "type": "text",
+                          "id": "tAAon",
+                          "name": "t",
+                          "fill": "#94A3B8",
+                          "content": "Buscar cliente, lote, concepto o pago",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s5WSm",
+                      "name": "Date 1",
+                      "width": 176,
+                      "height": 40,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 10,
+                      "stroke": "#E5E9F0",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "AEfLp",
+                          "name": "t",
+                          "fill": "#64748B",
+                          "content": "mm/dd/yyyy",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "CR6Ul",
+                          "name": "i",
+                          "width": 15,
+                          "height": 15,
+                          "icon": "calendar",
+                          "library": "lucide",
+                          "fill": "#64748B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CjKKq",
+                      "name": "Date 2",
+                      "width": 176,
+                      "height": 40,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 10,
+                      "stroke": "#E5E9F0",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Gff5M",
+                          "name": "t",
+                          "fill": "#64748B",
+                          "content": "mm/dd/yyyy",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "dksId",
+                          "name": "i",
+                          "width": 15,
+                          "height": 15,
+                          "icon": "calendar",
+                          "library": "lucide",
+                          "fill": "#64748B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HpFBs",
+                      "name": "Mora filter",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "P4KEW",
+                          "name": "l",
+                          "fill": "#64748B",
+                          "content": "Mora",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SLF3I",
+                          "name": "Todas",
+                          "height": 28,
+                          "fill": "#DCFCE7",
+                          "cornerRadius": 7,
+                          "stroke": "#00000000",
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            0,
+                            10
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mVVs6",
+                              "name": "t",
+                              "fill": "#166534",
+                              "content": "Todas",
+                              "fontFamily": "Inter",
+                              "fontSize": 10.5,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mc5io",
+                          "name": "30 días",
+                          "height": 28,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 7,
+                          "stroke": "#E5E9F0",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            0,
+                            10
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "F7lYM",
+                              "name": "t",
+                              "fill": "#475569",
+                              "content": "30 días",
+                              "fontFamily": "Inter",
+                              "fontSize": 10.5,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SBwOF",
+                          "name": "60 días",
+                          "height": 28,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 7,
+                          "stroke": "#E5E9F0",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            0,
+                            10
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "o0mRO",
+                              "name": "t",
+                              "fill": "#475569",
+                              "content": "60 días",
+                              "fontFamily": "Inter",
+                              "fontSize": 10.5,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lueef",
+                          "name": "90+ días",
+                          "height": 28,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 7,
+                          "stroke": "#E5E9F0",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            0,
+                            10
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "eLAtq",
+                              "name": "t",
+                              "fill": "#475569",
+                              "content": "90+ días",
+                              "fontFamily": "Inter",
+                              "fontSize": 10.5,
+                              "fontWeight": "600"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -19104,7 +19371,7 @@
                   "children": [
                     {
                       "type": "frame",
-                      "id": "8tEuQ",
+                      "id": "Ono0Z",
                       "name": "Table head",
                       "width": "fill_container",
                       "height": 42,
@@ -19113,7 +19380,7 @@
                         "bottom": 1
                       },
                       "strokeAlignment": "inner",
-                      "strokeLinejoin": "round",
+                      "gap": 12,
                       "padding": [
                         0,
                         18
@@ -19122,88 +19389,115 @@
                       "children": [
                         {
                           "type": "text",
-                          "id": "Ida7M",
-                          "name": "hd8a",
-                          "fill": "#64748B",
+                          "id": "XR84i",
+                          "name": "h",
+                          "fill": "#94A3B8",
+                          "textGrowth": "fixed-width",
+                          "width": 60,
+                          "content": "PAGO #",
+                          "fontFamily": "Inter",
+                          "fontSize": 9,
+                          "fontWeight": "700",
+                          "letterSpacing": 0.5
+                        },
+                        {
+                          "type": "text",
+                          "id": "BSeL9",
+                          "name": "h",
+                          "fill": "#94A3B8",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
                           "content": "CLIENTE",
                           "fontFamily": "Inter",
-                          "fontSize": 11,
+                          "fontSize": 9,
                           "fontWeight": "700",
-                          "letterSpacing": 0.6
+                          "letterSpacing": 0.5
                         },
                         {
                           "type": "text",
-                          "id": "JPvSh",
-                          "name": "hd8b",
-                          "fill": "#64748B",
+                          "id": "yBq9P",
+                          "name": "h",
+                          "fill": "#94A3B8",
                           "textGrowth": "fixed-width",
-                          "width": 170,
+                          "width": 100,
+                          "content": "CONTRATO",
+                          "fontFamily": "Inter",
+                          "fontSize": 9,
+                          "fontWeight": "700",
+                          "letterSpacing": 0.5
+                        },
+                        {
+                          "type": "text",
+                          "id": "S4eLU",
+                          "name": "h",
+                          "fill": "#94A3B8",
+                          "textGrowth": "fixed-width",
+                          "width": 210,
                           "content": "CONCEPTO",
                           "fontFamily": "Inter",
-                          "fontSize": 11,
+                          "fontSize": 9,
                           "fontWeight": "700",
-                          "letterSpacing": 0.6
+                          "letterSpacing": 0.5
                         },
                         {
                           "type": "text",
-                          "id": "WY9zI",
-                          "name": "hd8c",
-                          "fill": "#64748B",
-                          "textGrowth": "fixed-width",
-                          "width": 110,
-                          "content": "VENCE",
-                          "fontFamily": "Inter",
-                          "fontSize": 11,
-                          "fontWeight": "700",
-                          "letterSpacing": 0.6
-                        },
-                        {
-                          "type": "text",
-                          "id": "GrDoh",
-                          "name": "hd8d",
-                          "fill": "#64748B",
+                          "id": "Qpwwz",
+                          "name": "h",
+                          "fill": "#94A3B8",
                           "textGrowth": "fixed-width",
                           "width": 120,
-                          "content": "MONTO",
+                          "content": "VENCE",
                           "fontFamily": "Inter",
-                          "fontSize": 11,
+                          "fontSize": 9,
                           "fontWeight": "700",
-                          "letterSpacing": 0.6
+                          "letterSpacing": 0.5
                         },
                         {
                           "type": "text",
-                          "id": "GkQ1N",
-                          "name": "hd8e",
-                          "fill": "#64748B",
+                          "id": "nhHqh",
+                          "name": "h",
+                          "fill": "#94A3B8",
+                          "textGrowth": "fixed-width",
+                          "width": 150,
+                          "content": "MONTO",
+                          "textAlign": "right",
+                          "fontFamily": "Inter",
+                          "fontSize": 9,
+                          "fontWeight": "700",
+                          "letterSpacing": 0.5
+                        },
+                        {
+                          "type": "text",
+                          "id": "T08gQF",
+                          "name": "h",
+                          "fill": "#94A3B8",
                           "textGrowth": "fixed-width",
                           "width": 100,
                           "content": "ESTADO",
                           "fontFamily": "Inter",
-                          "fontSize": 11,
+                          "fontSize": 9,
                           "fontWeight": "700",
-                          "letterSpacing": 0.6
+                          "letterSpacing": 0.5
                         },
                         {
                           "type": "text",
-                          "id": "ciRuW",
-                          "name": "hd8f",
-                          "fill": "#64748B",
+                          "id": "e1sDaf",
+                          "name": "h",
+                          "fill": "#94A3B8",
                           "textGrowth": "fixed-width",
-                          "width": 110,
+                          "width": 80,
                           "content": "ACCIONES",
                           "fontFamily": "Inter",
-                          "fontSize": 11,
+                          "fontSize": 9,
                           "fontWeight": "700",
-                          "letterSpacing": 0.6
+                          "letterSpacing": 0.5
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "448Da",
-                      "name": "Payment / Milton",
+                      "id": "K6356",
+                      "name": "Payment #180",
                       "width": "fill_container",
                       "height": 66,
                       "stroke": "#F1F5F9",
@@ -19211,7 +19505,7 @@
                         "bottom": 1
                       },
                       "strokeAlignment": "inner",
-                      "strokeLinejoin": "round",
+                      "gap": 12,
                       "padding": [
                         0,
                         18
@@ -19220,66 +19514,145 @@
                       "children": [
                         {
                           "type": "text",
-                          "id": "5brKV",
-                          "name": "p1n",
+                          "id": "I3uWCA",
+                          "name": "n",
+                          "fill": "#64748B",
+                          "textGrowth": "fixed-width",
+                          "width": 60,
+                          "content": "#180",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fLnOE",
+                          "name": "c",
                           "fill": "#0F172A",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "Milton Perez",
+                          "content": "Alexander Ramos",
                           "fontFamily": "Inter",
-                          "fontSize": 13,
+                          "fontSize": 12,
                           "fontWeight": "600"
                         },
                         {
                           "type": "text",
-                          "id": "INIXq",
-                          "name": "p1c",
-                          "fill": "#64748B",
+                          "id": "L0eOhH",
+                          "name": "ct",
+                          "fill": "#15803D",
                           "textGrowth": "fixed-width",
-                          "width": 170,
-                          "content": "Pago inicial · Lote 011",
+                          "width": 100,
+                          "content": "2649b29e",
                           "fontFamily": "Inter",
-                          "fontSize": 11,
-                          "fontWeight": "500"
-                        },
-                        {
-                          "type": "text",
-                          "id": "9KyHT",
-                          "name": "p1d",
-                          "fill": "#475569",
-                          "textGrowth": "fixed-width",
-                          "width": 110,
-                          "content": "01 dic 2026",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "500"
-                        },
-                        {
-                          "type": "text",
-                          "id": "iwAEr",
-                          "name": "p1m",
-                          "fill": "#0F172A",
-                          "textGrowth": "fixed-width",
-                          "width": 120,
-                          "content": "L 80,000",
-                          "fontFamily": "Inter",
-                          "fontSize": 13,
+                          "fontSize": 10,
                           "fontWeight": "600"
                         },
                         {
                           "type": "frame",
-                          "id": "8ayqE",
+                          "id": "wdp94",
+                          "name": "Concept",
+                          "width": 210,
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "CxOpP",
+                              "name": "a",
+                              "fill": "#0F172A",
+                              "content": "Cuota 8 de 14",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "KlyUD",
+                              "name": "b",
+                              "fill": "#94A3B8",
+                              "content": "Residencial Costamar · Lote 007",
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yU8UQ",
+                          "name": "Due",
+                          "width": 120,
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yRGr0",
+                              "name": "a",
+                              "fill": "#0F172A",
+                              "content": "18 oct 2026",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CeAkN",
+                              "name": "b",
+                              "fill": "#C2410C",
+                              "content": "Vencido · 60 días",
+                              "fontFamily": "Inter",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RiFzS",
+                          "name": "Amount",
+                          "width": 150,
+                          "layout": "vertical",
+                          "gap": 1,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v8ulEy",
+                              "name": "a",
+                              "fill": "#B91C1C",
+                              "content": "L 17,200.71",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "I0Oa7n",
+                              "name": "b",
+                              "fill": "#B45309",
+                              "content": "+ L 58.71 interés acumulado",
+                              "fontFamily": "Inter",
+                              "fontSize": 9,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gcSCc",
                           "name": "Status",
                           "width": 100,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "9wwxe",
+                              "id": "ljo38",
                               "name": "Chip",
-                              "height": 24,
-                              "fill": "#DBEAFE",
-                              "cornerRadius": 6,
+                              "height": 22,
+                              "fill": "#FEE2E2",
+                              "cornerRadius": 5,
                               "padding": [
                                 0,
                                 8
@@ -19289,12 +19662,12 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "DrsAk",
-                                  "name": "p1bt",
-                                  "fill": "#1E40AF",
-                                  "content": "Enviado",
+                                  "id": "RLxQI",
+                                  "name": "t",
+                                  "fill": "#B91C1C",
+                                  "content": "Pendiente",
                                   "fontFamily": "Inter",
-                                  "fontSize": 11,
+                                  "fontSize": 10,
                                   "fontWeight": "700"
                                 }
                               ]
@@ -19303,18 +19676,18 @@
                         },
                         {
                           "type": "frame",
-                          "id": "pLvjq",
-                          "name": "Action",
-                          "width": 110,
-                          "justifyContent": "end",
+                          "id": "n2Hlw7",
+                          "name": "Actions",
+                          "width": 80,
+                          "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "p4a1e",
-                              "name": "Button",
+                              "id": "L0y3e",
+                              "name": "Revisar",
                               "height": 28,
                               "fill": "#FFFFFF",
-                              "cornerRadius": 8,
+                              "cornerRadius": 7,
                               "stroke": "#CBD5E1",
                               "strokeWidth": 1,
                               "strokeAlignment": "inner",
@@ -19327,13 +19700,13 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "gCl0z",
-                                  "name": "p1at",
+                                  "id": "z59Uw",
+                                  "name": "t",
                                   "fill": "#334155",
                                   "content": "Revisar",
                                   "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "700"
+                                  "fontSize": 10,
+                                  "fontWeight": "600"
                                 }
                               ]
                             }
@@ -19343,8 +19716,8 @@
                     },
                     {
                       "type": "frame",
-                      "id": "N8Kux",
-                      "name": "Payment / Alexander",
+                      "id": "G8YUPo",
+                      "name": "Payment #178",
                       "width": "fill_container",
                       "height": 66,
                       "stroke": "#F1F5F9",
@@ -19352,7 +19725,7 @@
                         "bottom": 1
                       },
                       "strokeAlignment": "inner",
-                      "strokeLinejoin": "round",
+                      "gap": 12,
                       "padding": [
                         0,
                         18
@@ -19361,66 +19734,145 @@
                       "children": [
                         {
                           "type": "text",
-                          "id": "28Ne7",
-                          "name": "p2n",
+                          "id": "ePluH",
+                          "name": "n",
+                          "fill": "#64748B",
+                          "textGrowth": "fixed-width",
+                          "width": 60,
+                          "content": "#178",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "PIK19",
+                          "name": "c",
                           "fill": "#0F172A",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
                           "content": "Alexander Ramos",
                           "fontFamily": "Inter",
-                          "fontSize": 13,
-                          "fontWeight": "600"
-                        },
-                        {
-                          "type": "text",
-                          "id": "NLodJ",
-                          "name": "p2c",
-                          "fill": "#64748B",
-                          "textGrowth": "fixed-width",
-                          "width": 170,
-                          "content": "Cuota 8 de 24 · Lote 006",
-                          "fontFamily": "Inter",
-                          "fontSize": 11,
-                          "fontWeight": "500"
-                        },
-                        {
-                          "type": "text",
-                          "id": "KRHiM",
-                          "name": "p2d",
-                          "fill": "#B91C1C",
-                          "textGrowth": "fixed-width",
-                          "width": 110,
-                          "content": "17 oct 2026",
-                          "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "600"
                         },
                         {
                           "type": "text",
-                          "id": "VvH8F",
-                          "name": "p2m",
-                          "fill": "#0F172A",
+                          "id": "yueM4",
+                          "name": "ct",
+                          "fill": "#15803D",
                           "textGrowth": "fixed-width",
-                          "width": 120,
-                          "content": "L 9,599",
+                          "width": 100,
+                          "content": "2649b29e",
                           "fontFamily": "Inter",
-                          "fontSize": 13,
+                          "fontSize": 10,
                           "fontWeight": "600"
                         },
                         {
                           "type": "frame",
-                          "id": "VTuwM",
+                          "id": "nLyct",
+                          "name": "Concept",
+                          "width": 210,
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "cPE4U",
+                              "name": "a",
+                              "fill": "#0F172A",
+                              "content": "Cuota 6 de 14",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "rMsfs",
+                              "name": "b",
+                              "fill": "#94A3B8",
+                              "content": "Residencial Costamar · Lote 007",
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YCrJ8",
+                          "name": "Due",
+                          "width": 120,
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "C9QNK",
+                              "name": "a",
+                              "fill": "#0F172A",
+                              "content": "18 ago 2026",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "U90tx",
+                              "name": "b",
+                              "fill": "#B91C1C",
+                              "content": "Vencido · 90+ días",
+                              "fontFamily": "Inter",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "bJ1BZ",
+                          "name": "Amount",
+                          "width": 150,
+                          "layout": "vertical",
+                          "gap": 1,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ktC1Y",
+                              "name": "a",
+                              "fill": "#B91C1C",
+                              "content": "L 17,272.33",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "aIsLj",
+                              "name": "b",
+                              "fill": "#B45309",
+                              "content": "+ L 130.33 interés acumulado",
+                              "fontFamily": "Inter",
+                              "fontSize": 9,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "N6w5e",
                           "name": "Status",
                           "width": 100,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "MESDr",
+                              "id": "Vging",
                               "name": "Chip",
-                              "height": 24,
+                              "height": 22,
                               "fill": "#FEE2E2",
-                              "cornerRadius": 6,
+                              "cornerRadius": 5,
                               "padding": [
                                 0,
                                 8
@@ -19430,12 +19882,12 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "3naJ9",
-                                  "name": "p2bt",
-                                  "fill": "#991B1B",
-                                  "content": "Vencido",
+                                  "id": "vMZKL",
+                                  "name": "t",
+                                  "fill": "#B91C1C",
+                                  "content": "Pendiente",
                                   "fontFamily": "Inter",
-                                  "fontSize": 11,
+                                  "fontSize": 10,
                                   "fontWeight": "700"
                                 }
                               ]
@@ -19444,18 +19896,21 @@
                         },
                         {
                           "type": "frame",
-                          "id": "Ua9XL",
-                          "name": "Action",
-                          "width": 110,
-                          "justifyContent": "end",
+                          "id": "ahLYw",
+                          "name": "Actions",
+                          "width": 80,
+                          "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "d8qt1",
-                              "name": "Button",
+                              "id": "h86PA1",
+                              "name": "Revisar",
                               "height": 28,
-                              "fill": "#15803D",
-                              "cornerRadius": 8,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 7,
+                              "stroke": "#CBD5E1",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
                               "padding": [
                                 0,
                                 10
@@ -19465,13 +19920,13 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "BQEWT",
-                                  "name": "p2at",
-                                  "fill": "#FFFFFF",
-                                  "content": "Aprobar",
+                                  "id": "E5ke7",
+                                  "name": "t",
+                                  "fill": "#334155",
+                                  "content": "Revisar",
                                   "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "700"
+                                  "fontSize": 10,
+                                  "fontWeight": "600"
                                 }
                               ]
                             }
@@ -19481,10 +19936,16 @@
                     },
                     {
                       "type": "frame",
-                      "id": "8X5mX",
-                      "name": "Payment / Antonio",
+                      "id": "Y2IKa",
+                      "name": "Payment #69",
                       "width": "fill_container",
                       "height": 66,
+                      "stroke": "#F1F5F9",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": 12,
                       "padding": [
                         0,
                         18
@@ -19493,66 +19954,145 @@
                       "children": [
                         {
                           "type": "text",
-                          "id": "dig5s",
-                          "name": "p3n",
+                          "id": "YFW9O",
+                          "name": "n",
+                          "fill": "#64748B",
+                          "textGrowth": "fixed-width",
+                          "width": 60,
+                          "content": "#69",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "gt2Qa",
+                          "name": "c",
                           "fill": "#0F172A",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "Antonio Perez",
-                          "fontFamily": "Inter",
-                          "fontSize": 13,
-                          "fontWeight": "600"
-                        },
-                        {
-                          "type": "text",
-                          "id": "q67c6",
-                          "name": "p3c",
-                          "fill": "#64748B",
-                          "textGrowth": "fixed-width",
-                          "width": 170,
-                          "content": "Cuota 10 de 24 · Lote 099",
-                          "fontFamily": "Inter",
-                          "fontSize": 11,
-                          "fontWeight": "500"
-                        },
-                        {
-                          "type": "text",
-                          "id": "9u1KS",
-                          "name": "p3d",
-                          "fill": "#B91C1C",
-                          "textGrowth": "fixed-width",
-                          "width": 110,
-                          "content": "11 jun 2026",
+                          "content": "Alexander Ramos",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "600"
                         },
                         {
                           "type": "text",
-                          "id": "n2thd",
-                          "name": "p3m",
-                          "fill": "#0F172A",
+                          "id": "iT9BR",
+                          "name": "ct",
+                          "fill": "#15803D",
                           "textGrowth": "fixed-width",
-                          "width": 120,
-                          "content": "L 51,048",
+                          "width": 100,
+                          "content": "a831bd64",
                           "fontFamily": "Inter",
-                          "fontSize": 13,
+                          "fontSize": 10,
                           "fontWeight": "600"
                         },
                         {
                           "type": "frame",
-                          "id": "f0xpl",
+                          "id": "cDIY1",
+                          "name": "Concept",
+                          "width": 210,
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "LvL37",
+                              "name": "a",
+                              "fill": "#0F172A",
+                              "content": "Cuota 7 de 24",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Cqiyf",
+                              "name": "b",
+                              "fill": "#94A3B8",
+                              "content": "Residencial Costamar · Lote 001",
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "CbNBA",
+                          "name": "Due",
+                          "width": 120,
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JMsVB",
+                              "name": "a",
+                              "fill": "#0F172A",
+                              "content": "10 sept 2026",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "dXufY",
+                              "name": "b",
+                              "fill": "#B91C1C",
+                              "content": "Vencido · 90+ días",
+                              "fontFamily": "Inter",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "pTf1G",
+                          "name": "Amount",
+                          "width": 150,
+                          "layout": "vertical",
+                          "gap": 1,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ROPvq",
+                              "name": "a",
+                              "fill": "#B91C1C",
+                              "content": "L 8,802.74",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Yr0jC",
+                              "name": "b",
+                              "fill": "#B45309",
+                              "content": "+ L 52.74 interés acumulado",
+                              "fontFamily": "Inter",
+                              "fontSize": 9,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GLgQc",
                           "name": "Status",
                           "width": 100,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "NQlG2",
+                              "id": "XwXGa",
                               "name": "Chip",
-                              "height": 24,
+                              "height": 22,
                               "fill": "#FEE2E2",
-                              "cornerRadius": 6,
+                              "cornerRadius": 5,
                               "padding": [
                                 0,
                                 8
@@ -19562,12 +20102,12 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "JTrE2",
-                                  "name": "p3bt",
-                                  "fill": "#991B1B",
-                                  "content": "Vencido",
+                                  "id": "tvuZC",
+                                  "name": "t",
+                                  "fill": "#B91C1C",
+                                  "content": "Pendiente",
                                   "fontFamily": "Inter",
-                                  "fontSize": 11,
+                                  "fontSize": 10,
                                   "fontWeight": "700"
                                 }
                               ]
@@ -19576,18 +20116,21 @@
                         },
                         {
                           "type": "frame",
-                          "id": "V2g3Z",
-                          "name": "Action",
-                          "width": 110,
-                          "justifyContent": "end",
+                          "id": "q3591",
+                          "name": "Actions",
+                          "width": 80,
+                          "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "Yin1a",
-                              "name": "Button",
+                              "id": "n0nh2S",
+                              "name": "Revisar",
                               "height": 28,
-                              "fill": "#15803D",
-                              "cornerRadius": 8,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 7,
+                              "stroke": "#CBD5E1",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
                               "padding": [
                                 0,
                                 10
@@ -19597,13 +20140,13 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "dHTD4",
-                                  "name": "p3at",
-                                  "fill": "#FFFFFF",
-                                  "content": "Aprobar",
+                                  "id": "W2DoY",
+                                  "name": "t",
+                                  "fill": "#334155",
+                                  "content": "Revisar",
                                   "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "700"
+                                  "fontSize": 10,
+                                  "fontWeight": "600"
                                 }
                               ]
                             }
@@ -19613,7 +20156,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "kZIct",
+                      "id": "H2elo",
                       "name": "Table footer",
                       "width": "fill_container",
                       "height": 46,
@@ -19626,23 +20169,23 @@
                       "children": [
                         {
                           "type": "text",
-                          "id": "G0hgj",
-                          "name": "ft8a",
+                          "id": "O8PWW",
+                          "name": "a",
                           "fill": "#64748B",
-                          "content": "Mostrando 1–3 de 18 pagos",
+                          "content": "Mostrando 1–3 de 446 pagos",
                           "fontFamily": "Inter",
-                          "fontSize": 12,
+                          "fontSize": 11,
                           "fontWeight": "500"
                         },
                         {
                           "type": "text",
-                          "id": "0oaiu",
-                          "name": "ft8b",
+                          "id": "dLFva",
+                          "name": "b",
                           "fill": "#64748B",
-                          "content": "‹ Anterior     1   2   …   6     Siguiente ›",
+                          "content": "‹ Anterior     1   2   …   24     Siguiente ›",
                           "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "600"
+                          "fontSize": 11,
+                          "fontWeight": "500"
                         }
                       ]
                     }
@@ -36827,6 +37370,78 @@
                         },
                         {
                           "type": "frame",
+                          "id": "QBBJq",
+                          "name": "Finanzas",
+                          "width": "fill_container",
+                          "height": 38,
+                          "cornerRadius": 8,
+                          "gap": 10,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "H6HhZ",
+                              "name": "i",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "credit-card",
+                              "library": "lucide",
+                              "fill": "#64748B"
+                            },
+                            {
+                              "type": "text",
+                              "id": "w3CyO3",
+                              "name": "t",
+                              "fill": "#475569",
+                              "content": "Finanzas",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "u3do99",
+                          "name": "Notificaciones",
+                          "width": "fill_container",
+                          "height": 38,
+                          "cornerRadius": 8,
+                          "gap": 10,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "VIbbZ",
+                              "name": "i",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "bell",
+                              "library": "lucide",
+                              "fill": "#64748B"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Q16zV",
+                              "name": "t",
+                              "fill": "#475569",
+                              "content": "Notificaciones",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
                           "id": "cMjBc",
                           "name": "Brand",
                           "width": "fill_container",
@@ -37049,7 +37664,7 @@
                               "type": "frame",
                               "id": "3UsG8",
                               "name": "Name",
-                              "width": 340,
+                              "width": "fill_container",
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -37103,6 +37718,146 @@
                               "fontFamily": "Inter",
                               "fontSize": 11,
                               "fontWeight": "500"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "WSRPE",
+                              "name": "Tab preview",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Mb4mh",
+                                  "name": "t",
+                                  "fill": "#334155",
+                                  "content": "Vista previa de la pestaña",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "DOARf",
+                                  "name": "h",
+                                  "fill": "#94A3B8",
+                                  "content": "Así se verá el nombre de la app en el navegador.",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 10,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "GYFhC",
+                                  "name": "Browser",
+                                  "width": "fill_container",
+                                  "fill": "#F8FAFC",
+                                  "cornerRadius": 10,
+                                  "stroke": "#E5E9F0",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": 12,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "W1DlTX",
+                                      "name": "Dots",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "c8WpK",
+                                          "name": "dot",
+                                          "fill": "#FCA5A5",
+                                          "width": 8,
+                                          "height": 8
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "MaWvB",
+                                          "name": "dot",
+                                          "fill": "#FCD34D",
+                                          "width": 8,
+                                          "height": 8
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "aTJw0",
+                                          "name": "dot",
+                                          "fill": "#86EFAC",
+                                          "width": 8,
+                                          "height": 8
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "V1GUZ",
+                                      "name": "Tab",
+                                      "fill": "#FFFFFF",
+                                      "cornerRadius": 6,
+                                      "stroke": "#E5E9F0",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "gap": 6,
+                                      "padding": [
+                                        6,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "tALhc",
+                                          "name": "Favicon",
+                                          "width": 14,
+                                          "height": 14,
+                                          "fill": "#15803D",
+                                          "cornerRadius": 4,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "nbhwb",
+                                              "name": "t",
+                                              "fill": "#FFFFFF",
+                                              "content": "F",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 8,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "QDrmo",
+                                          "name": "t",
+                                          "fill": "#0F172A",
+                                          "content": "Fintera",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "i9gCU",
+                                  "name": "n",
+                                  "fill": "#94A3B8",
+                                  "content": "El nombre también aparece en la barra lateral, el inicio de sesión y el pie de página.",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 10,
+                                  "fontWeight": "500"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -37202,12 +37957,22 @@
                                           "id": "G6IIp",
                                           "name": "f9bv",
                                           "fill": "#0F172A",
-                                          "content": "+504 9999-8888",
+                                          "content": "+50499998888",
                                           "fontFamily": "Inter",
                                           "fontSize": 13,
                                           "fontWeight": "500"
                                         }
                                       ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "z12E1R",
+                                      "name": "h",
+                                      "fill": "#94A3B8",
+                                      "content": "Incluye el código de país, por ejemplo +50499998888.",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 10,
+                                      "fontWeight": "500"
                                     }
                                   ]
                                 },
@@ -37251,7 +38016,7 @@
                                           "id": "BVxMA",
                                           "name": "f9cv",
                                           "fill": "#0F172A",
-                                          "content": "soporte@fintera.com",
+                                          "content": "soporte@fintera.test",
                                           "fontFamily": "Inter",
                                           "fontSize": 13,
                                           "fontWeight": "500"
@@ -37266,81 +38031,70 @@
                         },
                         {
                           "type": "frame",
-                          "id": "4mxWl",
-                          "name": "Reservas",
+                          "id": "X1eIt",
+                          "name": "Legal",
                           "width": "fill_container",
-                          "stroke": "#E5E9F0",
-                          "strokeWidth": {
-                            "top": 1
-                          },
-                          "strokeAlignment": "inner",
-                          "strokeLinejoin": "round",
                           "layout": "vertical",
-                          "gap": 10,
-                          "padding": [
-                            16,
-                            0,
-                            0,
-                            0
-                          ],
+                          "gap": 14,
                           "children": [
                             {
                               "type": "frame",
-                              "id": "WfnNa",
+                              "id": "k05GGk",
                               "name": "Header",
+                              "width": "fill_container",
                               "layout": "vertical",
-                              "gap": 2,
+                              "gap": 3,
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "cbIik",
-                                  "name": "s9ct",
+                                  "id": "zQLUp",
+                                  "name": "t",
                                   "fill": "#0F172A",
-                                  "content": "Política de reservas",
+                                  "content": "Legal y contacto",
                                   "fontFamily": "Inter",
-                                  "fontSize": 15,
+                                  "fontSize": 13,
                                   "fontWeight": "700"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "waTuv",
-                                  "name": "s9cs",
+                                  "id": "eG5vS",
+                                  "name": "s",
                                   "fill": "#64748B",
-                                  "content": "Reglas que aplican al portal del cliente y al cálculo de vencimientos.",
+                                  "content": "Datos que se muestran en los Términos y Condiciones y en los puntos de contacto.",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12,
+                                  "fontSize": 10.5,
                                   "fontWeight": "500"
                                 }
                               ]
                             },
                             {
                               "type": "frame",
-                              "id": "ee3DS",
-                              "name": "Row",
+                              "id": "Bayps",
+                              "name": "Row 1",
                               "width": "fill_container",
                               "gap": 14,
                               "children": [
                                 {
                                   "type": "frame",
-                                  "id": "Sgqex",
-                                  "name": "Minimum",
+                                  "id": "xkvB1",
+                                  "name": "Razón social",
                                   "width": "fill_container",
                                   "layout": "vertical",
-                                  "gap": 6,
+                                  "gap": 5,
                                   "children": [
                                     {
                                       "type": "text",
-                                      "id": "h5Wrc",
-                                      "name": "v9al",
+                                      "id": "fToQg",
+                                      "name": "l",
                                       "fill": "#475569",
-                                      "content": "Monto mínimo",
+                                      "content": "Razón social",
                                       "fontFamily": "Inter",
-                                      "fontSize": 12,
+                                      "fontSize": 11,
                                       "fontWeight": "600"
                                     },
                                     {
                                       "type": "frame",
-                                      "id": "GQxZK",
+                                      "id": "FAoXv",
                                       "name": "Input",
                                       "width": "fill_container",
                                       "height": 44,
@@ -37357,39 +38111,49 @@
                                       "children": [
                                         {
                                           "type": "text",
-                                          "id": "pcO3U",
-                                          "name": "v9av",
+                                          "id": "FFq4m",
+                                          "name": "v",
                                           "fill": "#0F172A",
-                                          "content": "L 5,000",
+                                          "content": "Omegatech S. de R.L.",
                                           "fontFamily": "Inter",
-                                          "fontSize": 13,
+                                          "fontSize": 12,
                                           "fontWeight": "500"
                                         }
                                       ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "sbO8I",
+                                      "name": "h",
+                                      "fill": "#94A3B8",
+                                      "content": "El nombre registrado de la empresa usado en documentos legales.",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 10,
+                                      "fontWeight": "500"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "MAU5c",
-                                  "name": "Hold",
+                                  "id": "XZOcB",
+                                  "name": "RTN / Identificación fiscal",
                                   "width": "fill_container",
                                   "layout": "vertical",
-                                  "gap": 6,
+                                  "gap": 5,
                                   "children": [
                                     {
                                       "type": "text",
-                                      "id": "voxOe",
-                                      "name": "v9bl",
+                                      "id": "BuAvS",
+                                      "name": "l",
                                       "fill": "#475569",
-                                      "content": "Bloqueo de reserva",
+                                      "content": "RTN / Identificación fiscal",
                                       "fontFamily": "Inter",
-                                      "fontSize": 12,
+                                      "fontSize": 11,
                                       "fontWeight": "600"
                                     },
                                     {
                                       "type": "frame",
-                                      "id": "JtjEB",
+                                      "id": "c91wPg",
                                       "name": "Input",
                                       "width": "fill_container",
                                       "height": 44,
@@ -37406,268 +38170,58 @@
                                       "children": [
                                         {
                                           "type": "text",
-                                          "id": "yMHIc",
-                                          "name": "v9bv",
+                                          "id": "QQ9Hu",
+                                          "name": "v",
                                           "fill": "#0F172A",
-                                          "content": "48 horas",
+                                          "content": "08019995123456",
                                           "fontFamily": "Inter",
-                                          "fontSize": 13,
+                                          "fontSize": 12,
                                           "fontWeight": "500"
                                         }
                                       ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "XW7MC",
-                                  "name": "Due",
-                                  "width": "fill_container",
-                                  "layout": "vertical",
-                                  "gap": 6,
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "Yw7du",
-                                      "name": "v9cl",
-                                      "fill": "#475569",
-                                      "content": "Vencimiento de la prima",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "600"
                                     },
                                     {
-                                      "type": "frame",
-                                      "id": "Qy3YX",
-                                      "name": "Input",
-                                      "width": "fill_container",
-                                      "height": 44,
-                                      "fill": "#FFFFFF",
-                                      "cornerRadius": 10,
-                                      "stroke": "#CBD5E1",
-                                      "strokeWidth": 1,
-                                      "strokeAlignment": "inner",
-                                      "padding": [
-                                        0,
-                                        12
-                                      ],
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "avNZj",
-                                          "name": "v9cv",
-                                          "fill": "#0F172A",
-                                          "content": "14 días",
-                                          "fontFamily": "Inter",
-                                          "fontSize": 13,
-                                          "fontWeight": "500"
-                                        }
-                                      ]
+                                      "type": "text",
+                                      "id": "lNmii",
+                                      "name": "h",
+                                      "fill": "#94A3B8",
+                                      "content": "RTN o identificador fiscal equivalente.",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 10,
+                                      "fontWeight": "500"
                                     }
                                   ]
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "8K4xC",
-                          "name": "Regional",
-                          "width": "fill_container",
-                          "stroke": "#E5E9F0",
-                          "strokeWidth": {
-                            "top": 1
-                          },
-                          "strokeAlignment": "inner",
-                          "strokeLinejoin": "round",
-                          "layout": "vertical",
-                          "gap": 10,
-                          "padding": [
-                            16,
-                            0,
-                            0,
-                            0
-                          ],
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "TYXjI",
-                              "name": "Header",
-                              "layout": "vertical",
-                              "gap": 2,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "3ZSah",
-                                  "name": "s9dt",
-                                  "fill": "#0F172A",
-                                  "content": "Regional",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 15,
-                                  "fontWeight": "700"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "vuIhM",
-                                  "name": "s9ds",
-                                  "fill": "#64748B",
-                                  "content": "Moneda, idioma y zona horaria por defecto para documentos y reportes.",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 12,
-                                  "fontWeight": "500"
                                 }
                               ]
                             },
                             {
                               "type": "frame",
-                              "id": "vqjVe",
-                              "name": "Row",
+                              "id": "qpQ1c",
+                              "name": "Row 2",
                               "width": "fill_container",
                               "gap": 14,
                               "children": [
                                 {
                                   "type": "frame",
-                                  "id": "Ts6Qm",
-                                  "name": "Currency",
+                                  "id": "GkUyZ",
+                                  "name": "Sitio web",
                                   "width": "fill_container",
                                   "layout": "vertical",
-                                  "gap": 6,
+                                  "gap": 5,
                                   "children": [
                                     {
                                       "type": "text",
-                                      "id": "KnXNm",
-                                      "name": "w9al",
+                                      "id": "yujA3",
+                                      "name": "l",
                                       "fill": "#475569",
-                                      "content": "Moneda",
+                                      "content": "Sitio web",
                                       "fontFamily": "Inter",
-                                      "fontSize": 12,
+                                      "fontSize": 11,
                                       "fontWeight": "600"
                                     },
                                     {
                                       "type": "frame",
-                                      "id": "Ml3nB",
-                                      "name": "Select",
-                                      "width": "fill_container",
-                                      "height": 44,
-                                      "fill": "#FFFFFF",
-                                      "cornerRadius": 10,
-                                      "stroke": "#CBD5E1",
-                                      "strokeWidth": 1,
-                                      "strokeAlignment": "inner",
-                                      "padding": [
-                                        0,
-                                        12
-                                      ],
-                                      "justifyContent": "space_between",
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "F0v1w",
-                                          "name": "w9av",
-                                          "fill": "#0F172A",
-                                          "content": "HNL",
-                                          "fontFamily": "Inter",
-                                          "fontSize": 13,
-                                          "fontWeight": "500"
-                                        },
-                                        {
-                                          "type": "icon",
-                                          "id": "ISnv3",
-                                          "name": "w9ac",
-                                          "width": 14,
-                                          "height": 14,
-                                          "icon": "chevron-down",
-                                          "library": "lucide",
-                                          "fill": "#64748B"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "xLOFs",
-                                  "name": "Locale",
-                                  "width": "fill_container",
-                                  "layout": "vertical",
-                                  "gap": 6,
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "z1vES",
-                                      "name": "w9bl",
-                                      "fill": "#475569",
-                                      "content": "Idioma",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "600"
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "R9HaL",
-                                      "name": "Select",
-                                      "width": "fill_container",
-                                      "height": 44,
-                                      "fill": "#FFFFFF",
-                                      "cornerRadius": 10,
-                                      "stroke": "#CBD5E1",
-                                      "strokeWidth": 1,
-                                      "strokeAlignment": "inner",
-                                      "padding": [
-                                        0,
-                                        12
-                                      ],
-                                      "justifyContent": "space_between",
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "uGQiu",
-                                          "name": "w9bv",
-                                          "fill": "#0F172A",
-                                          "content": "Español",
-                                          "fontFamily": "Inter",
-                                          "fontSize": 13,
-                                          "fontWeight": "500"
-                                        },
-                                        {
-                                          "type": "icon",
-                                          "id": "i3hUu",
-                                          "name": "w9bc",
-                                          "width": 14,
-                                          "height": 14,
-                                          "icon": "chevron-down",
-                                          "library": "lucide",
-                                          "fill": "#64748B"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "6GG4E",
-                                  "name": "Timezone",
-                                  "width": "fill_container",
-                                  "layout": "vertical",
-                                  "gap": 6,
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "nDovO",
-                                      "name": "w9cl",
-                                      "fill": "#475569",
-                                      "content": "Zona horaria",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "600"
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "1PWMl",
+                                      "id": "hljpC",
                                       "name": "Input",
                                       "width": "fill_container",
                                       "height": 44,
@@ -37684,10 +38238,10 @@
                                       "children": [
                                         {
                                           "type": "text",
-                                          "id": "7smsI",
-                                          "name": "w9cv",
+                                          "id": "SzFXm",
+                                          "name": "v",
                                           "fill": "#0F172A",
-                                          "content": "America/Tegucigalpa",
+                                          "content": "https://omegatech.dev/",
                                           "fontFamily": "Inter",
                                           "fontSize": 12,
                                           "fontWeight": "500"
@@ -37695,6 +38249,131 @@
                                       ]
                                     }
                                   ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "wRwwA",
+                                  "name": "Fecha de vigencia de los términos",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 5,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "MWIGS",
+                                      "name": "l",
+                                      "fill": "#475569",
+                                      "content": "Fecha de vigencia de los términos",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "eIFmJ",
+                                      "name": "Input",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "#FFFFFF",
+                                      "cornerRadius": 10,
+                                      "stroke": "#CBD5E1",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "padding": [
+                                        0,
+                                        12
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "Ehp68",
+                                          "name": "v",
+                                          "fill": "#0F172A",
+                                          "content": "02/01/2026",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "nNzud",
+                                          "name": "i",
+                                          "width": 15,
+                                          "height": 15,
+                                          "icon": "calendar",
+                                          "library": "lucide",
+                                          "fill": "#64748B"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "X2moI",
+                                      "name": "h",
+                                      "fill": "#94A3B8",
+                                      "content": "Fecha que se muestra como última actualización.",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 10,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Q3e1cx",
+                              "name": "Dirección legal",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 5,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ufcfS",
+                                  "name": "l",
+                                  "fill": "#475569",
+                                  "content": "Dirección legal",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "QK01o",
+                                  "name": "Textarea",
+                                  "width": "fill_container",
+                                  "height": 64,
+                                  "fill": "#FFFFFF",
+                                  "cornerRadius": 10,
+                                  "stroke": "#CBD5E1",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "padding": 10,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "AQmfB",
+                                      "name": "v",
+                                      "fill": "#0F172A",
+                                      "content": "Tegucigalpa, Honduras",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "kbB4Z",
+                                  "name": "h",
+                                  "fill": "#94A3B8",
+                                  "content": "Se muestra en la sección de contacto de los Términos y Condiciones.",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 10,
+                                  "fontWeight": "500"
                                 }
                               ]
                             }
@@ -38460,6 +39139,78 @@
                         },
                         {
                           "type": "frame",
+                          "id": "h3s3zG",
+                          "name": "Finanzas",
+                          "width": "fill_container",
+                          "height": 38,
+                          "cornerRadius": 8,
+                          "gap": 10,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "iehTI",
+                              "name": "i",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "credit-card",
+                              "library": "lucide",
+                              "fill": "#64748B"
+                            },
+                            {
+                              "type": "text",
+                              "id": "u06eBa",
+                              "name": "t",
+                              "fill": "#475569",
+                              "content": "Finanzas",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hEYkE",
+                          "name": "Notificaciones",
+                          "width": "fill_container",
+                          "height": 38,
+                          "cornerRadius": 8,
+                          "gap": 10,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "CEWeA",
+                              "name": "i",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "bell",
+                              "library": "lucide",
+                              "fill": "#64748B"
+                            },
+                            {
+                              "type": "text",
+                              "id": "KL1Eb",
+                              "name": "t",
+                              "fill": "#475569",
+                              "content": "Notificaciones",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
                           "id": "fG5b4",
                           "name": "Brand",
                           "width": "fill_container",
@@ -38723,6 +39474,600 @@
                                       ]
                                     }
                                   ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KZZqw",
+                          "name": "Palette",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "geoTV",
+                              "name": "Head",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "D1SS3v",
+                                  "name": "t",
+                                  "fill": "#0F172A",
+                                  "content": "Paleta del tema",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "NCc4Q",
+                                  "name": "s",
+                                  "fill": "#64748B",
+                                  "content": "Detectamos los colores del logo y te sugerimos el tema a partir de tu landing.",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "x5enk",
+                              "name": "Columns",
+                              "width": "fill_container",
+                              "gap": 16,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "iWb6b",
+                                  "name": "Logo colors",
+                                  "width": "fill_container",
+                                  "fill": "#F8FAFC",
+                                  "cornerRadius": 10,
+                                  "stroke": "#E5E9F0",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": 12,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "AvYvI",
+                                      "name": "Head",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "D3rld0",
+                                          "name": "l",
+                                          "fill": "#94A3B8",
+                                          "content": "COLORES DETECTADOS DEL LOGO",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 0.5
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "G3PDIS",
+                                          "name": "a",
+                                          "fill": "#15803D",
+                                          "content": "Volver a analizar",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9.5,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "m6h12",
+                                      "name": "Swatches",
+                                      "width": "fill_container",
+                                      "gap": 10,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "aUndF",
+                                          "name": "#22C55E",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 4,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "VSLF3",
+                                              "name": "Color",
+                                              "width": "fill_container",
+                                              "height": 44,
+                                              "fill": "#22C55E",
+                                              "cornerRadius": 8,
+                                              "stroke": "#E2E8F0",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "cBv9R",
+                                              "name": "h",
+                                              "fill": "#334155",
+                                              "content": "#22C55E",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 10,
+                                              "fontWeight": "600"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "LcNzN",
+                                              "name": "r",
+                                              "fill": "#94A3B8",
+                                              "content": "Verde",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 9,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "ciW4W",
+                                          "name": "#0F172A",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 4,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "SSkjS",
+                                              "name": "Color",
+                                              "width": "fill_container",
+                                              "height": 44,
+                                              "fill": "#0F172A",
+                                              "cornerRadius": 8,
+                                              "stroke": "#E2E8F0",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "ZQ5Nb",
+                                              "name": "h",
+                                              "fill": "#334155",
+                                              "content": "#0F172A",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 10,
+                                              "fontWeight": "600"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "tA6df",
+                                              "name": "r",
+                                              "fill": "#94A3B8",
+                                              "content": "Tinta",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 9,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "XMYne",
+                                          "name": "#FFFFFF",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 4,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "Z1kaB",
+                                              "name": "Color",
+                                              "width": "fill_container",
+                                              "height": 44,
+                                              "fill": "#FFFFFF",
+                                              "cornerRadius": 8,
+                                              "stroke": "#E2E8F0",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "I7pEa",
+                                              "name": "h",
+                                              "fill": "#334155",
+                                              "content": "#FFFFFF",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 10,
+                                              "fontWeight": "600"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "MFPG7",
+                                              "name": "r",
+                                              "fill": "#94A3B8",
+                                              "content": "Fondo",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 9,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "BmeoP",
+                                      "name": "hint",
+                                      "fill": "#94A3B8",
+                                      "content": "3 colores encontrados en el archivo del logo.",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9.5,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "gJUPT",
+                                  "name": "Suggested theme",
+                                  "width": "fill_container",
+                                  "fill": "#F8FAFC",
+                                  "cornerRadius": 10,
+                                  "stroke": "#E5E9F0",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": 12,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "GAOJx",
+                                      "name": "Head",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "s7Q6Z3",
+                                          "name": "l",
+                                          "fill": "#94A3B8",
+                                          "content": "SUGERENCIA DESDE TU LANDING",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 0.5
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "By8vA",
+                                          "name": "c",
+                                          "fill": "#15803D",
+                                          "content": "Coincide con tu logo",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "V5ojO0",
+                                      "name": "Primario",
+                                      "width": "fill_container",
+                                      "height": 26,
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "dTZBc",
+                                          "name": "sw",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "#22C55E",
+                                          "cornerRadius": 5,
+                                          "stroke": "#E2E8F0",
+                                          "strokeWidth": 1,
+                                          "strokeAlignment": "inner"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Ay5Bp",
+                                          "name": "role",
+                                          "fill": "#334155",
+                                          "textGrowth": "fixed-width",
+                                          "width": 84,
+                                          "content": "Primario",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 10,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "R4Yy8o",
+                                          "name": "use",
+                                          "fill": "#94A3B8",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Botones y acciones",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "500"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "H3921Q",
+                                          "name": "hex",
+                                          "fill": "#475569",
+                                          "content": "#22C55E",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9.5,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "qdK6p",
+                                      "name": "Secundario",
+                                      "width": "fill_container",
+                                      "height": 26,
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "Q39tC",
+                                          "name": "sw",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "#16A34A",
+                                          "cornerRadius": 5,
+                                          "stroke": "#E2E8F0",
+                                          "strokeWidth": 1,
+                                          "strokeAlignment": "inner"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "ZyrRg",
+                                          "name": "role",
+                                          "fill": "#334155",
+                                          "textGrowth": "fixed-width",
+                                          "width": 84,
+                                          "content": "Secundario",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 10,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "NPeac",
+                                          "name": "use",
+                                          "fill": "#94A3B8",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Hover y chips",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "500"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "H8WcE5",
+                                          "name": "hex",
+                                          "fill": "#475569",
+                                          "content": "#16A34A",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9.5,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "P9EM2W",
+                                      "name": "Acento",
+                                      "width": "fill_container",
+                                      "height": 26,
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "Lqzcg",
+                                          "name": "sw",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "#2563EB",
+                                          "cornerRadius": 5,
+                                          "stroke": "#E2E8F0",
+                                          "strokeWidth": 1,
+                                          "strokeAlignment": "inner"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "EteY7",
+                                          "name": "role",
+                                          "fill": "#334155",
+                                          "textGrowth": "fixed-width",
+                                          "width": 84,
+                                          "content": "Acento",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 10,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "vn0tC",
+                                          "name": "use",
+                                          "fill": "#94A3B8",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Enlaces y estados",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "500"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "s50U5",
+                                          "name": "hex",
+                                          "fill": "#475569",
+                                          "content": "#2563EB",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9.5,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "kQPSq",
+                                      "name": "Apply",
+                                      "width": "fill_container",
+                                      "height": 30,
+                                      "fill": "#15803D",
+                                      "cornerRadius": 8,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "m0F1qw",
+                                          "name": "t",
+                                          "fill": "#FFFFFF",
+                                          "content": "Aplicar esta paleta",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "sUABA",
+                              "name": "Preview",
+                              "width": "fill_container",
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 10,
+                              "stroke": "#E5E9F0",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": [
+                                10,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "KFnnq",
+                                  "name": "l",
+                                  "fill": "#94A3B8",
+                                  "content": "VISTA PREVIA",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 9,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 0.5
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "IiZ11",
+                                  "name": "Row",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "U7HdLT",
+                                      "name": "Button",
+                                      "height": 30,
+                                      "fill": "#22C55E",
+                                      "cornerRadius": 8,
+                                      "padding": [
+                                        0,
+                                        12
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "ypQJO",
+                                          "name": "t",
+                                          "fill": "#0F172A",
+                                          "content": "Reservar lote",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "A2UQe",
+                                      "name": "Chip",
+                                      "height": 22,
+                                      "fill": "#D9FBE6",
+                                      "cornerRadius": 5,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "e2kfwG",
+                                          "name": "t",
+                                          "fill": "#16A34A",
+                                          "content": "Aprobada",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 10,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "WaoPs",
+                                      "name": "link",
+                                      "fill": "#2563EB",
+                                      "content": "Ver detalle del lote →",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 10,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "u4Gux",
+                                  "name": "h",
+                                  "fill": "#94A3B8",
+                                  "content": "Así se verán botones, chips y enlaces con la paleta sugerida.",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 9.5,
+                                  "fontWeight": "500"
                                 }
                               ]
                             }
@@ -39581,6 +40926,78 @@
                               "name": "n9cat",
                               "fill": "#475569",
                               "content": "General",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "pzS4f",
+                          "name": "Finanzas",
+                          "width": "fill_container",
+                          "height": 38,
+                          "cornerRadius": 8,
+                          "gap": 10,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "MvUko",
+                              "name": "i",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "credit-card",
+                              "library": "lucide",
+                              "fill": "#64748B"
+                            },
+                            {
+                              "type": "text",
+                              "id": "J04rGO",
+                              "name": "t",
+                              "fill": "#475569",
+                              "content": "Finanzas",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "F6mWeM",
+                          "name": "Notificaciones",
+                          "width": "fill_container",
+                          "height": 38,
+                          "cornerRadius": 8,
+                          "gap": 10,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "mfTCM",
+                              "name": "i",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "bell",
+                              "library": "lucide",
+                              "fill": "#64748B"
+                            },
+                            {
+                              "type": "text",
+                              "id": "MjLxy",
+                              "name": "t",
+                              "fill": "#475569",
+                              "content": "Notificaciones",
                               "fontFamily": "Inter",
                               "fontSize": 13,
                               "fontWeight": "500"
